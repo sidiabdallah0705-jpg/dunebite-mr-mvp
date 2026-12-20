@@ -2,140 +2,467 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111827" />
-  <title>DuneBite MR — Pilote</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DuneBite MR" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>DuneBite MR</title>
   <style>
-    :root { --bg:#f7f5f0; --card:#fff; --ink:#111827; --muted:#6b7280; --accent:#b45309; --line:#e5e7eb; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
-    .wrap { max-width:520px; margin:0 auto; padding:16px 16px 96px; }
-    h1 { font-size:22px; margin:0 0 4px; }
-    .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .price { font-weight:700; font-size:14px; }
-    .muted { color:var(--muted); font-size:12px; }
-    button { border:0; border-radius:10px; padding:9px 12px; font-weight:600; cursor:pointer; background:var(--ink); color:#fff; }
-    button.alt { background:#e5e7eb; color:var(--ink); }
-    input, select { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:6px; font-size:14px; background:#fff; }
-    label { display:block; font-size:12px; font-weight:600; margin-top:10px; }
-    .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 16px; }
-    .bar-inner { max-width:520px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-    .badge { display:inline-block; background:#fef3c7; color:#92400e; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; margin-bottom:8px; }
+    :root {
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --line: #e5e7eb;
+      --ok: #059669;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 92px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #92400e;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .dish {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .dish-info { flex: 1; min-width: 0; }
+    .resto { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .title { font-size: 15px; font-weight: 700; margin: 2px 0; }
+    .price { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn.small { padding: 6px 11px; border-radius: 10px; }
+    .btn.alt { background: #f3f4f6; color: var(--ink); }
+    .btn.accent { background: var(--accent); color: #fff; width: 100%; padding: 13px; font-size: 15px; }
+    .btn.outline { background: #fff; color: var(--ink); border: 1px solid #d1d5db; width: 100%; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-top: 12px; color: #374151; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      margin-top: 6px;
+      font-size: 14px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .gps-status { font-size: 12px; color: var(--ok); margin-top: 6px; font-weight: 600; }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: center;
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn.active { color: var(--ink); background: #f3f4f6; }
+    .nav-icon { font-size: 18px; }
+    .badge {
+      position: absolute;
+      top: 2px;
+      right: 18%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .badge.show { display: flex; }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 14px;
+    }
+    .step:last-child { border-bottom: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: #d1d5db; flex-shrink: 0; }
+    .dot.done { background: var(--ok); }
+    .dot.now { background: var(--accent); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="badge">Nouakchott • Pilote 0 €</span>
-    <h1>DuneBite MR</h1>
-    <p class="sub">Commande rapide avec repère terrain & confirmation WhatsApp.</p>
+  <div class="app">
+    <header>
+      <div class="brand">DuneBite<span>.</span>MR</div>
+      <div class="pill">Nouakchott</div>
+    </header>
 
-    <div id="menu"></div>
+    <!-- VUE 1 : EXPLORER -->
+    <section id="view-explore" class="view active">
+      <div class="chips" id="catChips"></div>
+      <div id="menuList"></div>
+    </section>
 
-    <div class="card">
-      <strong>Livraison & paiement</strong>
-      <label>Quartier
-        <select id="district">
-          <option>Tevragh-Zeina</option>
-          <option>Ksar</option>
-          <option>Sebkha</option>
-          <option>Teyarett</option>
-          <option>Arafat</option>
-        </select>
-      </label>
-      <label>Point de repère (obligatoire)
-        <input id="landmark" placeholder="Ex. Près de la mosquée, portail bleu" />
-      </label>
-      <label>Téléphone (+222...)
-        <input id="phone" placeholder="+22236000000" />
-      </label>
-      <label>Paiement
-        <select id="payment">
-          <option value="Espèces (MRU)">Espèces (MRU)</option>
-          <option value="Bankily">Bankily</option>
-          <option value="Masrivi">Masrivi</option>
-          <option value="Sedad">Sedad</option>
-        </select>
-      </label>
-      <label>Numéro WhatsApp Ops (ex. 2236000000)
-        <input id="opsPhone" placeholder="330641132443" />
-      </label>
-    </div>
-  </div>
-
-  <div class="bar">
-    <div class="bar-inner">
-      <div>
-        <div class="muted">Panier</div>
-        <div id="total" class="price">0 MRU</div>
+    <!-- VUE 2 : PANIER & CHECKOUT -->
+    <section id="view-cart" class="view">
+      <div id="cartItems"></div>
+      <div class="card" id="checkoutForm" style="display:none;">
+        <strong>Livraison & Paiement</strong>
+        <label>Quartier
+          <select id="district">
+            <option>Tevragh-Zeina</option>
+            <option>Ksar</option>
+            <option>Sebkha</option>
+            <option>Teyarett</option>
+            <option>Arafat</option>
+            <option>Toujounine</option>
+          </select>
+        </label>
+        <label>Point de repère (obligatoire)
+          <input id="landmark" placeholder="Ex. Près de la mosquée, portail bleu" />
+        </label>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn outline" id="gpsBtn">📍 Utiliser ma position GPS</button>
+          <div id="gpsStatus" class="gps-status"></div>
+        </div>
+        <label>Téléphone client (+222...)
+          <input id="phone" placeholder="+22236000000" />
+        </label>
+        <label>Mode de paiement
+          <select id="payment">
+            <option value="Espèces (MRU)">Espèces à la livraison (MRU)</option>
+            <option value="Bankily">Bankily</option>
+            <option value="Masrivi">Masrivi</option>
+            <option value="Sedad">Sedad</option>
+          </select>
+        </label>
+        <div class="card" style="background:#f9fafb; margin:14px 0;">
+          <div class="row"><span class="muted">Sous-total</span><strong id="subTotal">0 MRU</strong></div>
+          <div class="row" style="margin-top:4px;"><span class="muted">Livraison</span><strong>100 MRU</strong></div>
+          <div class="row" style="margin-top:8px; padding-top:8px; border-top:1px solid #e5e7eb;">
+            <strong>Total</strong><strong id="grandTotal" style="color:var(--accent);">0 MRU</strong>
+          </div>
+        </div>
+        <button type="button" class="btn accent" id="orderBtn">Commander via WhatsApp</button>
       </div>
-      <button id="sendBtn" type="button">Commander (WhatsApp)</button>
-    </div>
+    </section>
+
+    <!-- VUE 3 : SUIVI -->
+    <section id="view-track" class="view">
+      <div class="card">
+        <strong>Suivi de votre dernière commande</strong>
+        <p class="muted" id="trackCode" style="margin:4px 0 12px;">Aucune commande récente sur cet appareil.</p>
+        <div id="trackSteps">
+          <div class="step"><span class="dot now"></span><span>En attente de confirmation Ops</span></div>
+          <div class="step"><span class="dot"></span><span>Acceptée par le restaurant</span></div>
+          <div class="step"><span class="dot"></span><span>En préparation</span></div>
+          <div class="step"><span class="dot"></span><span>Livreur en route</span></div>
+          <div class="step"><span class="dot"></span><span>Livrée</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 4 : OPS (aperçu local) -->
+    <section id="view-ops" class="view">
+      <div class="card">
+        <strong>Dernière commande enregistrée (local)</strong>
+        <p class="muted">Avant de brancher Supabase à l’étape 2, cette vue affiche votre dernière commande locale.</p>
+        <pre id="opsPreview" style="white-space:pre-wrap; font-size:12px; background:#f3f4f6; padding:10px; border-radius:10px; margin:0;">Aucune commande.</pre>
+      </div>
+    </section>
   </div>
+
+  <!-- BARRE DE NAVIGATION -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="explore">
+        <span class="nav-icon">🍽️</span><span>Explorer</span>
+      </button>
+      <button class="nav-btn" data-tab="cart">
+        <span class="badge" id="cartBadge">0</span>
+        <span class="nav-icon">🛒</span><span>Panier</span>
+      </button>
+      <button class="nav-btn" data-tab="track">
+        <span class="nav-icon">🛵</span><span>Suivi</span>
+      </button>
+      <button class="nav-btn" data-tab="ops">
+        <span class="nav-icon">⚙️</span><span>Ops</span>
+      </button>
+    </div>
+  </nav>
 
   <script>
-    const DISHES = [
-      { id: '1', resto: 'Paul', name: 'Croissant', price: 30 },
-      { id: '2', resto: 'Cissé', name: 'Kebab + frites', price: 60 },
-      { id: '3', resto: 'Kemal', name: 'Sefe poulet', price: 220 }
-    ];
-    const cart = {};
-    const menuEl = document.getElementById('menu');
-    const totalEl = document.getElementById('total');
+    // 🔧 REMPLACE PAR TON NUMÉRO WHATSAPP (sans + ni espaces)
+    const OPS_PHONE = '22236000000';
+    const DELIVERY_FEE = 100;
 
-    function render() {
-      menuEl.innerHTML = '';
-      DISHES.forEach(d => {
-        const qty = cart[d.id] || 0;
-        const div = document.createElement('div');
-        div.className = 'card row';
-        div.innerHTML = `
-          <div>
-            <div class="muted">${d.resto}</div>
-            <div><strong>${d.name}</strong></div>
-            <div class="price">${d.price} MRU</div>
-          </div>
-          <div class="row">
-            <button class="alt" type="button" onclick="chg('${d.id}',-1)">-</button>
-            <strong>${qty}</strong>
-            <button type="button" onclick="chg('${d.id}',1)">+</button>
-          </div>`;
-        menuEl.appendChild(div);
+    const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
+    const DISHES = [
+      { id: '1', cat: 'Plats locaux', emoji: '🍚', resto: 'Dar El Waha', name: 'Thieboudienne royal', price: 350 },
+      { id: '2', cat: 'Grillades', emoji: '🍢', resto: 'Dar El Waha', name: 'Brochettes + frites', price: 280 },
+      { id: '3', cat: 'Fast-food', emoji: '🌯', resto: 'Café du Port', name: 'Chawarma poulet', price: 220 },
+      { id: '4', cat: 'Fast-food', emoji: '🍔', resto: 'Dune Burger', name: 'Double Smash Cheese', price: 300 },
+      { id: '5', cat: 'Boissons', emoji: '🥤', resto: 'Café du Port', name: 'Jus de bissap frais', price: 80 }
+    ];
+
+    let activeCat = 'Tous';
+    let gpsCoords = null;
+    const cart = {};
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`view-${tab}`).classList.add('active');
+        if (tab === 'cart') renderCart();
+        if (tab === 'ops' || tab === 'track') renderLastOrder();
       });
-      const sum = DISHES.reduce((acc, d) => acc + (cart[d.id] || 0) * d.price, 0);
-      totalEl.textContent = sum ? `${sum} MRU (+100 livraison)` : '0 MRU';
+    });
+
+    function renderCats() {
+      const el = document.getElementById('catChips');
+      el.innerHTML = CATEGORIES.map(c =>
+        `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+    window.setCat = c => { activeCat = c; renderCats(); renderMenu(); };
+
+    function renderMenu() {
+      const list = document.getElementById('menuList');
+      const filtered = activeCat === 'Tous' ? DISHES : DISHES.filter(d => d.cat === activeCat);
+      list.innerHTML = filtered.map(d => {
+        const qty = cart[d.id] || 0;
+        return `
+          <div class="card dish">
+            <div class="thumb">${d.emoji}</div>
+            <div class="dish-info">
+              <div class="resto">${d.resto}</div>
+              <div class="title">${d.name}</div>
+              <div class="price">${d.price} MRU</div>
+            </div>
+            <div class="qty-ctrl">
+              ${qty > 0 ? `<button class="btn small alt" onclick="chg('${d.id}',-1)">-</button><strong>${qty}</strong>` : ''}
+              <button class="btn small" onclick="chg('${d.id}',1)">+</button>
+            </div>
+          </div>`;
+      }).join('');
+      updateBadge();
     }
 
     window.chg = (id, delta) => {
       cart[id] = Math.max(0, (cart[id] || 0) + delta);
-      render();
+      renderMenu();
+      renderCart();
     };
 
-    document.getElementById('sendBtn').addEventListener('click', () => {
-      const items = DISHES.filter(d => cart[d.id] > 0).map(d => `- ${cart[d.id]}x ${d.name} (${d.price} MRU)`);
+    function updateBadge() {
+      const totalQty = Object.values(cart).reduce((a, b) => a + b, 0);
+      const badge = document.getElementById('cartBadge');
+      badge.textContent = totalQty;
+      badge.classList.toggle('show', totalQty > 0);
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById('cartItems');
+      const formEl = document.getElementById('checkoutForm');
+      const selected = DISHES.filter(d => cart[d.id] > 0);
+      if (!selected.length) {
+        itemsEl.innerHTML = '<div class="empty card">Votre panier est vide.<br/>Ajoutez un plat depuis Explorer.</div>';
+        formEl.style.display = 'none';
+        return;
+      }
+      formEl.style.display = 'block';
+      itemsEl.innerHTML = selected.map(d => `
+        <div class="card row">
+          <div>
+            <strong>${d.name}</strong>
+            <div class="muted">${d.price} MRU × ${cart[d.id]}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="btn small alt" onclick="chg('${d.id}',-1)">-</button>
+            <strong>${cart[d.id]}</strong>
+            <button class="btn small" onclick="chg('${d.id}',1)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const sub = selected.reduce((a, d) => a + d.price * cart[d.id], 0);
+      document.getElementById('subTotal').textContent = `${sub} MRU`;
+      document.getElementById('grandTotal').textContent = `${sub + DELIVERY_FEE} MRU`;
+    }
+
+    // Géolocalisation réelle
+    document.getElementById('gpsBtn').addEventListener('click', () => {
+      const status = document.getElementById('gpsStatus');
+      if (!navigator.geolocation) {
+        status.textContent = 'GPS non disponible sur ce navigateur.';
+        return;
+      }
+      status.textContent = 'Recherche de votre position...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          gpsCoords = `${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
+          status.textContent = `Position capturée : ${gpsCoords}`;
+        },
+        () => {
+          status.textContent = 'Autorisez la localisation ou utilisez uniquement le repère.';
+        }
+      );
+    });
+
+    // Commande WhatsApp + sauvegarde locale
+    document.getElementById('orderBtn').addEventListener('click', () => {
+      const selected = DISHES.filter(d => cart[d.id] > 0);
       const landmark = document.getElementById('landmark').value.trim();
       const phone = document.getElementById('phone').value.trim();
-      const opsPhone = document.getElementById('opsPhone').value.replace(/\D/g, '');
-      if (!items.length) return alert('Ajoute au moins un plat.');
-      if (landmark.length < 4) return alert('Renseigne un point de repère.');
-      if (!opsPhone) return alert('Renseigne le numéro WhatsApp Ops.');
+      if (!selected.length) return alert('Ajoutez au moins un plat.');
+      if (landmark.length < 4) return alert('Indiquez un point de repère.');
 
-      const subtotal = DISHES.reduce((acc, d) => acc + (cart[d.id] || 0) * d.price, 0);
-      const msg = [
-        'Nouvelle commande DuneBite MR',
-        ...items,
-        `Sous-total: ${subtotal} MRU + 100 MRU livraison`,
+      const code = 'MR-' + Math.floor(1000 + Math.random() * 9000);
+      const sub = selected.reduce((a, d) => a + d.price * cart[d.id], 0);
+      const lines = [
+        `Nouvelle commande DuneBite MR (${code})`,
+        ...selected.map(d => `- ${cart[d.id]}x ${d.name} (${d.price} MRU)`),
+        `Total: ${sub + DELIVERY_FEE} MRU (dont ${DELIVERY_FEE} livraison)`,
         `Quartier: ${document.getElementById('district').value}`,
         `Repère: ${landmark}`,
+        gpsCoords ? `GPS: https://maps.google.com/?q=${gpsCoords}` : 'GPS: non fourni',
         `Client: ${phone || 'non précisé'}`,
         `Paiement: ${document.getElementById('payment').value}`
       ].join('\n');
 
-      window.open(`https://wa.me/${opsPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+      localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines }));
+      window.open(`https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(lines)}`, '_blank');
     });
 
-    render();
+    function renderLastOrder() {
+      const raw = localStorage.getItem('dunebite_last_order');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      document.getElementById('trackCode').textContent = `Commande ${data.code} envoyée à Ops.`;
+      document.getElementById('opsPreview').textContent = data.lines;
+    }
+
+    renderCats();
+    renderMenu();
+    renderLastOrder();
   </script>
 </body>
 </html>
