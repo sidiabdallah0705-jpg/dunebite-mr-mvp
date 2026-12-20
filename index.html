@@ -118,7 +118,7 @@
       background: var(--ink);
       color: #fff;
     }
-    .btn.small { padding: 6px 11px; border-radius: 10px; }
+    .btn.small { padding: 6px 11px; border-radius: 10px; font-size: 12px; }
     .btn.alt { background: #f3f4f6; color: var(--ink); }
     .btn.accent { background: var(--accent); color: #fff; width: 100%; padding: 13px; font-size: 15px; }
     .btn.outline { background: #fff; color: var(--ink); border: 1px solid #d1d5db; width: 100%; }
@@ -203,6 +203,17 @@
     .dot { width: 10px; height: 10px; border-radius: 999px; background: #d1d5db; flex-shrink: 0; }
     .dot.done { background: var(--ok); }
     .dot.now { background: var(--accent); }
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      text-transform: uppercase;
+    }
+    .status-tag.delivered { background: #d1fae5; color: #065f46; }
+    .ops-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -265,25 +276,26 @@
     <!-- VUE 3 : SUIVI -->
     <section id="view-track" class="view">
       <div class="card">
-        <strong>Suivi de votre dernière commande</strong>
-        <p class="muted" id="trackCode" style="margin:4px 0 12px;">Aucune commande récente sur cet appareil.</p>
-        <div id="trackSteps">
-          <div class="step"><span class="dot now"></span><span>En attente de confirmation Ops</span></div>
-          <div class="step"><span class="dot"></span><span>Acceptée par le restaurant</span></div>
-          <div class="step"><span class="dot"></span><span>En préparation</span></div>
-          <div class="step"><span class="dot"></span><span>Livreur en route</span></div>
-          <div class="step"><span class="dot"></span><span>Livrée</span></div>
+        <strong>Suivi de commande</strong>
+        <div class="row" style="margin-top:8px;">
+          <input id="trackInput" placeholder="Code ex. MR-4821" style="margin-top:0;" />
+          <button type="button" class="btn small" id="trackBtn">Chercher</button>
         </div>
+        <p class="muted" id="trackCode" style="margin:10px 0 8px;">Aucune commande récente sur cet appareil.</p>
+        <div id="trackSteps"></div>
       </div>
     </section>
 
-    <!-- VUE 4 : OPS (aperçu local) -->
+    <!-- VUE 4 : OPS -->
     <section id="view-ops" class="view">
-      <div class="card">
-        <strong>Dernière commande enregistrée (local)</strong>
-        <p class="muted">Cette vue affiche votre dernière commande enregistrée sur cet appareil.</p>
-        <pre id="opsPreview" style="white-space:pre-wrap; font-size:12px; background:#f3f4f6; padding:10px; border-radius:10px; margin:0;">Aucune commande.</pre>
+      <div class="card row">
+        <div>
+          <strong>Commandes Ops (Supabase)</strong>
+          <div class="muted">Dernières commandes reçues</div>
+        </div>
+        <button type="button" class="btn small alt" id="refreshOpsBtn">Actualiser</button>
       </div>
+      <div id="opsList"></div>
     </section>
   </div>
 
@@ -307,22 +319,28 @@
   </nav>
 
   <script>
-    // 🔧 REMPLACE PAR TON NUMÉRO WHATSAPP (sans + ni espaces)
     const OPS_PHONE = '330641132443';
     const DELIVERY_FEE = 100;
 
-    // 🔧 URL RACINE DU PROJET (sans /rest/v1/)
     const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK';
 
     let sb = null;
     try {
-      if (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('TON-PROJET')) {
+      if (window.supabase && SUPABASE_URL.startsWith('https://')) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
     } catch (e) {
       console.error('Supabase init error:', e);
     }
+
+    const STATUS_FLOW = [
+      { key: 'pending', label: 'En attente de confirmation Ops' },
+      { key: 'accepted', label: 'Acceptée par le restaurant' },
+      { key: 'preparing', label: 'En préparation' },
+      { key: 'delivering', label: 'Livreur en route' },
+      { key: 'delivered', label: 'Livrée' }
+    ];
 
     const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
     const DISHES = [
@@ -345,7 +363,8 @@
         btn.classList.add('active');
         document.getElementById(`view-${tab}`).classList.add('active');
         if (tab === 'cart') renderCart();
-        if (tab === 'ops' || tab === 'track') renderLastOrder();
+        if (tab === 'track') loadTrackedOrder();
+        if (tab === 'ops') loadOpsOrders();
       });
     });
 
@@ -492,17 +511,98 @@
       }
     });
 
-    function renderLastOrder() {
-      const raw = localStorage.getItem('dunebite_last_order');
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      document.getElementById('trackCode').textContent = `Commande ${data.code} envoyée à Ops.`;
-      document.getElementById('opsPreview').textContent = data.lines;
+    function renderTrackSteps(status) {
+      const idx = Math.max(0, STATUS_FLOW.findIndex(s => s.key === status));
+      document.getElementById('trackSteps').innerHTML = STATUS_FLOW.map((s, i) => {
+        const cls = i < idx ? 'done' : (i === idx ? 'now' : '');
+        return `<div class="step"><span class="dot ${cls}"></span><span>${s.label}</span></div>`;
+      }).join('');
     }
+
+    async function loadTrackedOrder(customCode) {
+      const raw = localStorage.getItem('dunebite_last_order');
+      const localOrder = raw ? JSON.parse(raw) : null;
+      const code = (customCode || document.getElementById('trackInput').value || localOrder?.code || '').trim().toUpperCase();
+      if (!code) {
+        document.getElementById('trackCode').textContent = 'Aucune commande récente sur cet appareil.';
+        renderTrackSteps('pending');
+        return;
+      }
+      document.getElementById('trackInput').value = code;
+
+      if (sb) {
+        const { data, error } = await sb
+          .from('orders')
+          .select('code, status, district, total_mru')
+          .eq('code', code)
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        if (!error && data && data.length) {
+          const row = data[0];
+          document.getElementById('trackCode').textContent = `Commande ${row.code} • ${row.district} • ${row.total_mru} MRU`;
+          renderTrackSteps(row.status);
+          return;
+        }
+      }
+
+      document.getElementById('trackCode').textContent = `Commande ${code} (aperçu local).`;
+      renderTrackSteps(localOrder?.status || 'pending');
+    }
+
+    document.getElementById('trackBtn').addEventListener('click', () => loadTrackedOrder());
+
+    async function loadOpsOrders() {
+      const list = document.getElementById('opsList');
+      if (!sb) {
+        list.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
+        return;
+      }
+      list.innerHTML = '<div class="card muted">Chargement...</div>';
+
+      const { data, error } = await sb
+        .from('orders')
+        .select('id, code, district, landmark, total_mru, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(15);
+
+      if (error) {
+        list.innerHTML = `<div class="card muted">Erreur : ${error.message}</div>`;
+        return;
+      }
+      if (!data || !data.length) {
+        list.innerHTML = '<div class="card muted">Aucune commande dans Supabase.</div>';
+        return;
+      }
+
+      list.innerHTML = data.map(o => `
+        <div class="card">
+          <div class="row">
+            <strong>${o.code}</strong>
+            <span class="status-tag ${o.status === 'delivered' ? 'delivered' : ''}">${o.status}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">${o.district} — ${o.landmark} • <strong>${o.total_mru} MRU</strong></div>
+          <div class="ops-actions">
+            ${STATUS_FLOW.map(s => `
+              <button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.setOrderStatus = async (id, status) => {
+      if (!sb) return;
+      const { error } = await sb.from('orders').update({ status }).eq('id', id);
+      if (error) return alert('Erreur mise à jour : ' + error.message);
+      loadOpsOrders();
+    };
+
+    document.getElementById('refreshOpsBtn').addEventListener('click', loadOpsOrders);
 
     renderCats();
     renderMenu();
-    renderLastOrder();
+    renderTrackSteps('pending');
   </script>
 </body>
 </html>
