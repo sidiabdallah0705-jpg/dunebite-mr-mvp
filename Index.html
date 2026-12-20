@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>DuneBite MR — Pilote</title>
+  <style>
+    :root { --bg:#f7f5f0; --card:#fff; --ink:#111827; --muted:#6b7280; --accent:#b45309; --line:#e5e7eb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:520px; margin:0 auto; padding:16px 16px 96px; }
+    h1 { font-size:22px; margin:0 0 4px; }
+    .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .price { font-weight:700; font-size:14px; }
+    .muted { color:var(--muted); font-size:12px; }
+    button { border:0; border-radius:10px; padding:9px 12px; font-weight:600; cursor:pointer; background:var(--ink); color:#fff; }
+    button.alt { background:#e5e7eb; color:var(--ink); }
+    input, select { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:10px; margin-top:6px; font-size:14px; background:#fff; }
+    label { display:block; font-size:12px; font-weight:600; margin-top:10px; }
+    .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 16px; }
+    .bar-inner { max-width:520px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .badge { display:inline-block; background:#fef3c7; color:#92400e; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; margin-bottom:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Nouakchott • Pilote 0 €</span>
+    <h1>DuneBite MR</h1>
+    <p class="sub">Commande rapide avec repère terrain & confirmation WhatsApp.</p>
+
+    <div id="menu"></div>
+
+    <div class="card">
+      <strong>Livraison & paiement</strong>
+      <label>Quartier
+        <select id="district">
+          <option>Tevragh-Zeina</option>
+          <option>Ksar</option>
+          <option>Sebkha</option>
+          <option>Teyarett</option>
+          <option>Arafat</option>
+        </select>
+      </label>
+      <label>Point de repère (obligatoire)
+        <input id="landmark" placeholder="Ex. Près de la mosquée, portail bleu" />
+      </label>
+      <label>Téléphone (+222...)
+        <input id="phone" placeholder="+22236000000" />
+      </label>
+      <label>Paiement
+        <select id="payment">
+          <option value="Espèces (MRU)">Espèces (MRU)</option>
+          <option value="Bankily">Bankily</option>
+          <option value="Masrivi">Masrivi</option>
+          <option value="Sedad">Sedad</option>
+        </select>
+      </label>
+      <label>Numéro WhatsApp Ops (ex. 22236000000)
+        <input id="opsPhone" placeholder="22236000000" />
+      </label>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="bar-inner">
+      <div>
+        <div class="muted">Panier</div>
+        <div id="total" class="price">0 MRU</div>
+      </div>
+      <button id="sendBtn" type="button">Commander (WhatsApp)</button>
+    </div>
+  </div>
+
+  <script>
+    const DISHES = [
+      { id: '1', resto: 'Dar El Waha', name: 'Thieboudienne royal', price: 350 },
+      { id: '2', resto: 'Dar El Waha', name: 'Brochettes + frites', price: 280 },
+      { id: '3', resto: 'Café du Port', name: 'Chawarma poulet', price: 220 }
+    ];
+    const cart = {};
+    const menuEl = document.getElementById('menu');
+    const totalEl = document.getElementById('total');
+
+    function render() {
+      menuEl.innerHTML = '';
+      DISHES.forEach(d => {
+        const qty = cart[d.id] || 0;
+        const div = document.createElement('div');
+        div.className = 'card row';
+        div.innerHTML = `
+          <div>
+            <div class="muted">${d.resto}</div>
+            <div><strong>${d.name}</strong></div>
+            <div class="price">${d.price} MRU</div>
+          </div>
+          <div class="row">
+            <button class="alt" type="button" onclick="chg('${d.id}',-1)">-</button>
+            <strong>${qty}</strong>
+            <button type="button" onclick="chg('${d.id}',1)">+</button>
+          </div>`;
+        menuEl.appendChild(div);
+      });
+      const sum = DISHES.reduce((acc, d) => acc + (cart[d.id] || 0) * d.price, 0);
+      totalEl.textContent = sum ? `${sum} MRU (+100 livraison)` : '0 MRU';
+    }
+
+    window.chg = (id, delta) => {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      render();
+    };
+
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const items = DISHES.filter(d => cart[d.id] > 0).map(d => `- ${cart[d.id]}x ${d.name} (${d.price} MRU)`);
+      const landmark = document.getElementById('landmark').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const opsPhone = document.getElementById('opsPhone').value.replace(/\D/g, '');
+      if (!items.length) return alert('Ajoute au moins un plat.');
+      if (landmark.length < 4) return alert('Renseigne un point de repère.');
+      if (!opsPhone) return alert('Renseigne le numéro WhatsApp Ops.');
+
+      const subtotal = DISHES.reduce((acc, d) => acc + (cart[d.id] || 0) * d.price, 0);
+      const msg = [
+        'Nouvelle commande DuneBite MR',
+        ...items,
+        `Sous-total: ${subtotal} MRU + 100 MRU livraison`,
+        `Quartier: ${document.getElementById('district').value}`,
+        `Repère: ${landmark}`,
+        `Client: ${phone || 'non précisé'}`,
+        `Paiement: ${document.getElementById('payment').value}`
+      ].join('\n');
+
+      window.open(`https://wa.me/${opsPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    render();
+  </script>
+</body>
+</html>
