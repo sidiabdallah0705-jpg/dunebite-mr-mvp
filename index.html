@@ -511,10 +511,11 @@
       }
     });
 
-    function renderTrackSteps(status) {
+        function renderTrackSteps(status) {
       const idx = Math.max(0, STATUS_FLOW.findIndex(s => s.key === status));
       document.getElementById('trackSteps').innerHTML = STATUS_FLOW.map((s, i) => {
-        const cls = i < idx ? 'done' : (i === idx ? 'now' : '');
+        const isDone = i < idx || (status === 'delivered' && i === idx);
+        const cls = isDone ? 'done' : (i === idx ? 'now' : '');
         return `<div class="step"><span class="dot ${cls}"></span><span>${s.label}</span></div>`;
       }).join('');
     }
