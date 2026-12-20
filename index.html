@@ -343,15 +343,29 @@
     ];
 
     const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
-    const DISHES = [
-      { id: '1', cat: 'Plats locaux', emoji: '🍚', resto: 'Dar El Waha', name: 'Thieboudienne royal', price: 350 },
-      { id: '2', cat: 'Grillades', emoji: '🍢', resto: 'Dar El Waha', name: 'Brochettes + frites', price: 280 },
-      { id: '3', cat: 'Fast-food', emoji: '🌯', resto: 'Café du Port', name: 'Chawarma poulet', price: 220 },
-      { id: '4', cat: 'Fast-food', emoji: '🍔', resto: 'Dune Burger', name: 'Double Smash Cheese', price: 300 },
-      { id: '5', cat: 'Boissons', emoji: '🥤', resto: 'Café du Port', name: 'Jus de bissap frais', price: 80 }
-    ];
+    let DISHES = [];
 
     let activeCat = 'Tous';
+    async function loadDishes() {
+      const list = document.getElementById('menuList');
+      list.innerHTML = '<div class="card muted">Chargement du menu...</div>';
+      if (!sb) {
+        list.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
+        return;
+      }
+      const { data, error } = await sb
+        .from('dishes')
+        .select('id, cat, emoji, resto, name, price, available')
+        .eq('available', true)
+        .order('resto', { ascending: true });
+      if (error) {
+        list.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`;
+        return;
+      }
+      DISHES = data || [];
+      renderMenu();
+    }
+
     let gpsCoords = null;
     const cart = {};
 
@@ -362,6 +376,7 @@
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(`view-${tab}`).classList.add('active');
+        if (tab === 'explore') loadDishes();
         if (tab === 'cart') renderCart();
         if (tab === 'track') loadTrackedOrder();
         if (tab === 'ops') loadOpsOrders();
@@ -379,6 +394,11 @@
     function renderMenu() {
       const list = document.getElementById('menuList');
       const filtered = activeCat === 'Tous' ? DISHES : DISHES.filter(d => d.cat === activeCat);
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty card">Aucun plat disponible dans cette catégorie.</div>';
+        updateBadge();
+        return;
+      }
       list.innerHTML = filtered.map(d => {
         const qty = cart[d.id] || 0;
         return `
@@ -511,7 +531,7 @@
       }
     });
 
-        function renderTrackSteps(status) {
+    function renderTrackSteps(status) {
       const idx = Math.max(0, STATUS_FLOW.findIndex(s => s.key === status));
       document.getElementById('trackSteps').innerHTML = STATUS_FLOW.map((s, i) => {
         const isDone = i < idx || (status === 'delivered' && i === idx);
@@ -602,7 +622,7 @@
     document.getElementById('refreshOpsBtn').addEventListener('click', loadOpsOrders);
 
     renderCats();
-    renderMenu();
+    loadDishes();
     renderTrackSteps('pending');
   </script>
 </body>
