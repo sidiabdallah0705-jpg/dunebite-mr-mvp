@@ -311,12 +311,18 @@
     const OPS_PHONE = '330641132443';
     const DELIVERY_FEE = 100;
 
-    // 🔧 REMPLACE PAR TES CLÉS SUPABASE (Project Settings > API)
+    // 🔧 URL RACINE DU PROJET (sans /rest/v1/)
     const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK';
-    const sb = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('TON-PROJET'))
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+
+    let sb = null;
+    try {
+      if (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('TON-PROJET')) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.error('Supabase init error:', e);
+    }
 
     const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
     const DISHES = [
@@ -470,13 +476,20 @@
       if (sb) {
         try {
           const { error } = await sb.from('orders').insert(payload);
-          if (error) console.error('Supabase insert error:', error);
+          if (error) {
+            console.error('Supabase insert error:', error);
+            alert('Commande enregistrée en local, mais erreur Supabase : ' + error.message);
+          }
         } catch (e) {
           console.error('Network error:', e);
         }
       }
 
-      window.open(`https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(lines)}`, '_blank');
+      const waUrl = `https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(lines)}`;
+      const opened = window.open(waUrl, '_blank');
+      if (!opened) {
+        window.location.href = waUrl;
+      }
     });
 
     function renderLastOrder() {
