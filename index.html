@@ -276,7 +276,10 @@
     <!-- VUE 3 : SUIVI -->
     <section id="view-track" class="view">
       <div class="card">
-        <strong>Suivi de commande</strong>
+        <div class="row">
+          <strong>Suivi de commande</strong>
+          <span class="muted" id="trackAutoStatus">Auto: off</span>
+        </div>
         <div class="row" style="margin-top:8px;">
           <input id="trackInput" placeholder="Code ex. MR-4821" style="margin-top:0;" />
           <button type="button" class="btn small" id="trackBtn">Chercher</button>
@@ -336,8 +339,8 @@
   <script>
     const OPS_PHONE = '330641132443';
     const DELIVERY_FEE = 100;
-    // 🔧 Change ce code PIN comme tu veux
     const OPS_PIN = '2027';
+    const TRACK_POLL_MS = 10000;
 
     const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK';
@@ -363,6 +366,7 @@
     let DISHES = [];
     let activeCat = 'Tous';
     let gpsCoords = null;
+    let trackTimer = null;
     const cart = {};
 
     function isOpsUnlocked() {
@@ -394,6 +398,24 @@
       updateOpsGate();
     });
 
+    function startTrackPolling() {
+      stopTrackPolling();
+      document.getElementById('trackAutoStatus').textContent = 'Auto: 10s';
+      trackTimer = setInterval(() => {
+        if (document.getElementById('view-track').classList.contains('active')) {
+          loadTrackedOrder();
+        }
+      }, TRACK_POLL_MS);
+    }
+
+    function stopTrackPolling() {
+      if (trackTimer) {
+        clearInterval(trackTimer);
+        trackTimer = null;
+      }
+      document.getElementById('trackAutoStatus').textContent = 'Auto: off';
+    }
+
     async function loadDishes() {
       const list = document.getElementById('menuList');
       list.innerHTML = '<div class="card muted">Chargement du menu...</div>';
@@ -421,9 +443,14 @@
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(`view-${tab}`).classList.add('active');
+        if (tab === 'track') {
+          loadTrackedOrder();
+          startTrackPolling();
+        } else {
+          stopTrackPolling();
+        }
         if (tab === 'explore') loadDishes();
         if (tab === 'cart') renderCart();
-        if (tab === 'track') loadTrackedOrder();
         if (tab === 'ops') updateOpsGate();
       });
     });
@@ -606,7 +633,8 @@
 
         if (!error && data && data.length) {
           const row = data[0];
-          document.getElementById('trackCode').textContent = `Commande ${row.code} • ${row.district} • ${row.total_mru} MRU`;
+          const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('trackCode').textContent = `Commande ${row.code} • ${row.district} • ${row.total_mru} MRU (maj ${heure})`;
           renderTrackSteps(row.status);
           return;
         }
