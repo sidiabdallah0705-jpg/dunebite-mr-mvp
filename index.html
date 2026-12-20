@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DuneBite MR" />
   <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <title>DuneBite MR</title>
   <style>
     :root {
@@ -280,7 +281,7 @@
     <section id="view-ops" class="view">
       <div class="card">
         <strong>Dernière commande enregistrée (local)</strong>
-        <p class="muted">Avant de brancher Supabase à l’étape 2, cette vue affiche votre dernière commande locale.</p>
+        <p class="muted">Cette vue affiche votre dernière commande enregistrée sur cet appareil.</p>
         <pre id="opsPreview" style="white-space:pre-wrap; font-size:12px; background:#f3f4f6; padding:10px; border-radius:10px; margin:0;">Aucune commande.</pre>
       </div>
     </section>
@@ -310,6 +311,13 @@
     const OPS_PHONE = '330641132443';
     const DELIVERY_FEE = 100;
 
+    // 🔧 REMPLACE PAR TES CLÉS SUPABASE (Project Settings > API)
+    const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
+    const SUPABASE_ANON_KEY = 'TA-CLE-PUBLIQUE-ANON';
+    const sb = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('TON-PROJET'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
     const DISHES = [
       { id: '1', cat: 'Plats locaux', emoji: '🍚', resto: 'Dar El Waha', name: 'Thieboudienne royal', price: 350 },
@@ -323,7 +331,6 @@
     let gpsCoords = null;
     const cart = {};
 
-    // Navigation
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
@@ -408,7 +415,6 @@
       document.getElementById('grandTotal').textContent = `${sub + DELIVERY_FEE} MRU`;
     }
 
-    // Géolocalisation réelle
     document.getElementById('gpsBtn').addEventListener('click', () => {
       const status = document.getElementById('gpsStatus');
       if (!navigator.geolocation) {
@@ -427,8 +433,7 @@
       );
     });
 
-    // Commande WhatsApp + sauvegarde locale
-    document.getElementById('orderBtn').addEventListener('click', () => {
+    document.getElementById('orderBtn').addEventListener('click', async () => {
       const selected = DISHES.filter(d => cart[d.id] > 0);
       const landmark = document.getElementById('landmark').value.trim();
       const phone = document.getElementById('phone').value.trim();
@@ -437,10 +442,11 @@
 
       const code = 'MR-' + Math.floor(1000 + Math.random() * 9000);
       const sub = selected.reduce((a, d) => a + d.price * cart[d.id], 0);
+      const totalMru = sub + DELIVERY_FEE;
       const lines = [
         `Nouvelle commande DuneBite MR (${code})`,
         ...selected.map(d => `- ${cart[d.id]}x ${d.name} (${d.price} MRU)`),
-        `Total: ${sub + DELIVERY_FEE} MRU (dont ${DELIVERY_FEE} livraison)`,
+        `Total: ${totalMru} MRU (dont ${DELIVERY_FEE} livraison)`,
         `Quartier: ${document.getElementById('district').value}`,
         `Repère: ${landmark}`,
         gpsCoords ? `GPS: https://maps.google.com/?q=${gpsCoords}` : 'GPS: non fourni',
@@ -448,7 +454,28 @@
         `Paiement: ${document.getElementById('payment').value}`
       ].join('\n');
 
-      localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines }));
+      const payload = {
+        code,
+        district: document.getElementById('district').value,
+        landmark,
+        phone: phone || null,
+        payment_method: document.getElementById('payment').value,
+        total_mru: totalMru,
+        summary: lines,
+        status: 'pending'
+      };
+
+      localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines, status: 'pending' }));
+
+      if (sb) {
+        try {
+          const { error } = await sb.from('orders').insert(payload);
+          if (error) console.error('Supabase insert error:', error);
+        } catch (e) {
+          console.error('Network error:', e);
+        }
+      }
+
       window.open(`https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(lines)}`, '_blank');
     });
 
