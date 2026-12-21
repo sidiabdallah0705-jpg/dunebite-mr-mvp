@@ -131,6 +131,8 @@
     </header>
 
     <main>
+      <div id="offlineBanner" class="alert hidden">Connexion internet perdue. Les actions en temps réel reprendront dès le retour du réseau.</div>
+
       <div id="installBanner" class="card hidden" style="padding:10px 12px;">
         <div class="row">
           <span class="muted" style="font-size:.82rem;">Installer <strong>DuneBite.MR</strong> : Safari → <em>Partager</em> → <em>Sur l’écran d’accueil</em>.</span>
@@ -160,6 +162,10 @@
           <input id="signupPassword" type="password" placeholder="Mot de passe (min. 6 caractères)" minlength="6" autocomplete="new-password" required />
           <button id="signupSubmitBtn" type="submit" class="primary">Créer mon compte client</button>
         </form>
+
+        <div class="row" style="font-size:.82rem;">
+          <a href="https://sidiabdallah0705-jpg.github.io/dunebite-mr-mvp/" target="_blank" rel="noopener" class="muted">Politique de confidentialité & CGU</a>
+        </div>
       </section>
 
       <section id="screen-client" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
@@ -274,6 +280,16 @@
             <button id="refreshHistoryBtn" type="button" class="sm">Actualiser</button>
           </div>
           <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+          <div class="card">
+            <strong>Compte & Confidentialité</strong>
+            <div class="muted" id="accountEmailText"></div>
+            <div class="row">
+              <a href="https://sidiabdallah0705-jpg.github.io/dunebite-mr-mvp/" target="_blank" rel="noopener" class="muted" style="font-size:.84rem;">Politique de confidentialité</a>
+              <button id="requestDeleteAccountBtn" type="button" class="sm danger">Demander suppression</button>
+            </div>
+            <div id="deleteRequestStatus" class="muted" style="font-size:.82rem;"></div>
+          </div>
         </div>
       </section>
 
@@ -434,6 +450,11 @@
     const saveCart = () => localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
     const saveFavs = () => localStorage.setItem("dunebite_favs", JSON.stringify(state.favs));
     const fmtItems = (items) => (items || []).map(i => `${i.qty}× ${i.name}`).join(", ") || "—";
+
+    function syncNetworkBanner() { $("offlineBanner").classList.toggle("hidden", navigator.onLine !== false); }
+    window.addEventListener("online", syncNetworkBanner);
+    window.addEventListener("offline", syncNetworkBanner);
+    syncNetworkBanner();
 
     function estimateEta(order) {
       const base = Number(order.eta_minutes || 35);
@@ -664,11 +685,30 @@
 
     async function renderClientHistory() {
       const box = $("historyList");
+      $("accountEmailText").textContent = state.user?.email ? `Connecté : ${state.user.email}` : "";
       if (!state.user) { box.innerHTML = `<div class="card muted">Connectez-vous pour voir vos commandes.</div>`; return; }
+      const { data: reqs } = await sb.from("account_deletion_requests").select("status, created_at").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(1);
+      $("deleteRequestStatus").textContent = reqs?.length ? `Demande enregistrée (${reqs[0].status}).` : "";
+
       const { data, error } = await sb.from("orders").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(20);
       if (error || !data || !data.length) { box.innerHTML = `<div class="card muted">Aucune commande enregistrée.</div>`; return; }
       box.innerHTML = data.map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU ${o.rating?"• ★ "+o.rating+"/5":""}</div><div class="muted" style="font-size:.8rem;">${fmtItems(o.items)}</div><div class="row"><button type="button" class="primary sm" onclick="jumpToTrack('${o.code}')">${o.status==='delivered'&&!o.rating?'Suivre / Noter':'Suivre'}</button></div></div>`).join("");
     }
+
+    $("requestDeleteAccountBtn").addEventListener("click", async () => {
+      if (!state.user) return;
+      if (!confirm("Envoyer une demande de suppression de votre compte et de vos données ?")) return;
+      const reason = prompt("Motif (optionnel) :") || null;
+      const { error } = await sb.from("account_deletion_requests").insert({
+        user_id: state.user.id,
+        email: state.user.email,
+        reason
+      });
+      if (error) return toast("Erreur : " + error.message);
+      toast("Demande de suppression envoyée");
+      renderClientHistory();
+    });
+
     window.jumpToTrack = (code) => { state.trackCode = code; localStorage.setItem("dunebite_track", code); state.clientView = "track"; buildBottomNav("client"); renderClient(); };
     $("refreshHistoryBtn").addEventListener("click", renderClientHistory);
     window.openResto = (name) => { state.activeResto = name; state.sub = "all"; state.dishSearch = ""; $("dishSearchInput").value = ""; state.clientView = "resto"; buildBottomNav("client"); renderClient(); };
