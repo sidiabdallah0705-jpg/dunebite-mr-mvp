@@ -164,7 +164,7 @@
         </form>
 
         <div class="row" style="font-size:.82rem;">
-          <a href="https://sidiabdallah0705-jpg.github.io/dunebite-mr-mvp/" target="_blank" rel="noopener" class="muted">Politique de confidentialité & CGU</a>
+          <a href="privacy.html" target="_blank" rel="noopener" class="muted">Politique de confidentialité & CGU</a>
         </div>
       </section>
 
@@ -234,8 +234,13 @@
             </select>
             <input id="payRef" placeholder="Référence wallet (obligatoire si wallet)" />
             <div class="row">
+              <input id="promoInput" placeholder="Code promo (ex: BIENVENUE100)" style="flex:1;text-transform:uppercase;" />
+              <button id="applyPromoBtn" type="button" class="sm">Appliquer</button>
+            </div>
+            <div id="promoMsg" class="muted" style="font-size:.82rem;"></div>
+            <div class="row">
               <div>
-                <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU</div>
+                <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU <span id="discountText"></span></div>
                 <strong>Total : <span id="grandTotal">100</span> MRU</strong>
               </div>
               <button id="orderBtn" type="button" class="primary">Commander & WhatsApp</button>
@@ -285,7 +290,7 @@
             <strong>Compte & Confidentialité</strong>
             <div class="muted" id="accountEmailText"></div>
             <div class="row">
-              <a href="https://sidiabdallah0705-jpg.github.io/dunebite-mr-mvp/" target="_blank" rel="noopener" class="muted" style="font-size:.84rem;">Politique de confidentialité</a>
+              <a href="privacy.html" target="_blank" rel="noopener" class="muted" style="font-size:.84rem;">Politique de confidentialité</a>
               <button id="requestDeleteAccountBtn" type="button" class="sm danger">Demander suppression</button>
             </div>
             <div id="deleteRequestStatus" class="muted" style="font-size:.82rem;"></div>
@@ -325,17 +330,33 @@
       </section>
 
       <section id="screen-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-        <div id="admin-dash" class="card">
-          <div class="row">
-            <select id="dashPeriod" style="width:auto;">
-              <option value="all">Tout</option>
-              <option value="today">Aujourd’hui</option>
-              <option value="7d">7j</option>
-            </select>
-            <button id="csvBtn" type="button" class="primary sm">Export CSV</button>
+        <div id="admin-dash" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="row">
+              <select id="dashPeriod" style="width:auto;">
+                <option value="all">Tout</option>
+                <option value="today">Aujourd’hui</option>
+                <option value="7d">7j</option>
+              </select>
+              <button id="csvBtn" type="button" class="primary sm">Export CSV</button>
+            </div>
+            <div class="kpis" id="dashKpis"></div>
+            <div id="dashBreakdowns" class="muted"></div>
           </div>
-          <div class="kpis" id="dashKpis"></div>
-          <div id="dashBreakdowns" class="muted"></div>
+
+          <div class="card">
+            <strong>Codes promo</strong>
+            <div class="row">
+              <input id="newPromoCode" placeholder="CODE (ex: RAMADAN20)" style="flex:1;text-transform:uppercase;" />
+              <select id="newPromoType" style="width:auto;">
+                <option value="fixed">MRU</option>
+                <option value="percent">%</option>
+              </select>
+              <input id="newPromoVal" type="number" placeholder="Valeur" style="width:92px;" />
+              <button id="addPromoBtn" type="button" class="primary sm">Créer</button>
+            </div>
+            <div id="adminPromoList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
         </div>
 
         <div id="admin-orders" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
@@ -439,7 +460,7 @@
       adminTab: "dash", courierFilter: "mine", adminRestoFilter: "all", exploreFilter: "all",
       restoSearch: "", dishSearch: "", adminOrderSearch: "", sub: "all",
       favs: JSON.parse(localStorage.getItem("dunebite_favs") || "[]"),
-      menu: [...SEED_MENU], orders: [], lastOrderIds: new Set(),
+      menu: [...SEED_MENU], orders: [], promos: [], appliedPromo: null, lastOrderIds: new Set(),
       cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
       trackCode: localStorage.getItem("dunebite_track") || "", trackedOrder: null, selectedRating: 5,
       trackTimer: null, rtChannel: null
@@ -450,6 +471,14 @@
     const saveCart = () => localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
     const saveFavs = () => localStorage.setItem("dunebite_favs", JSON.stringify(state.favs));
     const fmtItems = (items) => (items || []).map(i => `${i.qty}× ${i.name}`).join(", ") || "—";
+
+    function calcDiscount(sub) {
+      if (!state.appliedPromo || !sub) return 0;
+      const raw = state.appliedPromo.discount_type === "percent"
+        ? Math.round((sub * Number(state.appliedPromo.discount_value)) / 100)
+        : Number(state.appliedPromo.discount_value);
+      return Math.min(sub, Math.max(0, raw));
+    }
 
     function syncNetworkBanner() { $("offlineBanner").classList.toggle("hidden", navigator.onLine !== false); }
     window.addEventListener("online", syncNetworkBanner);
@@ -494,10 +523,11 @@
     function buildBottomNav(role) {
       const nav = $("bottomNav");
       const qty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const pendingCount = state.orders.filter(o => o.status === "pending").length;
       const defs = {
         client: [["explore", "Explorer"], ["cart", `Panier (${qty})`], ["track", "Suivi"], ["history", "Mes cmd"]],
         restaurant: [["kds", "Cuisine"]], courier: [["jobs", "Courses"]],
-        admin: [["dash", "Dashboard"], ["orders", "Commandes"], ["menu", "Menu"]]
+        admin: [["dash", "Dashboard"], ["orders", pendingCount ? `Commandes (${pendingCount})` : "Commandes"], ["menu", "Menu"]]
       }[role] || [];
       nav.innerHTML = defs.map(([id, label], idx) => {
         const active = role === "client" ? (state.clientView === id || (state.clientView === "resto" && id === "explore")) : (role === "admin" ? state.adminTab === id : idx === 0);
@@ -528,13 +558,14 @@
             }
             if (state.role === "restaurant") renderRestaurant();
             if (state.role === "courier") renderCourier();
-            if (state.role === "admin") renderAdmin();
+            if (state.role === "admin") { buildBottomNav("admin"); renderAdmin(); }
           }
         })
         .subscribe((status) => $("liveIndicator").classList.toggle("hidden", status !== "SUBSCRIBED"));
     }
 
     async function loadMenu() { const { data, error } = await sb.from("menu_items").select("*").order("id"); state.menu = (!error && data && data.length) ? data : [...SEED_MENU]; }
+    async function loadPromos() { const { data } = await sb.from("promo_codes").select("*").order("created_at", { ascending: false }); state.promos = data || []; }
     async function loadOrders() {
       const { data } = await sb.from("orders").select("*").order("created_at", { ascending: false });
       state.orders = data || [];
@@ -550,12 +581,12 @@
       const fallback = EMAIL_ROLE_MAP[emailKey] || { role: "client", restaurant: null };
       const role = row?.role || fallback.role;
       state.lockedRestaurant = row?.restaurant ?? fallback.restaurant; state.role = role;
-      document.body.dataset.theme = role; $("roleBadge").textContent = role; showScreen(role); buildBottomNav(role);
+      document.body.dataset.theme = role; $("roleBadge").textContent = role; showScreen(role);
       await loadMenu(); startRealtime();
-      if (role === "client") { const meta = session.user.user_metadata || {}; if (meta.full_name && !$("custName").value) $("custName").value = meta.full_name; if (meta.phone && !$("custPhone").value) $("custPhone").value = meta.phone; renderClient(); }
-      if (role === "restaurant") { await loadOrders(); renderRestaurant(); }
-      if (role === "courier") { await loadOrders(); renderCourier(); }
-      if (role === "admin") { await loadOrders(); renderAdmin(); }
+      if (role === "client") { const meta = session.user.user_metadata || {}; if (meta.full_name && !$("custName").value) $("custName").value = meta.full_name; if (meta.phone && !$("custPhone").value) $("custPhone").value = meta.phone; buildBottomNav(role); renderClient(); }
+      if (role === "restaurant") { await loadOrders(); buildBottomNav(role); renderRestaurant(); }
+      if (role === "courier") { await loadOrders(); buildBottomNav(role); renderCourier(); }
+      if (role === "admin") { await Promise.all([loadOrders(), loadPromos()]); buildBottomNav(role); renderAdmin(); }
     }
 
     $("tabLoginBtn").addEventListener("click", () => { $("tabLoginBtn").classList.add("active"); $("tabSignupBtn").classList.remove("active"); $("loginForm").classList.remove("hidden"); $("signupForm").classList.add("hidden"); });
@@ -656,11 +687,24 @@
         if (!state.cart.length) box.innerHTML = `<div class="muted">Panier vide.</div>`;
         else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `<div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="qty(${idx},-1)">-</button><button type="button" class="sm" onclick="qty(${idx},1)">+</button></div></div>`).join("");
         const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
-        $("subTotal").textContent = sub; $("grandTotal").textContent = sub + (state.cart.length ? DELIVERY_FEE : 0);
+        const disc = calcDiscount(sub);
+        $("subTotal").textContent = sub;
+        $("discountText").textContent = disc ? `− ${disc} MRU` : "";
+        $("grandTotal").textContent = Math.max(0, sub + (state.cart.length ? DELIVERY_FEE : 0) - disc);
       }
       if (state.clientView === "track" && state.trackCode) { $("trackCode").value = state.trackCode; fetchTrack(true); }
       if (state.clientView === "history") renderClientHistory();
     }
+
+    $("applyPromoBtn").addEventListener("click", async () => {
+      const code = $("promoInput").value.trim().toUpperCase();
+      if (!code) { state.appliedPromo = null; $("promoMsg").textContent = ""; return renderClient(); }
+      const { data, error } = await sb.from("promo_codes").select("*").eq("code", code).eq("active", true).maybeSingle();
+      if (error || !data) { state.appliedPromo = null; $("promoMsg").textContent = "Code invalide ou inactif."; return renderClient(); }
+      state.appliedPromo = data;
+      $("promoMsg").textContent = `Code ${data.code} appliqué (-${data.discount_value}${data.discount_type === "percent" ? "%" : " MRU"}).`;
+      renderClient();
+    });
 
     $("exploreFilterChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       state.exploreFilter = b.dataset.ef;
@@ -716,20 +760,20 @@
     $("restoSearchInput").addEventListener("input", e => { state.restoSearch = e.target.value; renderClient(); });
     $("dishSearchInput").addEventListener("input", e => { state.dishSearch = e.target.value; renderClient(); });
     $("subChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.sub = b.dataset.sub; $("subChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b)); renderClient(); }));
-    window.addCart = (id) => { const m = state.menu.find(x => String(x.id)===String(id)); if(!m||m.sold_out) return; if(state.cart.length&&state.cart[0].restaurant!==m.restaurant){ if(!confirm(`Vider le panier (${state.cart[0].restaurant}) pour ${m.restaurant} ?`)) return; state.cart=[]; } const ex=state.cart.find(x=>x.id===m.id); if(ex) ex.qty+=1; else state.cart.push({id:m.id,name:m.name,price_mru:m.price_mru,restaurant:m.restaurant,qty:1}); saveCart(); buildBottomNav("client"); toast(`Ajouté : ${m.name}`); };
+    window.addCart = (id) => { const m = state.menu.find(x => String(x.id)===String(id)); if(!m||m.sold_out) return; if(state.cart.length&&state.cart[0].restaurant!==m.restaurant){ if(!confirm(`Vider le panier (${state.cart[0].restaurant}) pour ${m.restaurant} ?`)) return; state.cart=[]; state.appliedPromo=null; $("promoMsg").textContent=""; } const ex=state.cart.find(x=>x.id===m.id); if(ex) ex.qty+=1; else state.cart.push({id:m.id,name:m.name,price_mru:m.price_mru,restaurant:m.restaurant,qty:1}); saveCart(); buildBottomNav("client"); toast(`Ajouté : ${m.name}`); };
     window.qty = (i, d) => { state.cart[i].qty += d; if(state.cart[i].qty<=0) state.cart.splice(i,1); saveCart(); buildBottomNav("client"); renderClient(); };
     $("gpsBtn").addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { $("custLat").value = p.coords.latitude.toFixed(6); $("custLng").value = p.coords.longitude.toFixed(6); toast("GPS capturé"); }, () => toast("GPS indisponible")));
-    const waUrl = (o) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent([`DuneBite.MR ${o.code} - ${o.restaurant}`, fmtItems(o.items), `${o.customer_name} (${o.customer_phone}) - ${o.quarter}`, o.lat&&o.lng?`https://maps.google.com/?q=${o.lat},${o.lng}`:null, `${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}`, `${o.total_mru} MRU`].filter(Boolean).join("\n"))}`;
+    const waUrl = (o) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent([`DuneBite.MR ${o.code} - ${o.restaurant}`, fmtItems(o.items), o.promo_code ? `Promo : ${o.promo_code} (-${o.discount_mru} MRU)` : null, `${o.customer_name} (${o.customer_phone}) - ${o.quarter}`, o.lat&&o.lng?`https://maps.google.com/?q=${o.lat},${o.lng}`:null, `${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}`, `${o.total_mru} MRU`].filter(Boolean).join("\n"))}`;
     $("orderBtn").addEventListener("click", async () => {
       if(!state.cart.length) return toast("Panier vide");
       const customer_name=$("custName").value.trim(), customer_phone=$("custPhone").value.trim(), quarter=$("custQuarter").value.trim(), payment_method=$("payMethod").value, payment_ref=$("payRef").value.trim();
       if(!customer_name||!customer_phone||!quarter) return toast("Champs requis");
       if(payment_method!=="cash"&&!payment_ref) return toast("Référence wallet requise");
-      const sub=state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), code="MR-"+Math.floor(1000+Math.random()*9000);
-      const payload={code,user_id:state.user?.id||null,restaurant:state.cart[0].restaurant,items:state.cart,subtotal_mru:sub,delivery_fee_mru:DELIVERY_FEE,total_mru:sub+DELIVERY_FEE,customer_name,customer_phone,quarter,lat:Number($("custLat").value)||null,lng:Number($("custLng").value)||null,payment_method,payment_ref:payment_method==="cash"?null:payment_ref,payment_verified:payment_method==="cash",status:"pending"};
+      const sub=state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), disc=calcDiscount(sub), code="MR-"+Math.floor(1000+Math.random()*9000);
+      const payload={code,user_id:state.user?.id||null,restaurant:state.cart[0].restaurant,items:state.cart,subtotal_mru:sub,delivery_fee_mru:DELIVERY_FEE,promo_code:state.appliedPromo?.code||null,discount_mru:disc,total_mru:Math.max(0,sub+DELIVERY_FEE-disc),customer_name,customer_phone,quarter,lat:Number($("custLat").value)||null,lng:Number($("custLng").value)||null,payment_method,payment_ref:payment_method==="cash"?null:payment_ref,payment_verified:payment_method==="cash",status:"pending"};
       const {error}=await sb.from("orders").insert(payload);
       if(error) return toast(error.code==="23505"?"Référence déjà utilisée":"Erreur : "+error.message);
-      const url=waUrl(payload); localStorage.setItem("dunebite_wa_"+code,url); state.trackCode=code; localStorage.setItem("dunebite_track",code); state.cart=[]; saveCart(); state.clientView="track"; buildBottomNav("client"); window.open(url,"_blank","noopener"); renderClient();
+      const url=waUrl(payload); localStorage.setItem("dunebite_wa_"+code,url); state.trackCode=code; localStorage.setItem("dunebite_track",code); state.cart=[]; state.appliedPromo=null; $("promoInput").value=""; $("promoMsg").textContent=""; saveCart(); state.clientView="track"; buildBottomNav("client"); window.open(url,"_blank","noopener"); renderClient();
     });
     async function fetchTrack(silent=false){ const code=($("trackCode").value||state.trackCode||"").trim().toUpperCase(); if(!code) return; state.trackCode=code; localStorage.setItem("dunebite_track",code); const {data}=await sb.from("orders").select("*").eq("code",code).maybeSingle(); if(!data){if(!silent)toast("Introuvable");return;} state.trackedOrder=data; renderStepper(data.status); const al=$("trackAlert"); if(["cancelled","unreachable"].includes(data.status)){al.textContent=`${data.status} : ${data.status_reason||"Support WhatsApp"}`;al.classList.remove("hidden");}else al.classList.add("hidden"); $("trackBox").innerHTML=`<strong>${data.code}</strong> • ${data.status} • ETA <strong>${estimateEta(data)}</strong> • ${data.total_mru} MRU<br><span class="muted">${fmtItems(data.items)}</span>${data.rating?`<br><span class="pill">Votre note : ★ ${data.rating}/5</span>`:""}`; $("reopenWa").href=localStorage.getItem("dunebite_wa_"+code)||waUrl(data); const canRate=data.status==="delivered"&&!data.rating; $("trackRateCard").classList.toggle("hidden",!canRate); if(canRate) renderRateStars(); }
     $("trackBtn").addEventListener("click",()=>fetchTrack(false));
@@ -738,10 +782,13 @@
     window.copyOrderSummary=(id)=>{const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;navigator.clipboard?.writeText(`${o.code} | ${o.restaurant} | ${fmtItems(o.items)} | ${o.customer_name||""} (${o.customer_phone||""}) | ${o.quarter||""} | ${o.total_mru} MRU | ${o.status}`);toast("Résumé copié");};
     window.togglePaymentVerified=async(id,val)=>{const{error}=await sb.from("orders").update({payment_verified:val}).eq("id",id);if(error)return toast("Erreur paiement : "+error.message);toast(val?"Paiement validé":"Paiement non vérifié");await loadOrders();if(state.role==="admin")renderAdmin();};
     window.assignCourier=async(id,courier_email)=>{const{error}=await sb.from("orders").update({courier_email:courier_email||null}).eq("id",id);if(error)return toast("Erreur assignation : "+error.message);toast(courier_email?`Assigné à ${courier_email}`:"Assignation retirée");await loadOrders();if(state.role==="admin")renderAdmin();if(state.role==="courier")renderCourier();};
-    window.setOrderStatus=async(id,status)=>{const status_reason=["cancelled","unreachable"].includes(status)?(prompt("Motif :")||null):null;await sb.from("orders").update({status,status_reason}).eq("id",id);toast(`Statut : ${status}`);await loadOrders();if(state.role==="restaurant")renderRestaurant();if(state.role==="courier")renderCourier();if(state.role==="admin")renderAdmin();};
+    window.setOrderStatus=async(id,status)=>{const status_reason=["cancelled","unreachable"].includes(status)?(prompt("Motif :")||null):null;await sb.from("orders").update({status,status_reason}).eq("id",id);toast(`Statut : ${status}`);await loadOrders();if(state.role==="restaurant")renderRestaurant();if(state.role==="courier")renderCourier();if(state.role==="admin"){buildBottomNav("admin");renderAdmin();}};
     window.toggleSold=async(id,sold_out)=>{await sb.from("menu_items").update({sold_out}).eq("id",id);await loadMenu();if(state.role==="restaurant")renderRestaurant();if(state.role==="admin")renderAdmin();};
     window.editPrice=async(id,cur)=>{const p=Number(prompt("Prix MRU :",cur));if(!p||p<=0)return;await sb.from("menu_items").update({price_mru:p}).eq("id",id);await loadMenu();if(state.role==="restaurant")renderRestaurant();if(state.role==="admin")renderAdmin();};
     window.deleteMenuItem=async(id,name)=>{if(!confirm(`Supprimer "${name}" du menu ?`))return;const{error}=await sb.from("menu_items").delete().eq("id",id);if(error)return toast("Erreur suppression : "+error.message);toast("Plat supprimé");await loadMenu();if(state.role==="restaurant")renderRestaurant();if(state.role==="admin")renderAdmin();};
+    window.togglePromoActive=async(id,active)=>{await sb.from("promo_codes").update({active}).eq("id",id);await loadPromos();renderAdmin();};
+    window.deletePromo=async(id)=>{if(!confirm("Supprimer ce code promo ?"))return;await sb.from("promo_codes").delete().eq("id",id);await loadPromos();renderAdmin();};
+    $("addPromoBtn").addEventListener("click",async()=>{const code=$("newPromoCode").value.trim().toUpperCase(),discount_type=$("newPromoType").value,discount_value=Number($("newPromoVal").value);if(!code||!discount_value||discount_value<=0)return toast("Code et valeur requis");const{error}=await sb.from("promo_codes").insert({code,discount_type,discount_value,active:true});if(error)return toast("Erreur promo : "+error.message);$("newPromoCode").value="";$("newPromoVal").value="";toast("Code créé");await loadPromos();renderAdmin();});
     function renderRestaurant(){const sel=$("kdsRestoSelect");const opts=state.lockedRestaurant?[state.lockedRestaurant]:RESTOS;sel.innerHTML=opts.map(r=>`<option value="${r}">${r}</option>`).join("");sel.disabled=Boolean(state.lockedRestaurant);const r=sel.value;$("kdsRestoTitle").textContent=r;const orders=state.orders.filter(o=>o.restaurant===r&&["pending","preparing"].includes(o.status));$("kdsOrders").innerHTML=orders.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'Wallet à vérifier'}</span></div><div class="muted">${fmtItems(o.items)}</div><div class="row"><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="primary sm" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">${o.status==="pending"?"Lancer préparation":"Prête pour livreur"}</button></div></div>`).join("")||`<div class="card muted">Aucune commande.</div>`;$("kdsMenu").innerHTML=state.menu.filter(m=>m.restaurant===r).map(m=>`<div class="row"><span>${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div>`).join("");}
     $("kdsRestoSelect").addEventListener("change",renderRestaurant);
     function renderCourier(){
@@ -770,10 +817,12 @@
       const pay={},qtr={};rows.forEach(o=>{pay[o.payment_method]=(pay[o.payment_method]||0)+1;qtr[o.quarter||"N/A"]=(qtr[o.quarter||"N/A"]||0)+1;});
       $("dashBreakdowns").innerHTML=`Paiements : ${Object.entries(pay).map(([k,v])=>`${k} (${v})`).join(", ")||"—"}<br>Quartiers : ${Object.entries(qtr).map(([k,v])=>`${k} (${v})`).join(", ")||"—"}`;
 
+      $("adminPromoList").innerHTML=state.promos.map(p=>`<div class="row"><span class="pill ${p.active?'ok':'warn'}">${p.code} • -${p.discount_value}${p.discount_type==='percent'?'%':' MRU'}</span><div class="row" style="gap:6px;"><button type="button" class="sm" onclick="togglePromoActive('${p.id}',${!p.active})">${p.active?'Désactiver':'Activer'}</button><button type="button" class="sm danger" onclick="deletePromo('${p.id}')">Suppr</button></div></div>`).join("")||`<div class="muted" style="font-size:.82rem;">Aucun code promo.</div>`;
+
       const rf=$("adminRestoFilter");
       rf.innerHTML=`<option value="all">Tous restaurants</option>`+RESTOS.map(r=>`<option value="${r}" ${state.adminRestoFilter===r?'selected':''}>${r}</option>`).join("");
       const f=$("adminStatusFilter").value,q=state.adminOrderSearch.trim().toLowerCase();
-      $("adminOrdersList").innerHTML=state.orders.filter(o=>(state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter)&&(f==="all"||o.status===f)&&(!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'À vérifier'}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU • ${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}${o.rating?` • ★ ${o.rating}/5`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.status_reason?` • Motif : ${o.status_reason}`:""}</div><div class="row"><button type="button" class="sm ${o.payment_verified?'':'ok'}" onclick="togglePaymentVerified('${o.id}',${!o.payment_verified})">${o.payment_verified?'Annuler payé':'Valider paiement'}</button><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Livreur : non assigné</option>${COURIERS.map(c=>`<option value="${c}" ${(o.courier_email||"").toLowerCase()===c?'selected':''}>${c}</option>`).join("")}</select><select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div></div>`).join("");
+      $("adminOrdersList").innerHTML=state.orders.filter(o=>(state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter)&&(f==="all"||o.status===f)&&(!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'À vérifier'}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU ${o.promo_code?`(${o.promo_code})`:""} • ${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}${o.rating?` • ★ ${o.rating}/5`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.status_reason?` • Motif : ${o.status_reason}`:""}</div><div class="row"><button type="button" class="sm ${o.payment_verified?'':'ok'}" onclick="togglePaymentVerified('${o.id}',${!o.payment_verified})">${o.payment_verified?'Annuler payé':'Valider paiement'}</button><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Livreur : non assigné</option>${COURIERS.map(c=>`<option value="${c}" ${(o.courier_email||"").toLowerCase()===c?'selected':''}>${c}</option>`).join("")}</select><select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div></div>`).join("");
       $("newResto").innerHTML=RESTOS.map(r=>`<option value="${r}">${r}</option>`).join("");
       $("adminMenuList").innerHTML=state.menu.map(m=>`<div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div></div>`).join("");
     }
@@ -781,7 +830,7 @@
     $("adminRestoFilter").addEventListener("change",e=>{state.adminRestoFilter=e.target.value;renderAdmin();});
     $("adminStatusFilter").addEventListener("change",renderAdmin);
     $("adminOrderSearch").addEventListener("input",e=>{state.adminOrderSearch=e.target.value;renderAdmin();});
-    $("adminOrdersRefresh").addEventListener("click",async()=>{await loadOrders();renderAdmin();});
+    $("adminOrdersRefresh").addEventListener("click",async()=>{await Promise.all([loadOrders(),loadPromos()]);buildBottomNav("admin");renderAdmin();});
     $("addMenuBtn").addEventListener("click",async()=>{
       let image_url=$("newImg").value.trim()||null;
       const file=$("newImgFile").files?.[0];
@@ -796,7 +845,7 @@
       if(!payload.name||!payload.price_mru)return toast("Nom et prix requis");
       await sb.from("menu_items").insert(payload);$("newImgFile").value="";toast("Ajouté");await loadMenu();renderAdmin();
     });
-    $("csvBtn").addEventListener("click",()=>{const rows=[["code","restaurant","customer_name","quarter","courier_email","payment_method","payment_ref","payment_verified","total_mru","status","status_reason","rating","rating_comment"]];state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.payment_method||"",o.payment_ref||"",o.payment_verified?"yes":"no",o.total_mru,o.status,o.status_reason||"",o.rating||"",o.rating_comment||""]));const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dunebite.csv";a.click();});
+    $("csvBtn").addEventListener("click",()=>{const rows=[["code","restaurant","customer_name","quarter","courier_email","promo_code","discount_mru","payment_method","payment_ref","payment_verified","total_mru","status","status_reason","rating","rating_comment"]];state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.promo_code||"",o.discount_mru||0,o.payment_method||"",o.payment_ref||"",o.payment_verified?"yes":"no",o.total_mru,o.status,o.status_reason||"",o.rating||"",o.rating_comment||""]));const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dunebite.csv";a.click();});
     if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
     routeBySession();
   </script>
