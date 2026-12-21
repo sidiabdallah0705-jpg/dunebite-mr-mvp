@@ -27,26 +27,16 @@
       --bg: #0b0f1b; --card: #141a2e; --soft: #1e2744; --text: #eef2ff; --muted: #9aa8c7;
       --accent: #6366f1; --accent-ink: #ffffff; --border: #2c385e;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 92px; }
     .app-shell { max-width: 540px; margin: 0 auto; min-height: 100dvh; }
-
     header.app-bar {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; }
-    .badge {
-      font-size: .7rem; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
-      background: var(--accent); color: var(--accent-ink); font-weight: 800;
-    }
-    .live-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
-      display: inline-block; box-shadow: 0 0 0 3px rgba(5,150,105,.2);
-    }
-
+    .badge { font-size: .7rem; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
     main { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -56,29 +46,16 @@
     .pill.warn { background: rgba(217,119,6,.16); border-color: var(--accent); color: var(--accent); }
     .pill.bad { background: rgba(220,38,38,.16); border-color: var(--danger); color: var(--danger); }
     .alert { padding: 12px; border-radius: 14px; font-size: .88rem; font-weight: 600; background: rgba(220,38,38,.14); border: 1px solid var(--danger); }
-
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .auth-tabs button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
     .resto-banner-card { overflow: hidden; padding: 0; cursor: pointer; }
     .banner-wrap { position: relative; }
-    .banner-wrap::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,.08));
-      pointer-events: none;
-    }
-    .banner-caption {
-      position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 2;
-      color: #fff; display: flex; align-items: center; justify-content: space-between;
-    }
+    .banner-caption { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 2; color: #fff; display: flex; align-items: center; justify-content: space-between; }
     .resto-banner { width: 100%; height: 165px; object-fit: cover; display: block; background: var(--soft); }
     .resto-banner-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
-
-    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
     .chip { white-space: nowrap; border-radius: 999px; padding: 7px 12px; font-size: .83rem; background: var(--soft); color: var(--text); border: 1px solid var(--border); cursor: pointer; font-weight: 700; }
     .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
     input, select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
     button { font: inherit; font-weight: 700; border-radius: 12px; padding: 10px 13px; border: 1px solid var(--border); background: var(--soft); color: var(--text); cursor: pointer; }
     button:disabled { opacity: .5; cursor: not-allowed; }
@@ -86,48 +63,29 @@
     button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     button.sm { padding: 7px 10px; font-size: .82rem; }
-    button.active-filter { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
     .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
     .step-box { background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px; text-align: center; font-size: .74rem; font-weight: 700; opacity: .55; }
     .step-box.done { background: rgba(5,150,105,.18); border-color: var(--ok); opacity: 1; }
-
     .dish-card { display: flex; gap: 12px; align-items: flex-start; }
     .dish-img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex-shrink: 0; background: var(--soft); border: 1px solid var(--border); }
     .sub-title { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 800; margin-top: 6px; }
-
-    .stars { display: flex; gap: 6px; }
-    .star-btn { padding: 6px 10px; font-size: 1.05rem; border-radius: 10px; background: var(--soft); border: 1px solid var(--border); }
-    .star-btn.active { background: #f59e0b; color: #111; border-color: #f59e0b; }
-
     .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .kpi { background: var(--soft); border-radius: 14px; padding: 10px; }
     .kpi strong { display: block; font-size: 1.05rem; margin-top: 2px; }
-
     nav.bottom-nav {
-      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
-      width: 100%; max-width: 540px; z-index: 40;
-      display: grid; grid-auto-flow: column; gap: 4px;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 540px; z-index: 40;
+      display: grid; grid-auto-flow: column; gap: 4px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       background: var(--card); border-top: 1px solid var(--border);
     }
     nav.bottom-nav button { border: none; background: transparent; padding: 8px 4px; font-size: .76rem; border-radius: 12px; }
     nav.bottom-nav button.active { background: var(--soft); color: var(--accent); }
-
     .hidden { display: none !important; }
     .toast {
       position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 60;
       background: var(--card); color: var(--text); border: 2px solid var(--accent);
       padding: 10px 16px; border-radius: 999px; font-weight: 700; max-width: 92vw; text-align: center;
     }
-
     #trackMap { height: 210px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
-
-    @media print {
-      header.app-bar, nav.bottom-nav, #toast, #offlineBanner, #installBanner, button, input, #trackMap { display: none !important; }
-      body { background: #fff; color: #000; padding: 0; }
-      .card { border: 1px solid #000; box-shadow: none; }
-    }
   </style>
 </head>
 <body data-theme="client">
@@ -142,42 +100,28 @@
     </header>
 
     <main>
-      <div id="offlineBanner" class="alert hidden">Connexion internet perdue. Les actions en temps réel reprendront dès le retour du réseau.</div>
-
-      <div id="installBanner" class="card hidden" style="padding:10px 12px;">
-        <div class="row">
-          <span class="muted" style="font-size:.82rem;">Installer <strong>DuneBite.MR</strong> : Safari → <em>Partager</em> → <em>Sur l’écran d’accueil</em>.</span>
-          <button id="dismissInstallBtn" type="button" class="sm">OK</button>
-        </div>
-      </div>
+      <div id="offlineBanner" class="alert hidden">Connexion internet perdue.</div>
 
       <section id="screen-auth" class="card">
         <h2 style="margin:0;">DuneBite.MR</h2>
-        <div class="muted" id="authStatusText">Connectez-vous ou créez votre compte en quelques secondes.</div>
-
         <div class="auth-tabs">
           <button type="button" id="tabLoginBtn" class="active">Connexion</button>
           <button type="button" id="tabSignupBtn">Créer compte</button>
         </div>
-
         <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;">
-          <input id="loginEmail" type="email" placeholder="Email" autocomplete="email" required />
-          <input id="loginPassword" type="password" placeholder="Mot de passe" autocomplete="current-password" required />
+          <input id="loginEmail" type="email" placeholder="Email" required />
+          <input id="loginPassword" type="password" placeholder="Mot de passe" required />
           <button id="loginSubmitBtn" type="submit" class="primary">Se connecter</button>
         </form>
-
         <form id="signupForm" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <input id="signupName" placeholder="Nom complet" required />
           <input id="signupPhone" placeholder="Téléphone (ex: 22XXXXXX)" required />
-          <input id="signupQuarter" list="quarterSuggestions" placeholder="Quartier par défaut (Tevragh Zeina, Ksar...)" required />
-          <input id="signupEmail" type="email" placeholder="Email" autocomplete="email" required />
-          <input id="signupPassword" type="password" placeholder="Mot de passe (min. 6 caractères)" minlength="6" autocomplete="new-password" required />
+          <input id="signupQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" required />
+          <input id="signupEmail" type="email" placeholder="Email" required />
+          <input id="signupPassword" type="password" placeholder="Mot de passe (min. 6 caractères)" minlength="6" required />
           <button id="signupSubmitBtn" type="submit" class="primary">Créer mon compte</button>
         </form>
-
-        <div class="row" style="font-size:.82rem;">
-          <a href="privacy.html" target="_blank" rel="noopener" class="muted">Politique de confidentialité &amp; CGU</a>
-        </div>
+        <a href="privacy.html" target="_blank" rel="noopener" class="muted" style="font-size:.82rem;">Politique de confidentialité &amp; CGU</a>
       </section>
 
       <section id="screen-client" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
@@ -225,30 +169,10 @@
         <div id="client-cart" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card" id="cartList"></div>
           <div class="card">
-            <div class="row">
-              <strong>Livraison • 100 MRU</strong>
-              <span class="muted" id="profileSummaryText" style="font-size:.82rem;"></span>
-            </div>
-            <input id="custQuarter" list="quarterSuggestions" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
-            <datalist id="quarterSuggestions">
-              <option value="Tevragh Zeina"></option>
-              <option value="Ksar"></option>
-              <option value="Corniche"></option>
-              <option value="Arafat"></option>
-              <option value="Sebkha"></option>
-              <option value="Teyarett"></option>
-            </datalist>
+            <div class="row"><strong>Livraison • 100 MRU</strong><span class="muted" id="profileSummaryText"></span></div>
+            <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
             <input id="custNotes" placeholder="Note pour la cuisine / livreur (optionnel)" />
-            <div class="row">
-              <button id="gpsBtn" type="button" class="sm">Position GPS</button>
-              <span id="gpsStatusText" class="muted" style="font-size:.82rem;">Optionnel</span>
-            </div>
-            <div class="chips" id="tipChips">
-              <button type="button" class="chip active" data-tip="0">Sans pourboire</button>
-              <button type="button" class="chip" data-tip="20">+20 MRU</button>
-              <button type="button" class="chip" data-tip="50">+50 MRU</button>
-              <button type="button" class="chip" data-tip="100">+100 MRU</button>
-            </div>
+            <div class="row"><button id="gpsBtn" type="button" class="sm">Position GPS</button><span id="gpsStatusText" class="muted">Optionnel</span></div>
             <select id="payMethod">
               <option value="cash">Espèces (MRU)</option>
               <option value="bankily">Bankily</option>
@@ -260,12 +184,9 @@
               <input id="promoInput" placeholder="Code promo" style="flex:1;text-transform:uppercase;" />
               <button id="applyPromoBtn" type="button" class="sm">Appliquer</button>
             </div>
-            <div id="promoMsg" class="muted" style="font-size:.82rem;"></div>
+            <div id="promoMsg" class="muted"></div>
             <div class="row">
-              <div>
-                <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU <span id="tipText"></span><span id="discountText"></span></div>
-                <strong>Total : <span id="grandTotal">100</span> MRU</strong>
-              </div>
+              <div><strong>Total : <span id="grandTotal">100</span> MRU</strong></div>
               <button id="orderBtn" type="button" class="primary">Valider la commande</button>
             </div>
           </div>
@@ -273,10 +194,7 @@
 
         <div id="client-orders" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div id="activeOrderCard" class="card hidden">
-            <div class="row">
-              <strong id="activeOrderTitle">Commande en cours</strong>
-              <span id="activeOrderEta" class="pill ok">ETA —</span>
-            </div>
+            <div class="row"><strong id="activeOrderTitle">Commande</strong><span id="activeOrderEta" class="pill ok">ETA —</span></div>
             <div id="trackStepper" class="stepper">
               <div class="step-box" data-step="pending">Reçue</div>
               <div class="step-box" data-step="preparing">Cuisine</div>
@@ -284,239 +202,66 @@
               <div class="step-box" data-step="delivered">Livrée</div>
             </div>
             <div id="trackMap"></div>
-            <div id="trackAlert" class="alert hidden"></div>
             <div id="trackBox" class="muted"></div>
-            <div class="row">
-              <button id="printReceiptBtn" type="button" class="sm">Reçu / Imprimer</button>
-              <a id="waSupportLink" target="_blank" rel="noopener"><button type="button" class="sm">Support WhatsApp</button></a>
-            </div>
-            <div id="receiptBox" class="hidden" style="border-top:1px dashed var(--border);padding-top:10px;font-size:.85rem;"></div>
           </div>
-
-          <div id="trackRateCard" class="card hidden">
-            <strong>Noter votre dernière commande</strong>
-            <div class="stars" id="rateStars"></div>
-            <input id="rateComment" placeholder="Un avis rapide (optionnel)..." />
-            <button id="submitRateBtn" type="button" class="primary sm">Envoyer la note</button>
-          </div>
-
-          <div class="row">
-            <strong>Mes commandes</strong>
-            <button id="refreshHistoryBtn" type="button" class="sm">Actualiser</button>
-          </div>
+          <div class="row"><strong>Mes commandes</strong><button id="refreshHistoryBtn" type="button" class="sm">Actualiser</button></div>
           <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
-
-          <div class="card">
-            <strong>Compte &amp; Confidentialité</strong>
-            <div class="muted" id="accountEmailText"></div>
-            <div class="row">
-              <a href="privacy.html" target="_blank" rel="noopener" class="muted" style="font-size:.84rem;">Politique de confidentialité</a>
-              <button id="requestDeleteAccountBtn" type="button" class="sm danger">Demander suppression</button>
-            </div>
-            <div id="deleteRequestStatus" class="muted" style="font-size:.82rem;"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="screen-courier" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-        <div id="courier-jobs" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="card">
-            <div class="row">
-              <strong>Cockpit Livreur</strong>
-              <div class="row" style="gap:6px;">
-                <button id="courierPingBtn" type="button" class="sm">GPS Live</button>
-                <button id="courierRefresh" type="button" class="ok sm">Actualiser</button>
-              </div>
-            </div>
-            <div class="kpis" id="courierKpis"></div>
-          </div>
-          <div class="sub-title">Offres disponibles (premier arrivé)</div>
-          <div id="courierOffers" style="display:flex;flex-direction:column;gap:8px;"></div>
-          <div class="sub-title">Mes courses actives</div>
-          <div id="courierOrders" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <div id="courier-history" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-          <strong>Courses livrées</strong>
-          <div id="courierHistoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <div id="courier-profile" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="card">
-            <strong>Profil Livreur</strong>
-            <div class="muted" id="courierProfileEmail"></div>
-            <div class="muted">Statut : Actif • Dispatch temps réel</div>
-          </div>
         </div>
       </section>
 
       <section id="screen-restaurant" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card">
           <div class="row">
-            <div>
-              <strong id="kdsRestoTitle">Cuisine</strong>
-              <div class="muted" id="kdsRestoHours">Horaires</div>
-            </div>
-            <div class="row" style="gap:6px;">
-              <select id="kdsRestoSelect" style="width:auto;"></select>
-              <button id="kdsToggleOpenBtn" type="button" class="sm ok">Ouvert</button>
-            </div>
+            <div><strong id="kdsRestoTitle">Cuisine</strong><div class="muted" id="kdsRestoHours"></div></div>
+            <div class="row"><select id="kdsRestoSelect" style="width:auto;"></select><button id="kdsToggleOpenBtn" type="button" class="sm ok">Ouvert</button></div>
           </div>
-          <div class="row">
-            <input id="kdsHoursInput" placeholder="Horaires (ex: 12:00 – 23:30)" style="flex:1;" />
-            <button id="kdsSaveHoursBtn" type="button" class="sm primary">Enregistrer horaires</button>
-          </div>
+          <div class="row"><input id="kdsHoursInput" placeholder="Horaires (ex: 12:00 – 23:30)" style="flex:1;" /><button id="kdsSaveHoursBtn" type="button" class="sm primary">Enregistrer</button></div>
         </div>
-
         <div id="kdsOrders" style="display:flex;flex-direction:column;gap:10px;"></div>
-
-        <div class="card">
-          <strong>Promotions du restaurant</strong>
-          <div class="row">
-            <input id="restoPromoCode" placeholder="CODE" style="flex:1;text-transform:uppercase;" />
-            <select id="restoPromoType" style="width:auto;">
-              <option value="fixed">MRU</option>
-              <option value="percent">%</option>
-            </select>
-            <input id="restoPromoVal" type="number" placeholder="Valeur" style="width:86px;" />
-            <button id="restoAddPromoBtn" type="button" class="primary sm">Ajouter</button>
-          </div>
-          <div id="restoPromoList" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
-
         <div class="card">
           <strong>Ajouter un plat</strong>
-          <select id="restoNewSub">
-            <option value="starter">Entrées</option>
-            <option value="food">Plats</option>
-            <option value="drink">Boissons</option>
-            <option value="dessert">Desserts</option>
-          </select>
+          <select id="restoNewSub"><option value="starter">Entrées</option><option value="food">Plats</option><option value="drink">Boissons</option><option value="dessert">Desserts</option></select>
           <input id="restoNewName" placeholder="Nom du plat" />
           <input id="restoNewPrice" type="number" placeholder="Prix MRU" />
-          <input id="restoNewImg" placeholder="URL photo (ou fichier ci-dessous)" />
+          <input id="restoNewImg" placeholder="URL photo" />
           <input id="restoNewImgFile" type="file" accept="image/*" />
           <input id="restoNewDesc" placeholder="Description" />
           <button id="restoAddMenuBtn" type="button" class="primary">Ajouter au menu</button>
         </div>
+        <div class="card"><strong>Menu du restaurant</strong><div id="kdsMenu" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+      </section>
 
-        <div class="card">
-          <strong>Menu du restaurant</strong>
-          <div id="kdsMenu" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
+      <section id="screen-courier" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card"><div class="row"><strong>Cockpit Livreur</strong><div class="row"><button id="courierPingBtn" type="button" class="sm">GPS Live</button><button id="courierRefresh" type="button" class="ok sm">Actualiser</button></div></div><div class="kpis" id="courierKpis"></div></div>
+        <div class="sub-title">Offres disponibles</div><div id="courierOffers" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="sub-title">Mes courses actives</div><div id="courierOrders" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
       <section id="screen-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-        <div id="admin-dash" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="card">
-            <div class="row">
-              <select id="dashPeriod" style="width:auto;">
-                <option value="all">Tout</option>
-                <option value="today">Aujourd’hui</option>
-                <option value="7d">7j</option>
-              </select>
-              <button id="csvBtn" type="button" class="primary sm">Export CSV</button>
-            </div>
-            <div class="kpis" id="dashKpis"></div>
-            <div id="dashBreakdowns" class="muted"></div>
-          </div>
-
-          <div class="card">
-            <strong>Statut &amp; horaires des restaurants</strong>
-            <div id="adminRestoStatusList" style="display:flex;flex-direction:column;gap:6px;"></div>
-          </div>
-
-          <div class="card">
-            <strong>Livreurs actifs</strong>
-            <div class="row">
-              <input id="newCourierEmail" type="email" placeholder="email.livreur@exemple.com" style="flex:1;" />
-              <input id="newCourierName" placeholder="Nom" style="width:120px;" />
-              <button id="addCourierBtn" type="button" class="primary sm">Ajouter</button>
-            </div>
-            <div id="adminCourierList" style="display:flex;flex-direction:column;gap:6px;"></div>
-          </div>
-
-          <div class="card">
-            <strong>Codes promo globaux</strong>
-            <div class="row">
-              <input id="newPromoCode" placeholder="CODE" style="flex:1;text-transform:uppercase;" />
-              <select id="newPromoType" style="width:auto;">
-                <option value="fixed">MRU</option>
-                <option value="percent">%</option>
-              </select>
-              <input id="newPromoVal" type="number" placeholder="Valeur" style="width:92px;" />
-              <button id="addPromoBtn" type="button" class="primary sm">Créer</button>
-            </div>
-            <div id="adminPromoList" style="display:flex;flex-direction:column;gap:6px;"></div>
-          </div>
-        </div>
-
-        <div id="admin-orders" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="row">
-            <input id="adminOrderSearch" placeholder="Rechercher code, client, quartier..." style="flex:1;" />
-            <button id="adminOrdersRefresh" type="button" class="sm">Actualiser</button>
-          </div>
-          <div class="row">
-            <select id="adminRestoFilter" style="flex:1;"><option value="all">Tous restaurants</option></select>
-            <select id="adminStatusFilter" style="flex:1;">
-              <option value="all">Tous statuts</option>
-              <option value="pending">pending</option>
-              <option value="preparing">preparing</option>
-              <option value="delivering">delivering</option>
-              <option value="delivered">delivered</option>
-              <option value="unreachable">unreachable</option>
-              <option value="cancelled">cancelled</option>
-            </select>
-          </div>
-          <div id="adminOrdersList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-
-        <div id="admin-menu" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="card">
-            <strong>Ajouter un plat</strong>
-            <select id="newResto"></select>
-            <select id="newSub">
-              <option value="starter">Entrées</option>
-              <option value="food">Plats</option>
-              <option value="drink">Boissons</option>
-              <option value="dessert">Desserts</option>
-            </select>
-            <input id="newName" placeholder="Nom" />
-            <input id="newPrice" type="number" placeholder="Prix MRU" />
-            <input id="newImg" placeholder="URL photo (ou fichier ci-dessous)" />
-            <input id="newImgFile" type="file" accept="image/*" />
-            <input id="newDesc" placeholder="Description" />
-            <button id="addMenuBtn" type="button" class="primary">Ajouter</button>
-          </div>
-          <div id="adminMenuList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
+        <div id="admin-dash" class="card"><div class="row"><select id="dashPeriod" style="width:auto;"><option value="all">Tout</option><option value="today">Aujourd’hui</option><option value="7d">7j</option></select><button id="csvBtn" type="button" class="primary sm">Export CSV</button></div><div class="kpis" id="dashKpis"></div></div>
+        <div id="admin-orders" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="admin-menu" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
     </main>
 
     <nav id="bottomNav" class="bottom-nav hidden"></nav>
   </div>
-
   <div id="toast" class="toast hidden"></div>
 
   <script>
     const SUPABASE_URL = "https://ytpizkytstalxswkzyzf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK";
-    const WHATSAPP_NUMBER = "330641132443";
     const DELIVERY_FEE = 100;
     const COMMISSION_RATE = 0.15;
-
     const EMAIL_ROLE_MAP = {
       "sidi.abdallah0705@gmail.com": { role: "admin", restaurant: null },
       "sidi.abdallah1006@gmail.com": { role: "courier", restaurant: null },
       "sidi.abdallah@gmail.com": { role: "client", restaurant: null },
       "sidi.abdallah2004@gmail.com": { role: "restaurant", restaurant: "Al Fantasia" }
     };
-
     const STORAGE_BANNERS_BASE = `${SUPABASE_URL}/storage/v1/object/public/banners`;
-    const FALLBACK_BANNER = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f2937"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`
-    );
-
+    const FALLBACK_BANNER = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320"><rect width="100%" height="100%" fill="#1f2937"/></svg>`);
+    const FALLBACK_DISH = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#e7dfd2"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="44">🍽️</text></svg>`);
     const RESTOS_META = [
       { name: "Al Fantasia", zone: "Tevragh Zeina", rating: "4.8", tag: "Grillades & Saharien", banner: `${STORAGE_BANNERS_BASE}/al-fantasia.jpg`, lat: 18.0985, lng: -15.9952 },
       { name: "Les Océanides", zone: "Corniche", rating: "4.7", tag: "Poissons & Fruits de mer", banner: `${STORAGE_BANNERS_BASE}/les-oceanides.jpg`, lat: 18.1060, lng: -16.0120 },
@@ -525,98 +270,44 @@
     ];
     const RESTOS = RESTOS_META.map(r => r.name);
     const SUB_LABELS = { starter: "Entrées", food: "Plats", drink: "Boissons", dessert: "Desserts" };
-    const FALLBACK_DISH = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#e7dfd2"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="44">🍽️</text></svg>`
-    );
+    const SEED_MENU = [
+      { id: "s1", restaurant: "Al Fantasia", category: "starter", name: "Briouates agneau", description: "Feuilletés croustillants, menthe fraîche", price_mru: 180, rating: 4.8, sold_out: false, image_url: "" },
+      { id: "s2", restaurant: "Al Fantasia", category: "food", name: "Méchoui royal", description: "Agneau grillé aux épices sahariennes, riz", price_mru: 650, rating: 4.9, sold_out: false, image_url: "" },
+      { id: "s3", restaurant: "Al Fantasia", category: "drink", name: "Zrig frais", description: "Lait caillé aromatisé à la menthe", price_mru: 120, rating: 4.8, sold_out: false, image_url: "" },
+      { id: "s4", restaurant: "Al Fantasia", category: "dessert", name: "Thé & dattes farcies", description: "Assortiment de dattes aux amandes", price_mru: 140, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s5", restaurant: "Les Océanides", category: "starter", name: "Soupe de poisson", description: "Bouillon relevé, croûtons, citron", price_mru: 200, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s6", restaurant: "Les Océanides", category: "food", name: "Plateau fruits de mer", description: "Crevettes, calamars grillés, sauce citron", price_mru: 850, rating: 4.8, sold_out: false, image_url: "" },
+      { id: "s7", restaurant: "Les Océanides", category: "drink", name: "Bissap glacé", description: "Infusion hibiscus maison", price_mru: 100, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s8", restaurant: "O’Délice", category: "food", name: "Chawarma double", description: "Pain pita grillé, sauce ail, frites", price_mru: 260, rating: 4.6, sold_out: false, image_url: "" },
+      { id: "s9", restaurant: "O’Délice", category: "drink", name: "Jus mangue", description: "Mangue pressée sans sucre ajouté", price_mru: 110, rating: 4.5, sold_out: false, image_url: "" },
+      { id: "s10", restaurant: "San Francisco", category: "food", name: "Burger Dune Cheese", description: "Double steak, cheddar fondant, sauce maison", price_mru: 380, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s11", restaurant: "San Francisco", category: "dessert", name: "Milkshake vanille", description: "Glace vanille, chantilly", price_mru: 160, rating: 4.6, sold_out: false, image_url: "" }
+    ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
     const state = {
       user: null, role: "auth", lockedRestaurant: null, clientView: "explore", activeResto: null,
-      courierTab: "jobs", adminTab: "dash", adminRestoFilter: "all", exploreFilter: "all",
-      restoSearch: "", dishSearch: "", adminOrderSearch: "", sub: "all", tipMru: 0,
-      custLat: null, custLng: null,
-      favs: JSON.parse(localStorage.getItem("dunebite_favs") || "[]"),
-      menu: [], orders: [], promos: [], couriers: [], restoStatus: {}, appliedPromo: null, lastOrderIds: new Set(),
-      cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
-      trackedOrder: null, selectedRating: 5, rtChannel: null, pingTimer: null
+      adminTab: "dash", exploreFilter: "all", restoSearch: "", dishSearch: "", sub: "all",
+      custLat: null, custLng: null, favs: JSON.parse(localStorage.getItem("dunebite_favs") || "[]"),
+      menu: [...SEED_MENU], orders: [], promos: [], restoStatus: {}, appliedPromo: null,
+      cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"), rtChannel: null
     };
-
     const $ = (id) => document.getElementById(id);
-    const toast = (msg) => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2800); };
+    const toast = (msg) => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2600); };
     const saveCart = () => localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
     const saveFavs = () => localStorage.setItem("dunebite_favs", JSON.stringify(state.favs));
     const fmtItems = (items) => (items || []).map(i => `${i.qty}× ${i.name}`).join(", ") || "—";
     const isRestoOpen = (name) => state.restoStatus[name]?.is_open !== false;
     const restoHours = (name) => state.restoStatus[name]?.hours_label || "11:00 – 23:30";
 
+    $("offlineBanner").classList.toggle("hidden", navigator.onLine !== false);
+    window.addEventListener("online", () => $("offlineBanner").classList.add("hidden"));
+    window.addEventListener("offline", () => $("offlineBanner").classList.remove("hidden"));
+
     function calcDiscount(sub) {
       if (!state.appliedPromo || !sub) return 0;
-      const raw = state.appliedPromo.discount_type === "percent"
-        ? Math.round((sub * Number(state.appliedPromo.discount_value)) / 100)
-        : Number(state.appliedPromo.discount_value);
+      const raw = state.appliedPromo.discount_type === "percent" ? Math.round((sub * Number(state.appliedPromo.discount_value)) / 100) : Number(state.appliedPromo.discount_value);
       return Math.min(sub, Math.max(0, raw));
-    }
-
-    function syncNetworkBanner() { $("offlineBanner").classList.toggle("hidden", navigator.onLine !== false); }
-    window.addEventListener("online", syncNetworkBanner);
-    window.addEventListener("offline", syncNetworkBanner);
-    syncNetworkBanner();
-
-    function estimateEta(order) {
-      const base = Number(order.eta_minutes || 35);
-      const meta = RESTOS_META.find(r => r.name === order.restaurant);
-      const refLat = order.courier_lat ?? meta?.lat;
-      const refLng = order.courier_lng ?? meta?.lng;
-      if (refLat && refLng && order.lat && order.lng) {
-        const dKm = Math.hypot(refLat - order.lat, refLng - order.lng) * 111;
-        const distMin = Math.max(4, Math.round(dKm * 4));
-        if (order.status === "delivering") return `${distMin} min`;
-        if (order.status === "preparing") return `${distMin + 12} min`;
-      }
-      if (order.status === "delivered") return "Livré";
-      if (order.status === "delivering") return "10–15 min";
-      if (order.status === "preparing") return "20–30 min";
-      return `${base} min`;
-    }
-
-    function renderTrackMap(order) {
-      const el = $("trackMap");
-      if (!el || !window.L || !order) return;
-      const resto = RESTOS_META.find(r => r.name === order.restaurant);
-      const points = [];
-      if (resto?.lat && resto?.lng) points.push([resto.lat, resto.lng]);
-      if (order.courier_lat && order.courier_lng) points.push([order.courier_lat, order.courier_lng]);
-      if (order.lat && order.lng) points.push([order.lat, order.lng]);
-      if (!points.length) { el.classList.add("hidden"); return; }
-      el.classList.remove("hidden");
-
-      if (!window._dbMap) {
-        window._dbMap = L.map("trackMap").setView(points[0], 13);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(window._dbMap);
-        window._dbLayer = L.layerGroup().addTo(window._dbMap);
-      }
-      window._dbLayer.clearLayers();
-      if (resto?.lat && resto?.lng) L.marker([resto.lat, resto.lng]).addTo(window._dbLayer).bindPopup(resto.name);
-      if (order.courier_lat && order.courier_lng) L.marker([order.courier_lat, order.courier_lng]).addTo(window._dbLayer).bindPopup("Livreur");
-      if (order.lat && order.lng) L.marker([order.lat, order.lng]).addTo(window._dbLayer).bindPopup("Client");
-      if (points.length > 1) window._dbMap.fitBounds(points, { padding: [24, 24] });
-      setTimeout(() => window._dbMap?.invalidateSize(), 120);
-    }
-
-    function playAlertBeep() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine"; osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
-      } catch (_) {}
     }
 
     function showScreen(name) {
@@ -627,505 +318,198 @@
     function buildBottomNav(role) {
       const nav = $("bottomNav");
       const qty = state.cart.reduce((s, i) => s + i.qty, 0);
-      const pendingCount = state.orders.filter(o => o.status === "pending").length;
       const defs = {
         client: [["explore", "Explorer"], ["cart", `Panier (${qty})`], ["orders", "Commandes"]],
-        restaurant: [["kds", "Cuisine"]],
-        courier: [["jobs", "Courses"], ["history", "Historique"], ["profile", "Profil"]],
-        admin: [["dash", "Dashboard"], ["orders", pendingCount ? `Commandes (${pendingCount})` : "Commandes"], ["menu", "Menu"]]
+        restaurant: [["kds", "Cuisine"]], courier: [["jobs", "Courses"]],
+        admin: [["dash", "Dashboard"], ["orders", "Commandes"], ["menu", "Menu"]]
       }[role] || [];
       nav.innerHTML = defs.map(([id, label], idx) => {
-        const active = role === "client" ? (state.clientView === id || (state.clientView === "resto" && id === "explore"))
-          : role === "courier" ? state.courierTab === id
-          : role === "admin" ? state.adminTab === id : idx === 0;
+        const active = role === "client" ? (state.clientView === id || (state.clientView === "resto" && id === "explore")) : (role === "admin" ? state.adminTab === id : idx === 0);
         return `<button type="button" data-nav="${id}" class="${active ? 'active' : ''}">${label}</button>`;
       }).join("");
       nav.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
         const k = btn.dataset.nav;
         if (role === "client") { state.clientView = k; buildBottomNav("client"); renderClient(); }
-        if (role === "courier") { state.courierTab = k; buildBottomNav("courier"); ["jobs", "history", "profile"].forEach(t => $("courier-" + t).classList.toggle("hidden", t !== k)); renderCourier(); }
         if (role === "admin") { state.adminTab = k; buildBottomNav("admin"); ["dash", "orders", "menu"].forEach(t => $("admin-" + t).classList.toggle("hidden", t !== k)); renderAdmin(); }
       }));
     }
 
-    function stopRealtime() { if (state.rtChannel) { sb.removeChannel(state.rtChannel); state.rtChannel = null; } clearInterval(state.pingTimer); $("liveIndicator").classList.add("hidden"); }
-    function startRealtime() {
-      stopRealtime();
-      state.rtChannel = sb.channel("dunebite-orders-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, async (payload) => {
-          if (state.role === "client") {
-            if (state.clientView === "orders") await renderClientOrders();
-          } else {
-            const prevIds = new Set(state.lastOrderIds);
-            await loadOrders();
-            const isNew = payload.eventType === "INSERT" && payload.new && !prevIds.has(payload.new.id);
-            if (isNew && (state.role === "restaurant" || state.role === "courier")) {
-              playAlertBeep();
-              toast(`Nouvelle commande ${payload.new.code || ""}`);
-            }
-            if (state.role === "restaurant") renderRestaurant();
-            if (state.role === "courier") renderCourier();
-            if (state.role === "admin") { buildBottomNav("admin"); renderAdmin(); }
-          }
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, async () => {
-          await loadMenu();
-          if (state.role === "client" && state.clientView === "resto") renderClient();
-          if (state.role === "restaurant") renderRestaurant();
-          if (state.role === "admin") renderAdmin();
-        })
-        .subscribe((status) => $("liveIndicator").classList.toggle("hidden", status !== "SUBSCRIBED"));
+    async function loadMenu() {
+      const { data, error } = await sb.from("menu_items").select("*").order("id");
+      state.menu = (!error && data && data.length) ? data : [...SEED_MENU];
     }
-
-    async function loadMenu() { const { data } = await sb.from("menu_items").select("*").order("id"); state.menu = data || []; }
+    async function loadRestoStatus() { const { data } = await sb.from("restaurant_status").select("*"); const m = {}; (data || []).forEach(r => { m[r.restaurant] = r; }); state.restoStatus = m; }
+    async function loadOrders() { const { data } = await sb.from("orders").select("*").order("created_at", { ascending: false }); state.orders = data || []; }
     async function loadPromos() { const { data } = await sb.from("promo_codes").select("*").order("created_at", { ascending: false }); state.promos = data || []; }
-    async function loadRestoStatus() { const { data } = await sb.from("restaurant_status").select("*"); const map = {}; (data || []).forEach(r => { map[r.restaurant] = r; }); state.restoStatus = map; }
-    async function loadCouriers() { const { data } = await sb.from("couriers").select("*").order("created_at", { ascending: true }); state.couriers = data || []; }
-    async function loadOrders() { const { data } = await sb.from("orders").select("*").order("created_at", { ascending: false }); state.orders = data || []; state.lastOrderIds = new Set(state.orders.map(o => o.id)); }
+
+    function startRealtime() {
+      if (state.rtChannel) sb.removeChannel(state.rtChannel);
+      state.rtChannel = sb.channel("dunebite-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, async () => { await loadMenu(); if (state.role === "client" && state.clientView === "resto") renderClient(); if (state.role === "restaurant") renderRestaurant(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "restaurant_status" }, async () => { await loadRestoStatus(); if (state.role === "client") renderClient(); if (state.role === "restaurant") renderRestaurant(); })
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, async () => { await loadOrders(); if (state.role === "client" && state.clientView === "orders") renderClientOrders(); if (state.role === "restaurant") renderRestaurant(); if (state.role === "courier") renderCourier(); if (state.role === "admin") renderAdmin(); })
+        .subscribe((s) => $("liveIndicator").classList.toggle("hidden", s !== "SUBSCRIBED"));
+    }
 
     async function routeBySession() {
       const { data: { session } } = await sb.auth.getSession();
-      if (!session) { stopRealtime(); state.user = null; state.role = "auth"; document.body.dataset.theme = "client"; $("roleBadge").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); showScreen("auth"); return; }
+      if (!session) { state.user = null; state.role = "auth"; $("logoutBtn").classList.add("hidden"); $("roleBadge").classList.add("hidden"); showScreen("auth"); return; }
       state.user = session.user; $("logoutBtn").classList.remove("hidden");
-      const emailKey = (session.user.email || "").toLowerCase();
       const { data: row } = await sb.from("staff_roles").select("role, restaurant").eq("user_id", session.user.id).maybeSingle();
-      const fallback = EMAIL_ROLE_MAP[emailKey] || { role: "client", restaurant: null };
+      const fallback = EMAIL_ROLE_MAP[(session.user.email || "").toLowerCase()] || { role: "client", restaurant: null };
       const role = row?.role || fallback.role;
       state.lockedRestaurant = row?.restaurant ?? fallback.restaurant; state.role = role;
       document.body.dataset.theme = role;
-      if (role === "client") { $("roleBadge").classList.add("hidden"); } else { $("roleBadge").textContent = role === "courier" ? "Livreur" : role; $("roleBadge").classList.remove("hidden"); }
+      if (role === "client") $("roleBadge").classList.add("hidden"); else { $("roleBadge").textContent = role === "courier" ? "Livreur" : role; $("roleBadge").classList.remove("hidden"); }
       showScreen(role);
-      await Promise.all([loadMenu(), loadRestoStatus()]); startRealtime();
-      if (role === "client") {
-        const meta = session.user.user_metadata || {};
-        if (meta.quarter && !$("custQuarter").value) $("custQuarter").value = meta.quarter;
-        $("profileSummaryText").textContent = [meta.full_name, meta.phone].filter(Boolean).join(" • ") || session.user.email;
-        buildBottomNav(role); renderClient();
-      }
-      if (role === "restaurant") { await Promise.all([loadOrders(), loadPromos()]); buildBottomNav(role); renderRestaurant(); }
-      if (role === "courier") {
-        await Promise.all([loadOrders(), loadCouriers()]); buildBottomNav(role); renderCourier();
-        state.pingTimer = setInterval(() => pingCourierGps(true), 25000);
-      }
-      if (role === "admin") { await Promise.all([loadOrders(), loadPromos(), loadCouriers()]); buildBottomNav(role); renderAdmin(); }
+      await Promise.all([loadMenu(), loadRestoStatus(), loadOrders(), loadPromos()]);
+      startRealtime();
+      buildBottomNav(role);
+      if (role === "client") { const meta = session.user.user_metadata || {}; if (meta.quarter && !$("custQuarter").value) $("custQuarter").value = meta.quarter; $("profileSummaryText").textContent = [meta.full_name, meta.phone].filter(Boolean).join(" • "); renderClient(); }
+      if (role === "restaurant") renderRestaurant();
+      if (role === "courier") renderCourier();
+      if (role === "admin") renderAdmin();
     }
 
     $("tabLoginBtn").addEventListener("click", () => { $("tabLoginBtn").classList.add("active"); $("tabSignupBtn").classList.remove("active"); $("loginForm").classList.remove("hidden"); $("signupForm").classList.add("hidden"); });
     $("tabSignupBtn").addEventListener("click", () => { $("tabSignupBtn").classList.add("active"); $("tabLoginBtn").classList.remove("active"); $("signupForm").classList.remove("hidden"); $("loginForm").classList.add("hidden"); });
+    $("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value }); if (error) return toast(error.message); await routeBySession(); });
+    $("signupForm").addEventListener("submit", async (e) => { e.preventDefault(); const { error } = await sb.auth.signUp({ email: $("signupEmail").value.trim(), password: $("signupPassword").value, options: { data: { full_name: $("signupName").value.trim(), phone: $("signupPhone").value.trim(), quarter: $("signupQuarter").value.trim() } } }); if (error) return toast(error.message); toast("Compte créé"); await routeBySession(); });
+    $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); await routeBySession(); });
 
-    $("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); $("loginSubmitBtn").disabled = true;
-      const { error } = await sb.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
-      $("loginSubmitBtn").disabled = false;
-      if (error) return toast("Connexion refusée : " + error.message);
-      await routeBySession();
-    });
-
-    $("signupForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const full_name = $("signupName").value.trim(), phone = $("signupPhone").value.trim(), quarter = $("signupQuarter").value.trim();
-      const email = $("signupEmail").value.trim(), password = $("signupPassword").value;
-      $("signupSubmitBtn").disabled = true;
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name, phone, quarter } } });
-      if (error) { $("signupSubmitBtn").disabled = false; return toast("Inscription impossible : " + error.message); }
-      if (!data.session) await sb.auth.signInWithPassword({ email, password });
-      $("signupSubmitBtn").disabled = false;
-      toast("Compte créé"); await routeBySession();
-    });
-
-    $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); state.lockedRestaurant = null; await routeBySession(); });
-
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    if (!isStandalone && !localStorage.getItem("dunebite_install_dismissed")) $("installBanner").classList.remove("hidden");
-    $("dismissInstallBtn").addEventListener("click", () => { localStorage.setItem("dunebite_install_dismissed", "1"); $("installBanner").classList.add("hidden"); });
-
-    function renderStepper(status) {
-      const el = $("trackStepper");
-      if (["cancelled", "unreachable"].includes(status)) { el.classList.add("hidden"); return; }
+    function renderTrackMap(order) {
+      const el = $("trackMap"); if (!el || !window.L || !order) return;
+      const resto = RESTOS_META.find(r => r.name === order.restaurant);
+      const pts = [];
+      if (resto?.lat && resto?.lng) pts.push([resto.lat, resto.lng]);
+      if (order.courier_lat && order.courier_lng) pts.push([order.courier_lat, order.courier_lng]);
+      if (order.lat && order.lng) pts.push([order.lat, order.lng]);
+      if (!pts.length) { el.classList.add("hidden"); return; }
       el.classList.remove("hidden");
-      const order = ["pending", "preparing", "delivering", "delivered"];
-      const idx = order.indexOf(status);
-      el.querySelectorAll(".step-box").forEach((box, i) => box.classList.toggle("done", idx >= i && idx !== -1));
+      if (!window._dbMap) { window._dbMap = L.map("trackMap").setView(pts[0], 13); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(window._dbMap); window._dbLayer = L.layerGroup().addTo(window._dbMap); }
+      window._dbLayer.clearLayers();
+      pts.forEach(p => L.marker(p).addTo(window._dbLayer));
+      if (pts.length > 1) window._dbMap.fitBounds(pts, { padding: [24, 24] });
     }
 
     function renderClient() {
       ["explore", "resto", "cart", "orders"].forEach(v => $("client-" + v).classList.toggle("hidden", state.clientView !== v));
       if (state.clientView === "explore") {
         const q = state.restoSearch.trim().toLowerCase();
-        const restos = RESTOS_META.filter(r => {
-          if (state.exploreFilter === "fav" && !state.favs.includes(r.name)) return false;
-          if (state.exploreFilter === "open" && !isRestoOpen(r.name)) return false;
-          return !q || `${r.name} ${r.zone} ${r.tag}`.toLowerCase().includes(q);
-        });
-        $("restoList").innerHTML = restos.map(r => {
-          const open = isRestoOpen(r.name);
-          return `
-          <div class="card resto-banner-card" onclick="openResto('${r.name.replace(/'/g,"\\'")}')">
-            <div class="banner-wrap">
-              <img class="resto-banner" src="${r.banner}" alt="${r.name}" onerror="this.onerror=null;this.src='${FALLBACK_BANNER}'">
-              <div class="banner-caption">
-                <strong>${state.favs.includes(r.name) ? "★ " : ""}${r.name}</strong>
-                <span class="pill ${open ? 'ok' : 'bad'}" style="background:rgba(0,0,0,.65);color:#fff;">${open ? 'Ouvert' : 'Fermé'} • ★ ${r.rating}</span>
-              </div>
-            </div>
-            <div class="resto-banner-body">
-              <div class="muted">${r.tag} • ${r.zone} • ${restoHours(r.name)}</div>
-              <div class="row"><span class="muted">${restoHours(r.name)}</span><button type="button" class="primary sm">Voir le menu</button></div>
-            </div>
-          </div>`;
-        }).join("") || `<div class="card muted">Aucun restaurant trouvé.</div>`;
+        const restos = RESTOS_META.filter(r => (state.exploreFilter !== "fav" || state.favs.includes(r.name)) && (state.exploreFilter !== "open" || isRestoOpen(r.name)) && (!q || `${r.name} ${r.zone} ${r.tag}`.toLowerCase().includes(q)));
+        $("restoList").innerHTML = restos.map(r => `<div class="card resto-banner-card" onclick="openResto('${r.name.replace(/'/g,"\\'")}')"><div class="banner-wrap"><img class="resto-banner" src="${r.banner}" onerror="this.src='${FALLBACK_BANNER}'"><div class="banner-caption"><strong>${state.favs.includes(r.name)?"★ ":""}${r.name}</strong><span class="pill" style="color:#111;">${isRestoOpen(r.name)?'Ouvert':'Fermé'} • ★ ${r.rating}</span></div></div><div class="resto-banner-body"><div class="muted">${r.tag} • ${r.zone} • ${restoHours(r.name)}</div></div></div>`).join("");
       }
       if (state.clientView === "resto" && state.activeResto) {
         const meta = RESTOS_META.find(r => r.name === state.activeResto) || RESTOS_META[0];
         const open = isRestoOpen(meta.name);
-        $("activeRestoBanner").onerror = () => { $("activeRestoBanner").src = FALLBACK_BANNER; };
-        $("activeRestoBanner").src = meta.banner;
-        $("activeRestoRating").textContent = `★ ${meta.rating}`;
-        $("activeRestoName").textContent = meta.name;
-        $("activeRestoOpenBadge").className = `pill ${open ? 'ok' : 'bad'}`;
+        $("activeRestoBanner").src = meta.banner; $("activeRestoBanner").onerror = () => { $("activeRestoBanner").src = FALLBACK_BANNER; };
+        $("activeRestoName").textContent = meta.name; $("activeRestoRating").textContent = `★ ${meta.rating}`;
         $("activeRestoOpenBadge").textContent = open ? "Ouvert" : "Fermé";
         $("activeRestoMeta").textContent = `${meta.tag} • ${meta.zone} • ${restoHours(meta.name)}`;
         $("toggleFavBtn").textContent = state.favs.includes(meta.name) ? "★ Favori" : "♡ Favori";
         const q = state.dishSearch.trim().toLowerCase();
-        const items = state.menu.filter(m => m.restaurant === meta.name && (state.sub === "all" || (m.category || "food") === state.sub) && (!q || `${m.name} ${m.description || ""}`.toLowerCase().includes(q)));
+        const items = state.menu.filter(m => m.restaurant === meta.name && (state.sub === "all" || (m.category || "food") === state.sub) && (!q || `${m.name} ${m.description||""}`.toLowerCase().includes(q)));
         const subs = state.sub === "all" ? ["starter", "food", "drink", "dessert"] : [state.sub];
         $("restoMenuSections").innerHTML = subs.map(sub => {
           const list = items.filter(m => (m.category || "food") === sub);
           if (!list.length) return "";
-          return `<div class="sub-title">${SUB_LABELS[sub]}</div>` + list.map(m => `
-            <div class="card">
-              <div class="dish-card">
-                <img class="dish-img" src="${m.image_url || FALLBACK_DISH}" alt="${m.name}" onerror="this.src='${FALLBACK_DISH}'">
-                <div style="flex:1;">
-                  <div class="row"><strong>${m.name}</strong><strong>${m.price_mru} MRU</strong></div>
-                  <div class="muted">${m.description || ""}</div>
-                  <div class="row" style="margin-top:6px;">
-                    <span class="muted">★ ${(Number(m.rating)||4.5).toFixed(1)}</span>
-                    <button type="button" class="primary sm" ${(m.sold_out||!open)?"disabled":""} onclick="addCart('${m.id}')">${!open?"Fermé":m.sold_out?"Rupture":"Ajouter"}</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `).join("");
+          return `<div class="sub-title">${SUB_LABELS[sub]}</div>` + list.map(m => `<div class="card"><div class="dish-card"><img class="dish-img" src="${m.image_url||FALLBACK_DISH}" onerror="this.src='${FALLBACK_DISH}'"><div style="flex:1;"><div class="row"><strong>${m.name}</strong><strong>${m.price_mru} MRU</strong></div><div class="muted">${m.description||""}</div><div class="row" style="margin-top:6px;"><span class="muted">★ ${Number(m.rating||4.7).toFixed(1)}</span><button type="button" class="primary sm" ${(m.sold_out||!open)?"disabled":""} onclick="addCart('${m.id}')">${!open?"Fermé":m.sold_out?"Rupture":"Ajouter"}</button></div></div></div></div>`).join("");
         }).join("") || `<div class="card muted">Aucun plat.</div>`;
       }
       if (state.clientView === "cart") {
-        const box = $("cartList");
-        if (!state.cart.length) box.innerHTML = `<div class="muted">Panier vide.</div>`;
-        else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => {
-          const menuItem = state.menu.find(m => String(m.id) === String(i.id));
-          const sold = Boolean(menuItem?.sold_out);
-          return `<div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU) ${sold?'<span class="pill bad">Rupture</span>':''}</span><div class="row"><button type="button" class="sm" onclick="qty(${idx},-1)">-</button><button type="button" class="sm" onclick="qty(${idx},1)">+</button></div></div>`;
-        }).join("");
+        $("cartList").innerHTML = state.cart.length ? `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `<div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="qty(${idx},-1)">-</button><button type="button" class="sm" onclick="qty(${idx},1)">+</button></div></div>`).join("") : `<div class="muted">Panier vide.</div>`;
         const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
-        const disc = calcDiscount(sub);
-        const tip = state.cart.length ? Number(state.tipMru || 0) : 0;
-        $("subTotal").textContent = sub;
-        $("tipText").textContent = tip ? ` + ${tip} MRU` : "";
-        $("discountText").textContent = disc ? ` − ${disc} MRU` : "";
-        $("grandTotal").textContent = Math.max(0, sub + (state.cart.length ? DELIVERY_FEE : 0) + tip - disc);
+        $("grandTotal").textContent = Math.max(0, sub + (state.cart.length ? DELIVERY_FEE : 0) - calcDiscount(sub));
       }
       if (state.clientView === "orders") renderClientOrders();
     }
 
-    $("tipChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.tipMru = Number(b.dataset.tip || 0); $("tipChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b)); renderClient(); }));
-    $("applyPromoBtn").addEventListener("click", async () => {
-      const code = $("promoInput").value.trim().toUpperCase();
-      if (!code) { state.appliedPromo = null; $("promoMsg").textContent = ""; return renderClient(); }
-      const resto = state.cart[0]?.restaurant || null;
-      const { data } = await sb.from("promo_codes").select("*").eq("code", code).eq("active", true).maybeSingle();
-      if (!data || (data.restaurant && resto && data.restaurant !== resto)) { state.appliedPromo = null; $("promoMsg").textContent = "Code invalide pour ce restaurant."; return renderClient(); }
-      state.appliedPromo = data;
-      $("promoMsg").textContent = `Code ${data.code} (-${data.discount_value}${data.discount_type === "percent" ? "%" : " MRU"}).`;
-      renderClient();
-    });
-    $("exploreFilterChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.exploreFilter = b.dataset.ef; $("exploreFilterChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b)); renderClient(); }));
-    $("toggleFavBtn").addEventListener("click", () => { if (!state.activeResto) return; const i = state.favs.indexOf(state.activeResto); if (i >= 0) state.favs.splice(i, 1); else state.favs.push(state.activeResto); saveFavs(); renderClient(); });
-
-    function renderRateStars() { $("rateStars").innerHTML = [1,2,3,4,5].map(n => `<button type="button" class="star-btn ${n<=state.selectedRating?'active':''}" onclick="setRateStar(${n})">★</button>`).join(""); }
-    window.setRateStar = (n) => { state.selectedRating = n; renderRateStars(); };
-    $("submitRateBtn").addEventListener("click", async () => {
-      if (!state.trackedOrder) return;
-      await sb.from("orders").update({ rating: state.selectedRating, rating_comment: $("rateComment").value.trim() || null }).eq("id", state.trackedOrder.id);
-      toast("Merci pour votre note !"); renderClientOrders();
-    });
-
     async function renderClientOrders() {
-      const box = $("historyList");
-      $("accountEmailText").textContent = state.user?.email ? `Connecté : ${state.user.email}` : "";
-      $("waSupportLink").href = `https://wa.me/${WHATSAPP_NUMBER}`;
-      if (!state.user) { box.innerHTML = `<div class="card muted">Connectez-vous pour voir vos commandes.</div>`; return; }
-
-      const { data: reqs } = await sb.from("account_deletion_requests").select("status").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(1);
-      $("deleteRequestStatus").textContent = reqs?.length ? `Demande enregistrée (${reqs[0].status}).` : "";
-
-      const { data } = await sb.from("orders").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(20);
-      state.orders = data || [];
-      const active = state.orders.find(o => ["pending", "preparing", "delivering"].includes(o.status)) || state.orders[0] || null;
-      state.trackedOrder = active;
-
+      await loadOrders();
+      const mine = state.orders.filter(o => o.user_id === state.user?.id);
+      const active = mine.find(o => ["pending","preparing","delivering"].includes(o.status)) || mine[0];
       if (active) {
         $("activeOrderCard").classList.remove("hidden");
         $("activeOrderTitle").textContent = `${active.restaurant} • ${active.code}`;
-        $("activeOrderEta").textContent = `ETA ${estimateEta(active)}`;
-        renderStepper(active.status);
+        $("activeOrderEta").textContent = active.status === "delivered" ? "Livré" : "En cours";
+        const idx = ["pending","preparing","delivering","delivered"].indexOf(active.status);
+        $("trackStepper").querySelectorAll(".step-box").forEach((b, i) => b.classList.toggle("done", idx >= i && idx !== -1));
         renderTrackMap(active);
-        const al = $("trackAlert");
-        if (["cancelled", "unreachable"].includes(active.status)) { al.textContent = `${active.status} : ${active.status_reason || "Support"}`; al.classList.remove("hidden"); } else al.classList.add("hidden");
-        $("trackBox").innerHTML = `<strong>${fmtItems(active.items)}</strong><br>Total : <strong>${active.total_mru} MRU</strong> • Statut : ${active.status}${active.courier_email ? `<br><span class="pill ok">Livreur en route : ${active.courier_email}</span>` : ""}`;
-        $("receiptBox").innerHTML = `<strong>Reçu ${active.code}</strong><br>${active.restaurant} • ${fmtItems(active.items)}<br>Total : <strong>${active.total_mru} MRU</strong>`;
-        const canRate = active.status === "delivered" && !active.rating;
-        $("trackRateCard").classList.toggle("hidden", !canRate);
-        if (canRate) renderRateStars();
-      } else {
-        $("activeOrderCard").classList.add("hidden");
-        $("trackRateCard").classList.add("hidden");
-      }
-
-      box.innerHTML = state.orders.map(o => `
-        <div class="card">
-          <div class="row"><strong>${o.restaurant} • ${o.code}</strong><span class="pill">${o.status}</span></div>
-          <div class="muted">${fmtItems(o.items)} • <strong>${o.total_mru} MRU</strong> ${o.rating ? "• ★ " + o.rating + "/5" : ""}</div>
-          <div class="row">
-            <button type="button" class="primary sm" onclick="reorderFromHistory('${o.id}')">Recommander</button>
-            ${o.status === "pending" ? `<button type="button" class="sm danger" onclick="cancelPendingOrder('${o.id}')">Annuler</button>` : ""}
-          </div>
-        </div>
-      `).join("") || `<div class="card muted">Aucune commande.</div>`;
+        $("trackBox").innerHTML = `<strong>${fmtItems(active.items)}</strong> • ${active.total_mru} MRU`;
+      } else $("activeOrderCard").classList.add("hidden");
+      $("historyList").innerHTML = mine.map(o => `<div class="card"><div class="row"><strong>${o.restaurant} • ${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${fmtItems(o.items)} • ${o.total_mru} MRU</div><button type="button" class="primary sm" onclick="reorder('${o.id}')">Recommander</button></div>`).join("") || `<div class="card muted">Aucune commande.</div>`;
     }
 
-    $("printReceiptBtn").addEventListener("click", () => { if (!state.trackedOrder) return; $("receiptBox").classList.remove("hidden"); window.print(); });
-    window.cancelPendingOrder = async (id) => { if (!confirm("Annuler cette commande ?")) return; await sb.from("orders").update({ status: "cancelled", status_reason: "Annulée par le client" }).eq("id", id).eq("status", "pending"); toast("Commande annulée"); renderClientOrders(); };
-    window.reorderFromHistory = (id) => { const o = state.orders.find(x => String(x.id) === String(id)); if (!o) return; if (!isRestoOpen(o.restaurant)) return toast(`${o.restaurant} est fermé`); state.cart = (o.items || []).map(i => ({ id: i.id, name: i.name, price_mru: i.price_mru, restaurant: o.restaurant, qty: i.qty })); saveCart(); buildBottomNav("client"); state.clientView = "cart"; renderClient(); toast("Panier rechargé"); };
-    $("requestDeleteAccountBtn").addEventListener("click", async () => { if (!state.user || !confirm("Demander la suppression du compte ?")) return; const reason = prompt("Motif (optionnel) :") || null; await sb.from("account_deletion_requests").insert({ user_id: state.user.id, email: state.user.email, reason }); toast("Demande envoyée"); renderClientOrders(); });
-    $("refreshHistoryBtn").addEventListener("click", renderClientOrders);
-
-    window.openResto = (name) => { state.activeResto = name; state.sub = "all"; state.dishSearch = ""; $("dishSearchInput").value = ""; state.clientView = "resto"; buildBottomNav("client"); renderClient(); };
+    window.openResto = (n) => { state.activeResto = n; state.sub = "all"; state.clientView = "resto"; buildBottomNav("client"); renderClient(); };
     $("backToExploreBtn").addEventListener("click", () => { state.clientView = "explore"; buildBottomNav("client"); renderClient(); });
     $("restoSearchInput").addEventListener("input", e => { state.restoSearch = e.target.value; renderClient(); });
     $("dishSearchInput").addEventListener("input", e => { state.dishSearch = e.target.value; renderClient(); });
-    $("subChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.sub = b.dataset.sub; $("subChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b)); renderClient(); }));
-    window.addCart = (id) => { const m = state.menu.find(x => String(x.id)===String(id)); if(!m||m.sold_out||!isRestoOpen(m.restaurant)) return; if(state.cart.length&&state.cart[0].restaurant!==m.restaurant){ if(!confirm(`Vider le panier (${state.cart[0].restaurant}) pour ${m.restaurant} ?`)) return; state.cart=[]; state.appliedPromo=null; } const ex=state.cart.find(x=>x.id===m.id); if(ex) ex.qty+=1; else state.cart.push({id:m.id,name:m.name,price_mru:m.price_mru,restaurant:m.restaurant,qty:1}); saveCart(); buildBottomNav("client"); toast(`Ajouté : ${m.name}`); };
+    $("exploreFilterChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.exploreFilter = b.dataset.ef; $("exploreFilterChips").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b)); renderClient(); }));
+    $("subChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.sub = b.dataset.sub; $("subChips").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b)); renderClient(); }));
+    $("toggleFavBtn").addEventListener("click", () => { const i = state.favs.indexOf(state.activeResto); if (i>=0) state.favs.splice(i,1); else state.favs.push(state.activeResto); saveFavs(); renderClient(); });
+    window.addCart = (id) => { const m = state.menu.find(x=>String(x.id)===String(id)); if(!m||m.sold_out) return; if(state.cart.length&&state.cart[0].restaurant!==m.restaurant) state.cart=[]; const ex=state.cart.find(x=>x.id===m.id); if(ex) ex.qty+=1; else state.cart.push({id:m.id,name:m.name,price_mru:m.price_mru,restaurant:m.restaurant,qty:1}); saveCart(); buildBottomNav("client"); toast(`Ajouté : ${m.name}`); };
     window.qty = (i, d) => { state.cart[i].qty += d; if(state.cart[i].qty<=0) state.cart.splice(i,1); saveCart(); buildBottomNav("client"); renderClient(); };
-    $("gpsBtn").addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { state.custLat = p.coords.latitude; state.custLng = p.coords.longitude; $("gpsStatusText").textContent = "Position capturée"; toast("GPS activé"); }, () => toast("GPS indisponible")));
-
+    window.reorder = (id) => { const o = state.orders.find(x=>String(x.id)===String(id)); if(!o) return; state.cart = (o.items||[]).map(i=>({id:i.id,name:i.name,price_mru:i.price_mru,restaurant:o.restaurant,qty:i.qty})); saveCart(); buildBottomNav("client"); state.clientView="cart"; renderClient(); };
+    $("gpsBtn").addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { state.custLat=p.coords.latitude; state.custLng=p.coords.longitude; $("gpsStatusText").textContent="GPS capturé"; }));
+    $("applyPromoBtn").addEventListener("click", async () => { const code=$("promoInput").value.trim().toUpperCase(); const {data}=await sb.from("promo_codes").select("*").eq("code",code).eq("active",true).maybeSingle(); state.appliedPromo=data||null; $("promoMsg").textContent=data?`Code ${data.code} actif`:"Code invalide"; renderClient(); });
     $("orderBtn").addEventListener("click", async () => {
       if (!state.cart.length) return toast("Panier vide");
-      if (!isRestoOpen(state.cart[0].restaurant)) return toast("Restaurant fermé");
-      if (state.cart.some(i => state.menu.find(m => String(m.id) === String(i.id))?.sold_out)) return toast("Retirez les plats en rupture");
       const meta = state.user?.user_metadata || {};
-      const customer_name = meta.full_name || state.user?.email || "Client";
-      const customer_phone = meta.phone || "00000000";
       const quarter = ($("custQuarter").value || meta.quarter || "").trim();
-      const notes = $("custNotes").value.trim() || null;
-      const payment_method = $("payMethod").value;
-      const payment_ref = $("payRef").value.trim();
-      if (!quarter) return toast("Indiquez votre quartier");
-      if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet requise");
-      const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), disc = calcDiscount(sub), tip = Number(state.tipMru||0), code = "MR-"+Math.floor(1000+Math.random()*9000);
-      const payload = { code, user_id: state.user?.id||null, restaurant: state.cart[0].restaurant, items: state.cart, notes, subtotal_mru: sub, delivery_fee_mru: DELIVERY_FEE, tip_mru: tip, promo_code: state.appliedPromo?.code||null, discount_mru: disc, total_mru: Math.max(0, sub+DELIVERY_FEE+tip-disc), customer_name, customer_phone, quarter, lat: state.custLat, lng: state.custLng, payment_method, payment_ref: payment_method==="cash"?null:payment_ref, payment_verified: payment_method==="cash", status: "pending" };
-      const { error } = await sb.from("orders").insert(payload);
-      if (error) return toast(error.code==="23505"?"Référence déjà utilisée":"Erreur : "+error.message);
-      state.cart = []; state.tipMru = 0; state.appliedPromo = null; $("custNotes").value = ""; $("promoInput").value = ""; $("promoMsg").textContent = ""; saveCart();
-      state.clientView = "orders"; buildBottomNav("client"); renderClient(); toast(`Commande ${code} validée`);
+      const payMethod = $("payMethod").value, payRef = $("payRef").value.trim();
+      if (!quarter) return toast("Quartier requis");
+      if (payMethod !== "cash" && !payRef) return toast("Référence wallet requise");
+      const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), disc = calcDiscount(sub), code = "MR-"+Math.floor(1000+Math.random()*9000);
+      const { error } = await sb.from("orders").insert({ code, user_id: state.user?.id||null, restaurant: state.cart[0].restaurant, items: state.cart, notes: $("custNotes").value.trim()||null, subtotal_mru: sub, delivery_fee_mru: DELIVERY_FEE, discount_mru: disc, total_mru: Math.max(0, sub+DELIVERY_FEE-disc), customer_name: meta.full_name||state.user?.email||"Client", customer_phone: meta.phone||"00000000", quarter, lat: state.custLat, lng: state.custLng, payment_method: payMethod, payment_ref: payMethod==="cash"?null:payRef, payment_verified: payMethod==="cash", status: "pending" });
+      if (error) return toast(error.message);
+      state.cart=[]; state.appliedPromo=null; saveCart(); state.clientView="orders"; buildBottomNav("client"); renderClient(); toast(`Commande ${code} validée`);
     });
-
-    async function pingCourierGps(silent = false) {
-      if (!navigator.geolocation || !state.user) return;
-      navigator.geolocation.getCurrentPosition(async (p) => {
-        const email = (state.user.email || "").toLowerCase();
-        const mine = state.orders.filter(o => ["preparing", "delivering"].includes(o.status) && (o.courier_email || "").toLowerCase() === email);
-        for (const o of mine) {
-          await sb.from("orders").update({ courier_lat: p.coords.latitude, courier_lng: p.coords.longitude, courier_updated_at: new Date().toISOString() }).eq("id", o.id);
-        }
-        if (!silent) toast("Position GPS envoyée");
-      });
-    }
-    $("courierPingBtn").addEventListener("click", () => pingCourierGps(false));
-
-    window.acceptOffer = async (id) => {
-      const email = (state.user?.email || "").toLowerCase();
-      if (!email) return;
-      const { error } = await sb.from("orders").update({ courier_email: email }).eq("id", id).is("courier_email", null);
-      if (error) return toast("Déjà prise ou erreur");
-      toast("Course acceptée"); await loadOrders(); renderCourier();
-    };
-
-    function renderCourier() {
-      const email = (state.user?.email || "").toLowerCase();
-      $("courierProfileEmail").textContent = state.user?.email || "";
-      const deliveredMine = state.orders.filter(o => o.status === "delivered" && (o.courier_email || "").toLowerCase() === email);
-      const tipsEarned = deliveredMine.reduce((s, o) => s + Number(o.tip_mru || 0), 0);
-      const feesEarned = deliveredMine.length * DELIVERY_FEE;
-      $("courierKpis").innerHTML = `<div class="kpi"><span class="muted">Courses livrées</span><strong>${deliveredMine.length}</strong></div><div class="kpi"><span class="muted">Gains + pourboires</span><strong>${feesEarned + tipsEarned} MRU</strong></div>`;
-
-      const offers = state.orders.filter(o => ["pending", "preparing"].includes(o.status) && !o.courier_email);
-      $("courierOffers").innerHTML = offers.map(o => `
-        <div class="card">
-          <div class="row"><strong>${o.restaurant} • ${o.code}</strong><span class="pill ok">${DELIVERY_FEE + Number(o.tip_mru || 0)} MRU</span></div>
-          <div class="muted">Vers <strong>${o.quarter}</strong> • Panier ${o.total_mru} MRU • ${fmtItems(o.items)}</div>
-          <button type="button" class="primary sm" onclick="acceptOffer('${o.id}')">Accepter la course</button>
-        </div>
-      `).join("") || `<div class="card muted">Aucune offre disponible.</div>`;
-
-      const mine = state.orders.filter(o => ["preparing", "delivering"].includes(o.status) && (o.courier_email || "").toLowerCase() === email);
-      $("courierOrders").innerHTML = mine.map(o => `
-        <div class="card">
-          <div class="row"><strong>${o.code}</strong><span class="pill">${o.status} • ETA ${estimateEta(o)}</span></div>
-          <div>${o.restaurant} → <strong>${o.quarter}</strong> • <strong>${o.total_mru} MRU</strong>${o.tip_mru ? ` (+${o.tip_mru} pourboire)` : ""}</div>
-          <div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.notes ? ` • Note : ${o.notes}` : ""}</div>
-          <div class="row">
-            <a href="tel:${o.customer_phone}"><button type="button" class="sm">Appeler</button></a>
-            ${o.lat && o.lng ? `<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button type="button" class="sm">GPS</button></a>` : ""}
-            <button type="button" class="sm ok" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button>
-            <button type="button" class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button>
-          </div>
-        </div>
-      `).join("") || `<div class="card muted">Aucune course active.</div>`;
-
-      $("courierHistoryList").innerHTML = deliveredMine.map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ok">+${DELIVERY_FEE + Number(o.tip_mru || 0)} MRU</span></div><div class="muted">${o.restaurant} → ${o.quarter}</div></div>`).join("") || `<div class="card muted">Aucune course livrée.</div>`;
-    }
-    $("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
+    $("refreshHistoryBtn").addEventListener("click", renderClientOrders);
 
     function renderRestaurant() {
-      const sel = $("kdsRestoSelect");
-      const opts = state.lockedRestaurant ? [state.lockedRestaurant] : RESTOS;
-      sel.innerHTML = opts.map(r => `<option value="${r}">${r}</option>`).join("");
-      sel.disabled = Boolean(state.lockedRestaurant);
-      const r = sel.value; const open = isRestoOpen(r);
-      $("kdsRestoTitle").textContent = r;
-      $("kdsRestoHours").textContent = `Horaires : ${restoHours(r)}`;
-      if (!$("kdsHoursInput").dataset.touched) $("kdsHoursInput").value = restoHours(r);
-      $("kdsToggleOpenBtn").className = `sm ${open ? 'ok' : 'danger'}`;
-      $("kdsToggleOpenBtn").textContent = open ? "Ouvert" : "Fermé";
-
-      const orders = state.orders.filter(o => o.restaurant === r && ["pending", "preparing"].includes(o.status));
-      $("kdsOrders").innerHTML = orders.map(o => `
-        <div class="card">
-          <div class="row"><strong>${o.code} • ${o.total_mru} MRU</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'Wallet à vérifier'}</span></div>
-          <div class="muted">${fmtItems(o.items)}</div>
-          ${o.notes ? `<div class="pill warn">Note : ${o.notes}</div>` : ""}
-          <div class="row">
-            <button type="button" class="primary sm" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">${o.status==="pending"?"Lancer préparation":"Prête pour livreur"}</button>
-          </div>
-        </div>
-      `).join("") || `<div class="card muted">Aucune commande.</div>`;
-
-      const rPromos = state.promos.filter(p => p.restaurant === r);
-      $("restoPromoList").innerHTML = rPromos.map(p => `<div class="row"><span class="pill ${p.active?'ok':'warn'}">${p.code} • -${p.discount_value}${p.discount_type==='percent'?'%':' MRU'}</span><button type="button" class="sm" onclick="togglePromoActive('${p.id}',${!p.active})">${p.active?'Désactiver':'Activer'}</button></div>`).join("") || `<div class="muted" style="font-size:.82rem;">Aucune promo restaurant.</div>`;
-
-      $("kdsMenu").innerHTML = state.menu.filter(m => m.restaurant === r).map(m => `
-        <div class="row">
-          <span>${SUB_LABELS[m.category] || "Plats"} • ${m.name} (<strong>${m.price_mru} MRU</strong>)</span>
-          <div class="row">
-            <button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button>
-            <button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button>
-            <button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button>
-          </div>
-        </div>
-      `).join("");
+      const sel = $("kdsRestoSelect"); const opts = state.lockedRestaurant ? [state.lockedRestaurant] : RESTOS;
+      sel.innerHTML = opts.map(r => `<option value="${r}">${r}</option>`).join(""); sel.disabled = Boolean(state.lockedRestaurant);
+      const r = sel.value; $("kdsRestoTitle").textContent = r; $("kdsRestoHours").textContent = `Horaires : ${restoHours(r)}`;
+      const orders = state.orders.filter(o => o.restaurant === r && ["pending","preparing"].includes(o.status));
+      $("kdsOrders").innerHTML = orders.map(o => `<div class="card"><div class="row"><strong>${o.code} • ${o.total_mru} MRU</strong><span class="pill">${o.status}</span></div><div class="muted">${fmtItems(o.items)}</div><button type="button" class="primary sm" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">${o.status==='pending'?'Préparer':'Prête'}</button></div>`).join("") || `<div class="card muted">Aucune commande.</div>`;
+      $("kdsMenu").innerHTML = state.menu.filter(m => m.restaurant === r).map(m => `<div class="row"><span>${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?'Activer':'Rupture'}</button><button type="button" class="sm danger" onclick="delDish('${m.id}')">Suppr</button></div></div>`).join("");
     }
-    $("kdsHoursInput").addEventListener("input", () => { $("kdsHoursInput").dataset.touched = "1"; });
-    $("kdsSaveHoursBtn").addEventListener("click", async () => {
-      const r = $("kdsRestoSelect").value;
-      const hours_label = $("kdsHoursInput").value.trim() || "11:00 – 23:30";
-      await sb.from("restaurant_status").upsert({ restaurant: r, is_open: isRestoOpen(r), hours_label, updated_at: new Date().toISOString() });
-      $("kdsHoursInput").dataset.touched = "";
-      await loadRestoStatus(); toast("Horaires enregistrés"); renderRestaurant();
-    });
-    $("kdsToggleOpenBtn").addEventListener("click", () => { const r = $("kdsRestoSelect").value; toggleRestoOpen(r, !isRestoOpen(r)); });
-    $("kdsRestoSelect").addEventListener("change", () => { $("kdsHoursInput").dataset.touched = ""; renderRestaurant(); });
-
-    $("restoAddPromoBtn").addEventListener("click", async () => {
-      const r = $("kdsRestoSelect").value;
-      const code = $("restoPromoCode").value.trim().toUpperCase(), discount_type = $("restoPromoType").value, discount_value = Number($("restoPromoVal").value);
-      if (!code || !discount_value) return toast("Code et valeur requis");
-      const { error } = await sb.from("promo_codes").insert({ code, restaurant: r, discount_type, discount_value, active: true });
-      if (error) return toast("Erreur promo : " + error.message);
-      $("restoPromoCode").value = ""; $("restoPromoVal").value = ""; await loadPromos(); toast("Promo ajoutée"); renderRestaurant();
-    });
-
+    $("kdsToggleOpenBtn").addEventListener("click", async () => { const r=$("kdsRestoSelect").value; await sb.from("restaurant_status").upsert({restaurant:r,is_open:!isRestoOpen(r),hours_label:restoHours(r)}); await loadRestoStatus(); renderRestaurant(); });
+    $("kdsSaveHoursBtn").addEventListener("click", async () => { const r=$("kdsRestoSelect").value; await sb.from("restaurant_status").upsert({restaurant:r,is_open:isRestoOpen(r),hours_label:$("kdsHoursInput").value.trim()||restoHours(r)}); await loadRestoStatus(); toast("Horaires enregistrés"); renderRestaurant(); });
     $("restoAddMenuBtn").addEventListener("click", async () => {
-      const r = $("kdsRestoSelect").value;
-      let image_url = $("restoNewImg").value.trim() || null;
-      const file = $("restoNewImgFile").files?.[0];
-      if (file) {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-        const path = `${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
-        const { error: upErr } = await sb.storage.from("menu-images").upload(path, file, { upsert: false });
-        if (upErr) return toast("Upload photo : " + upErr.message);
-        image_url = `${SUPABASE_URL}/storage/v1/object/public/menu-images/${path}`;
-      }
-      const payload = { restaurant: r, category: $("restoNewSub").value, name: $("restoNewName").value.trim(), price_mru: Number($("restoNewPrice").value), image_url, description: $("restoNewDesc").value.trim() || null, sold_out: false };
-      if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
-      await sb.from("menu_items").insert(payload);
-      $("restoNewName").value = ""; $("restoNewPrice").value = ""; $("restoNewImg").value = ""; $("restoNewImgFile").value = ""; $("restoNewDesc").value = "";
-      await loadMenu(); toast("Plat ajouté"); renderRestaurant();
+      const r=$("kdsRestoSelect").value; let image_url=$("restoNewImg").value.trim()||null;
+      const file=$("restoNewImgFile").files?.[0];
+      if(file){ const path=`${Date.now()}-${file.name}`; const {error}=await sb.storage.from("menu-images").upload(path,file); if(error) return toast(error.message); image_url=`${SUPABASE_URL}/storage/v1/object/public/menu-images/${path}`; }
+      const payload={restaurant:r,category:$("restoNewSub").value,name:$("restoNewName").value.trim(),price_mru:Number($("restoNewPrice").value),image_url,description:$("restoNewDesc").value.trim()||null,sold_out:false};
+      if(!payload.name||!payload.price_mru) return toast("Nom et prix requis");
+      await sb.from("menu_items").insert(payload); await loadMenu(); toast("Plat ajouté"); renderRestaurant();
     });
+    window.toggleSold = async (id, sold_out) => { await sb.from("menu_items").update({sold_out}).eq("id",id); await loadMenu(); renderRestaurant(); };
+    window.delDish = async (id) => { await sb.from("menu_items").delete().eq("id",id); await loadMenu(); renderRestaurant(); };
+    window.setOrderStatus = async (id, status) => { await sb.from("orders").update({status}).eq("id",id); await loadOrders(); renderRestaurant(); };
 
-    window.assignCourier = async (id, courier_email) => { await sb.from("orders").update({ courier_email: courier_email || null }).eq("id", id); toast("Assignation mise à jour"); await loadOrders(); renderAdmin(); };
-    window.togglePaymentVerified = async (id, val) => { await sb.from("orders").update({ payment_verified: val }).eq("id", id); toast(val ? "Paiement validé" : "Non vérifié"); await loadOrders(); renderAdmin(); };
-    window.setOrderStatus = async (id, status) => { const status_reason = ["cancelled", "unreachable"].includes(status) ? (prompt("Motif :") || null) : null; await sb.from("orders").update({ status, status_reason }).eq("id", id); toast(`Statut : ${status}`); await loadOrders(); if (state.role==="restaurant") renderRestaurant(); if (state.role==="courier") renderCourier(); if (state.role==="admin") { buildBottomNav("admin"); renderAdmin(); } };
-    window.toggleSold = async (id, sold_out) => { await sb.from("menu_items").update({ sold_out }).eq("id", id); await loadMenu(); if (state.role==="restaurant") renderRestaurant(); if (state.role==="admin") renderAdmin(); };
-    window.editPrice = async (id, cur) => { const p = Number(prompt("Prix MRU :", cur)); if (!p || p <= 0) return; await sb.from("menu_items").update({ price_mru: p }).eq("id", id); await loadMenu(); if (state.role==="restaurant") renderRestaurant(); if (state.role==="admin") renderAdmin(); };
-    window.deleteMenuItem = async (id, name) => { if (!confirm(`Supprimer "${name}" ?`)) return; await sb.from("menu_items").delete().eq("id", id); await loadMenu(); toast("Supprimé"); if (state.role==="restaurant") renderRestaurant(); if (state.role==="admin") renderAdmin(); };
-    window.togglePromoActive = async (id, active) => { await sb.from("promo_codes").update({ active }).eq("id", id); await loadPromos(); if (state.role==="restaurant") renderRestaurant(); if (state.role==="admin") renderAdmin(); };
-    window.deletePromo = async (id) => { if (!confirm("Supprimer ce code promo ?")) return; await sb.from("promo_codes").delete().eq("id", id); await loadPromos(); renderAdmin(); };
-    window.toggleRestoOpen = async (restaurant, is_open) => { await sb.from("restaurant_status").upsert({ restaurant, is_open, hours_label: restoHours(restaurant), updated_at: new Date().toISOString() }); await loadRestoStatus(); toast(`${restaurant} : ${is_open?'Ouvert':'Fermé'}`); if (state.role==="admin") renderAdmin(); if (state.role==="restaurant") renderRestaurant(); };
-    window.toggleCourierActive = async (email, active) => { await sb.from("couriers").update({ active }).eq("email", email); await loadCouriers(); renderAdmin(); };
-    $("addPromoBtn").addEventListener("click", async () => { const code = $("newPromoCode").value.trim().toUpperCase(), discount_type = $("newPromoType").value, discount_value = Number($("newPromoVal").value); if (!code || !discount_value) return toast("Code et valeur requis"); const { error } = await sb.from("promo_codes").insert({ code, restaurant: null, discount_type, discount_value, active: true }); if (error) return toast("Erreur promo : " + error.message); $("newPromoCode").value=""; $("newPromoVal").value=""; await loadPromos(); renderAdmin(); });
-    $("addCourierBtn").addEventListener("click", async () => { const email = $("newCourierEmail").value.trim().toLowerCase(), name = $("newCourierName").value.trim() || null; if (!email) return toast("Email requis"); await sb.from("couriers").upsert({ email, name, active: true }); $("newCourierEmail").value=""; $("newCourierName").value=""; await loadCouriers(); renderAdmin(); });
+    function renderCourier() {
+      const email=(state.user?.email||"").toLowerCase();
+      const done=state.orders.filter(o=>o.status==="delivered"&&(o.courier_email||"").toLowerCase()===email);
+      $("courierKpis").innerHTML=`<div class="kpi"><span class="muted">Livrées</span><strong>${done.length}</strong></div><div class="kpi"><span class="muted">Gains</span><strong>${done.length*DELIVERY_FEE} MRU</strong></div>`;
+      $("courierOffers").innerHTML=state.orders.filter(o=>["pending","preparing"].includes(o.status)&&!o.courier_email).map(o=>`<div class="card"><div class="row"><strong>${o.restaurant} • ${o.code}</strong><span class="pill ok">${o.quarter}</span></div><button type="button" class="primary sm" onclick="acceptJob('${o.id}')">Accepter</button></div>`).join("")||`<div class="card muted">Aucune offre.</div>`;
+      $("courierOrders").innerHTML=state.orders.filter(o=>["preparing","delivering"].includes(o.status)&&(o.courier_email||"").toLowerCase()===email).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><button type="button" class="ok sm" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button></div>`).join("")||`<div class="card muted">Aucune course.</div>`;
+    }
+    window.acceptJob = async (id) => { await sb.from("orders").update({courier_email:(state.user.email||"").toLowerCase()}).eq("id",id).is("courier_email",null); await loadOrders(); renderCourier(); };
+    $("courierPingBtn").addEventListener("click", () => navigator.geolocation?.getCurrentPosition(async p => { const email=(state.user.email||"").toLowerCase(); for(const o of state.orders.filter(x=>["preparing","delivering"].includes(x.status)&&(x.courier_email||"").toLowerCase()===email)) await sb.from("orders").update({courier_lat:p.coords.latitude,courier_lng:p.coords.longitude}).eq("id",o.id); toast("GPS envoyé"); }));
+    $("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
 
     function renderAdmin() {
-      const period = $("dashPeriod").value, now = Date.now();
-      const rows = state.orders.filter(o => { const t = new Date(o.created_at).getTime(); if (period==="today") return new Date(o.created_at).toDateString()===new Date().toDateString(); if (period==="7d") return now-t<=7*86400e3; return true; });
-      const deliveredRows = rows.filter(o => o.status === "delivered");
-      const ca = deliveredRows.reduce((s,o)=>s+Number(o.total_mru||0),0);
-      const commission = Math.round(deliveredRows.reduce((s,o)=>s+Number(o.subtotal_mru||0),0)*COMMISSION_RATE);
-      const act = rows.filter(o=>["pending","preparing","delivering"].includes(o.status)).reduce((s,o)=>s+Number(o.total_mru||0),0);
-      const rated = rows.filter(o=>o.rating);
-      const avgRate = rated.length ? (rated.reduce((s,o)=>s+Number(o.rating),0)/rated.length).toFixed(1) : "—";
-      $("dashKpis").innerHTML = `<div class="kpi"><span class="muted">CA livré</span><strong>${ca} MRU</strong></div><div class="kpi"><span class="muted">Commission (15%)</span><strong>${commission} MRU</strong></div><div class="kpi"><span class="muted">En cours</span><strong>${act} MRU</strong></div><div class="kpi"><span class="muted">Note moy.</span><strong>${avgRate==="—"?"—":"★ "+avgRate}</strong></div>`;
-
-      $("adminRestoStatusList").innerHTML = RESTOS.map(r => { const open = isRestoOpen(r); return `<div class="row"><span>${r} <span class="muted">(${restoHours(r)})</span></span><button type="button" class="sm ${open?'ok':'danger'}" onclick="toggleRestoOpen('${r.replace(/'/g,"\\'")}',${!open})">${open?'Ouvert':'Fermé'}</button></div>`; }).join("");
-      const activeCouriers = state.couriers.filter(c => c.active !== false);
-      $("adminCourierList").innerHTML = state.couriers.map(c => `<div class="row"><span class="muted">${c.email}${c.name?` (${c.name})`:""}</span><button type="button" class="sm" onclick="toggleCourierActive('${c.email}',${c.active===false})">${c.active===false?'Activer':'Désactiver'}</button></div>`).join("");
-      $("adminPromoList").innerHTML = state.promos.filter(p => !p.restaurant).map(p => `<div class="row"><span class="pill ${p.active?'ok':'warn'}">${p.code} • -${p.discount_value}${p.discount_type==='percent'?'%':' MRU'}</span><div class="row" style="gap:6px;"><button type="button" class="sm" onclick="togglePromoActive('${p.id}',${!p.active})">${p.active?'Désactiver':'Activer'}</button><button type="button" class="sm danger" onclick="deletePromo('${p.id}')">Suppr</button></div></div>`).join("") || `<div class="muted" style="font-size:.82rem;">Aucun code global.</div>`;
-
-      const rf = $("adminRestoFilter");
-      rf.innerHTML = `<option value="all">Tous restaurants</option>` + RESTOS.map(r => `<option value="${r}" ${state.adminRestoFilter===r?'selected':''}>${r}</option>`).join("");
-      const f = $("adminStatusFilter").value, q = state.adminOrderSearch.trim().toLowerCase();
-      $("adminOrdersList").innerHTML = state.orders.filter(o => (state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter) && (f==="all"||o.status===f) && (!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o => `
-        <div class="card">
-          <div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'À vérifier'}</span></div>
-          <div class="muted">${o.restaurant} • <strong>${o.total_mru} MRU</strong> • ${o.quarter||""} • ${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}</div>
-          <div class="row">
-            <button type="button" class="sm ${o.payment_verified?'':'ok'}" onclick="togglePaymentVerified('${o.id}',${!o.payment_verified})">${o.payment_verified?'Annuler payé':'Valider paiement'}</button>
-            <select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Dispatch : libre (offres)</option>${activeCouriers.map(c=>`<option value="${c.email}" ${(o.courier_email||"").toLowerCase()===c.email.toLowerCase()?'selected':''}>${c.email}</option>`).join("")}</select>
-            <select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select>
-          </div>
-        </div>
-      `).join("");
-
-      $("newResto").innerHTML = RESTOS.map(r => `<option value="${r}">${r}</option>`).join("");
-      $("adminMenuList").innerHTML = state.menu.map(m => `<div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div></div>`).join("");
+      const done=state.orders.filter(o=>o.status==="delivered");
+      const ca=done.reduce((s,o)=>s+Number(o.total_mru||0),0);
+      const comm=Math.round(done.reduce((s,o)=>s+Number(o.subtotal_mru||0),0)*COMMISSION_RATE);
+      $("dashKpis").innerHTML=`<div class="kpi"><span class="muted">CA livré</span><strong>${ca} MRU</strong></div><div class="kpi"><span class="muted">Commission</span><strong>${comm} MRU</strong></div>`;
+      $("admin-orders").innerHTML=state.orders.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU</div></div>`).join("");
+      $("admin-menu").innerHTML=state.menu.map(m=>`<div class="card"><div class="row"><span>${m.restaurant} — ${m.name}</span><strong>${m.price_mru} MRU</strong></div></div>`).join("");
     }
-    $("dashPeriod").addEventListener("change", renderAdmin);
-    $("adminRestoFilter").addEventListener("change", e => { state.adminRestoFilter = e.target.value; renderAdmin(); });
-    $("adminStatusFilter").addEventListener("change", renderAdmin);
-    $("adminOrderSearch").addEventListener("input", e => { state.adminOrderSearch = e.target.value; renderAdmin(); });
-    $("adminOrdersRefresh").addEventListener("click", async () => { await Promise.all([loadOrders(), loadPromos(), loadCouriers()]); buildBottomNav("admin"); renderAdmin(); });
-    $("addMenuBtn").addEventListener("click", async () => {
-      let image_url = $("newImg").value.trim() || null;
-      const file = $("newImgFile").files?.[0];
-      if (file) { const ext = (file.name.split(".").pop() || "jpg").toLowerCase(); const path = `${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`; const { error: upErr } = await sb.storage.from("menu-images").upload(path, file, { upsert: false }); if (upErr) return toast("Upload : " + upErr.message); image_url = `${SUPABASE_URL}/storage/v1/object/public/menu-images/${path}`; }
-      const payload = { restaurant: $("newResto").value, category: $("newSub").value, name: $("newName").value.trim(), price_mru: Number($("newPrice").value), image_url, description: $("newDesc").value.trim() || null, sold_out: false };
-      if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
-      await sb.from("menu_items").insert(payload); $("newImgFile").value = ""; await loadMenu(); toast("Ajouté"); renderAdmin();
-    });
-    $("csvBtn").addEventListener("click", () => { const rows = [["code","restaurant","customer_name","quarter","courier_email","tip_mru","promo_code","discount_mru","payment_method","payment_ref","payment_verified","total_mru","status"]]; state.orders.forEach(o => rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.tip_mru||0,o.promo_code||"",o.discount_mru||0,o.payment_method||"",o.payment_ref||"",o.payment_verified?"yes":"no",o.total_mru,o.status])); const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"})); a.download = "dunebite.csv"; a.click(); });
+    $("csvBtn").addEventListener("click", () => { const csv=["code,restaurant,total_mru,status",...state.orders.map(o=>`${o.code},"${o.restaurant}",${o.total_mru},${o.status}`)].join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="dunebite.csv"; a.click(); });
 
-    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
     routeBySession();
   </script>
 </body>
