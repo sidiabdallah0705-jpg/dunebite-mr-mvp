@@ -265,6 +265,11 @@
             <option value="Sedad">Sedad</option>
           </select>
         </label>
+        <div id="paymentRefWrap" style="display:none;">
+          <label>Référence de transaction (obligatoire)
+            <input id="paymentRef" placeholder="Ex. BNK-998877" />
+          </label>
+        </div>
         <div class="card" style="background:#f9fafb; margin:14px 0;">
           <div class="row"><span class="muted">Sous-total</span><strong id="subTotal">0 MRU</strong></div>
           <div class="row" style="margin-top:4px;"><span class="muted">Livraison</span><strong>100 MRU</strong></div>
@@ -355,6 +360,7 @@
     const OPS_PHONE = '330641132443';
     const DELIVERY_FEE = 100;
     const TRACK_POLL_MS = 10000;
+    const WALLET_METHODS = ['Bankily', 'Masrivi', 'Sedad'];
 
     const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK';
@@ -383,6 +389,15 @@
     let trackTimer = null;
     let activeOpsSub = 'orders';
     const cart = {};
+
+    function togglePaymentRefField() {
+      const method = document.getElementById('payment').value;
+      const wrap = document.getElementById('paymentRefWrap');
+      const isWallet = WALLET_METHODS.includes(method);
+      wrap.style.display = isWallet ? 'block' : 'none';
+      if (!isWallet) document.getElementById('paymentRef').value = '';
+    }
+    document.getElementById('payment').addEventListener('change', togglePaymentRefField);
 
     async function updateOpsGate() {
       const loginCard = document.getElementById('opsLoginCard');
@@ -504,7 +519,7 @@
         stopTrackPolling();
       }
       if (tab === 'explore') loadDishes();
-      if (tab === 'cart') renderCart();
+      if (tab === 'cart') { renderCart(); togglePaymentRefField(); }
       if (tab === 'ops') updateOpsGate();
     }
 
@@ -617,8 +632,26 @@
       const selected = DISHES.filter(d => cart[d.id] > 0);
       const landmark = document.getElementById('landmark').value.trim();
       const phone = document.getElementById('phone').value.trim();
+      const paymentMethod = document.getElementById('payment').value;
+      const isWallet = WALLET_METHODS.includes(paymentMethod);
+      const paymentRef = document.getElementById('paymentRef').value.trim().toUpperCase();
+
       if (!selected.length) return alert('Ajoutez au moins un plat.');
       if (landmark.length < 4) return alert('Indiquez un point de repère.');
+      if (isWallet && paymentRef.length < 4) {
+        return alert('Indiquez la référence de transaction (Bankily / Masrivi / Sedad).');
+      }
+
+      if (sb && isWallet) {
+        const { data: dupes, error: checkErr } = await sb
+          .from('orders')
+          .select('id')
+          .eq('payment_ref', paymentRef)
+          .limit(1);
+        if (!checkErr && dupes && dupes.length > 0) {
+          return alert('Cette référence de transaction a déjà été utilisée.');
+        }
+      }
 
       const code = 'MR-' + Math.floor(1000 + Math.random() * 9000);
       const sub = selected.reduce((a, d) => a + d.price * cart[d.id], 0);
@@ -631,7 +664,7 @@
         `Repère: ${landmark}`,
         gpsCoords ? `GPS: https://maps.google.com/?q=${gpsCoords}` : 'GPS: non fourni',
         `Client: ${phone || 'non précisé'}`,
-        `Paiement: ${document.getElementById('payment').value}`
+        `Paiement: ${paymentMethod}${isWallet ? ` (Réf: ${paymentRef})` : ''}`
       ].join('\n');
 
       const payload = {
@@ -639,29 +672,37 @@
         district: document.getElementById('district').value,
         landmark,
         phone: phone || null,
-        payment_method: document.getElementById('payment').value,
+        payment_method: paymentMethod,
+        payment_ref: isWallet ? paymentRef : null,
         total_mru: totalMru,
         summary: lines,
         status: 'pending'
       };
 
-      localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines, status: 'pending' }));
-      document.getElementById('trackInput').value = code;
-
       if (sb) {
         try {
           const { error } = await sb.from('orders').insert(payload);
           if (error) {
+            const isDup = error.code === '23505' || /duplicate|unique/i.test(error.message || '');
+            if (isDup) {
+              return alert('Doublon détecté : cette référence de transaction est déjà enregistrée.');
+            }
             console.error('Supabase insert error:', error);
-            alert('Commande enregistrée en local, mais erreur Supabase : ' + error.message);
+            alert('Erreur Supabase : ' + error.message);
+            return;
           }
         } catch (e) {
           console.error('Network error:', e);
+          return alert('Erreur réseau lors de l’enregistrement.');
         }
       }
 
+      localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines, status: 'pending' }));
+      document.getElementById('trackInput').value = code;
+
       clearCart();
       document.getElementById('landmark').value = '';
+      document.getElementById('paymentRef').value = '';
       gpsCoords = null;
       document.getElementById('gpsStatus').textContent = '';
 
@@ -745,7 +786,7 @@
 
       const { data, error } = await sb
         .from('orders')
-        .select('id, code, district, landmark, total_mru, status, created_at')
+        .select('id, code, district, landmark, payment_method, payment_ref, total_mru, status, created_at')
         .order('created_at', { ascending: false })
         .limit(15);
 
@@ -765,6 +806,7 @@
             <span class="status-tag ${o.status === 'delivered' ? 'delivered' : ''}">${o.status}</span>
           </div>
           <div class="muted" style="margin-top:4px;">${o.district} — ${o.landmark} • <strong>${o.total_mru} MRU</strong></div>
+          <div class="muted" style="margin-top:2px;">Paiement : ${o.payment_method || '—'}${o.payment_ref ? ` • Réf : <strong>${o.payment_ref}</strong>` : ''}</div>
           <div class="ops-actions">
             ${STATUS_FLOW.map(s => `
               <button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
