@@ -87,10 +87,6 @@
       cursor: pointer;
       transition: border-color 0.15s ease;
     }
-    .resto-card.active {
-      border-color: var(--ink);
-      box-shadow: 0 0 0 1px var(--ink);
-    }
     .dish {
       display: flex;
       gap: 12px;
@@ -233,6 +229,7 @@
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
     .bar-fill.ok { background: var(--ok); }
     .section-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
@@ -242,7 +239,7 @@
       <div class="pill">Nouakchott</div>
     </header>
 
-    <!-- VUE 1 : EXPLORER (MULTI-RESTAURANTS) -->
+    <!-- VUE 1 : EXPLORER -->
     <section id="view-explore" class="view active">
       <div id="restoListWrap">
         <div class="section-title">Restaurants disponibles</div>
@@ -411,7 +408,49 @@
           </div>
         </div>
 
-        <div id="opsMenuList" style="display:none;"></div>
+        <div id="opsMenuWrap" style="display:none;">
+          <div class="card">
+            <strong>Ajouter un plat / restaurant</strong>
+            <div class="grid-2">
+              <label>Restaurant
+                <input id="newDishResto" placeholder="Ex. Dar El Waha" />
+              </label>
+              <label>Quartier
+                <select id="newDishDistrict">
+                  <option>Tevragh-Zeina</option>
+                  <option>Ksar</option>
+                  <option>Sebkha</option>
+                  <option>Teyarett</option>
+                  <option>Arafat</option>
+                  <option>Toujounine</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label>Catégorie
+                <select id="newDishCat">
+                  <option>Plats locaux</option>
+                  <option>Grillades</option>
+                  <option>Fast-food</option>
+                  <option>Boissons</option>
+                </select>
+              </label>
+              <label>Emoji
+                <input id="newDishEmoji" value="🍽️" maxlength="4" />
+              </label>
+            </div>
+            <div class="grid-2">
+              <label>Nom du plat
+                <input id="newDishName" placeholder="Ex. Méchoui" />
+              </label>
+              <label>Prix (MRU)
+                <input id="newDishPrice" type="number" placeholder="350" />
+              </label>
+            </div>
+            <button type="button" class="btn" id="addDishBtn" style="margin-top:12px; width:100%;">Ajouter au menu</button>
+          </div>
+          <div id="opsMenuList"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -461,7 +500,6 @@
       { key: 'delivered', label: 'Livrée' }
     ];
 
-    const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
     let DISHES = [];
     let OPS_ORDERS = [];
     let activeResto = null;
@@ -489,7 +527,7 @@
 
       document.getElementById('opsOrdersWrap').style.display = sub === 'orders' ? 'block' : 'none';
       document.getElementById('opsDashboardWrap').style.display = sub === 'dashboard' ? 'block' : 'none';
-      document.getElementById('opsMenuList').style.display = sub === 'menu' ? 'block' : 'none';
+      document.getElementById('opsMenuWrap').style.display = sub === 'menu' ? 'block' : 'none';
 
       if (sub === 'menu') loadOpsDishes();
       else if (sub === 'dashboard') loadOpsDashboard();
@@ -596,12 +634,7 @@
       DISHES.forEach(d => {
         const key = d.resto || 'Restaurant';
         if (!map.has(key)) {
-          map.set(key, {
-            name: key,
-            district: d.district || 'Nouakchott',
-            count: 0,
-            emojis: []
-          });
+          map.set(key, { name: key, district: d.district || 'Nouakchott', count: 0, emojis: [] });
         }
         const entry = map.get(key);
         entry.count += 1;
@@ -717,7 +750,23 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    function getCartResto() {
+      const firstId = Object.keys(cart).find(id => cart[id] > 0);
+      if (!firstId) return null;
+      const dish = DISHES.find(d => String(d.id) === String(firstId));
+      return dish ? dish.resto : null;
+    }
+
     window.chg = (id, delta) => {
+      const dish = DISHES.find(d => String(d.id) === String(id));
+      if (delta > 0 && dish) {
+        const currentResto = getCartResto();
+        if (currentResto && currentResto !== dish.resto) {
+          const ok = confirm(`Votre panier contient des plats de ${currentResto}. Remplacer par ${dish.resto} ?`);
+          if (!ok) return;
+          Object.keys(cart).forEach(k => delete cart[k]);
+        }
+      }
       cart[id] = Math.max(0, (cart[id] || 0) + delta);
       updateBadge();
       renderExplore();
@@ -1079,6 +1128,36 @@
       loadOpsOrders();
     };
 
+    document.getElementById('addDishBtn').addEventListener('click', async () => {
+      const resto = document.getElementById('newDishResto').value.trim();
+      const district = document.getElementById('newDishDistrict').value;
+      const cat = document.getElementById('newDishCat').value;
+      const emoji = (document.getElementById('newDishEmoji').value || '🍽️').trim();
+      const name = document.getElementById('newDishName').value.trim();
+      const price = parseInt(document.getElementById('newDishPrice').value, 10);
+
+      if (!resto || !name || !price || price <= 0) {
+        return alert('Renseignez le restaurant, le nom du plat et un prix valide.');
+      }
+
+      const { error } = await sb.from('dishes').insert({
+        resto,
+        district,
+        cat,
+        emoji,
+        name,
+        price,
+        available: true
+      });
+      if (error) return alert('Erreur ajout plat : ' + error.message);
+
+      document.getElementById('newDishName').value = '';
+      document.getElementById('newDishPrice').value = '';
+      alert('Plat ajouté.');
+      loadOpsDishes();
+      loadDishes();
+    });
+
     async function loadOpsDishes() {
       const list = document.getElementById('opsMenuList');
       if (!sb) return;
@@ -1086,7 +1165,7 @@
 
       const { data, error } = await sb
         .from('dishes')
-        .select('id, emoji, resto, name, price, available')
+        .select('id, emoji, resto, district, name, price, available')
         .order('resto', { ascending: true });
 
       if (error) {
@@ -1103,7 +1182,7 @@
           <div class="row">
             <div>
               <strong>${d.emoji} ${d.name}</strong>
-              <div class="muted">${d.resto}</div>
+              <div class="muted">${d.resto} • ${d.district || 'Nouakchott'}</div>
             </div>
             <span class="status-tag ${d.available ? 'delivered' : 'off'}">${d.available ? 'Dispo' : 'Épuisé'}</span>
           </div>
