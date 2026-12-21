@@ -237,6 +237,12 @@
               <input id="custLng" placeholder="Lng GPS" readonly style="flex:1;" />
               <button id="gpsBtn" type="button" class="sm">GPS</button>
             </div>
+            <div class="chips" id="tipChips">
+              <button type="button" class="chip active" data-tip="0">Sans pourboire</button>
+              <button type="button" class="chip" data-tip="20">+20 MRU</button>
+              <button type="button" class="chip" data-tip="50">+50 MRU</button>
+              <button type="button" class="chip" data-tip="100">+100 MRU</button>
+            </div>
             <select id="payMethod">
               <option value="cash">Espèces (MRU)</option>
               <option value="bankily">Bankily</option>
@@ -251,7 +257,7 @@
             <div id="promoMsg" class="muted" style="font-size:.82rem;"></div>
             <div class="row">
               <div>
-                <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU <span id="discountText"></span></div>
+                <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU <span id="tipText"></span><span id="discountText"></span></div>
                 <strong>Total : <span id="grandTotal">100</span> MRU</strong>
               </div>
               <button id="orderBtn" type="button" class="primary">Commander & WhatsApp</button>
@@ -488,7 +494,7 @@
     const state = {
       user: null, role: "auth", lockedRestaurant: null, clientView: "explore", activeResto: null,
       adminTab: "dash", courierFilter: "mine", adminRestoFilter: "all", exploreFilter: "all",
-      restoSearch: "", dishSearch: "", adminOrderSearch: "", sub: "all",
+      restoSearch: "", dishSearch: "", adminOrderSearch: "", sub: "all", tipMru: 0,
       favs: JSON.parse(localStorage.getItem("dunebite_favs") || "[]"),
       menu: [...SEED_MENU], orders: [], promos: [], couriers: [], restoStatus: {}, appliedPromo: null, lastOrderIds: new Set(),
       cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
@@ -544,6 +550,22 @@
         osc.connect(gain); gain.connect(ctx.destination);
         osc.start();
         setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch (_) {}
+    }
+
+    async function registerCapacitorPush(user, role) {
+      const capPush = window.Capacitor?.Plugins?.PushNotifications;
+      if (!capPush || !user) return;
+      try {
+        const perm = await capPush.requestPermissions();
+        if (perm.receive !== "granted") return;
+        await capPush.register();
+        capPush.addListener("registration", async ({ value }) => {
+          if (!value) return;
+          await sb.from("push_tokens").upsert({
+            user_id: user.id, email: user.email, role, token: value, platform: "ios", updated_at: new Date().toISOString()
+          }, { onConflict: "token" });
+        });
       } catch (_) {}
     }
 
@@ -625,6 +647,7 @@
       state.lockedRestaurant = row?.restaurant ?? fallback.restaurant; state.role = role;
       document.body.dataset.theme = role; $("roleBadge").textContent = role; showScreen(role);
       await Promise.all([loadMenu(), loadRestoStatus()]); startRealtime();
+      registerCapacitorPush(session.user, role);
       if (role === "client") { const meta = session.user.user_metadata || {}; if (meta.full_name && !$("custName").value) $("custName").value = meta.full_name; if (meta.phone && !$("custPhone").value) $("custPhone").value = meta.phone; buildBottomNav(role); renderClient(); }
       if (role === "restaurant") { await loadOrders(); buildBottomNav(role); renderRestaurant(); }
       if (role === "courier") { await Promise.all([loadOrders(), loadCouriers()]); buildBottomNav(role); renderCourier(); }
@@ -736,13 +759,21 @@
         else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `<div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="qty(${idx},-1)">-</button><button type="button" class="sm" onclick="qty(${idx},1)">+</button></div></div>`).join("");
         const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
         const disc = calcDiscount(sub);
+        const tip = state.cart.length ? Number(state.tipMru || 0) : 0;
         $("subTotal").textContent = sub;
-        $("discountText").textContent = disc ? `− ${disc} MRU` : "";
-        $("grandTotal").textContent = Math.max(0, sub + (state.cart.length ? DELIVERY_FEE : 0) - disc);
+        $("tipText").textContent = tip ? ` + ${tip} MRU pourboire` : "";
+        $("discountText").textContent = disc ? ` − ${disc} MRU` : "";
+        $("grandTotal").textContent = Math.max(0, sub + (state.cart.length ? DELIVERY_FEE : 0) + tip - disc);
       }
       if (state.clientView === "track" && state.trackCode) { $("trackCode").value = state.trackCode; fetchTrack(true); }
       if (state.clientView === "history") renderClientHistory();
     }
+
+    $("tipChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      state.tipMru = Number(b.dataset.tip || 0);
+      $("tipChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b));
+      renderClient();
+    }));
 
     $("applyPromoBtn").addEventListener("click", async () => {
       const code = $("promoInput").value.trim().toUpperCase();
@@ -784,8 +815,17 @@
 
       const { data, error } = await sb.from("orders").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(20);
       if (error || !data || !data.length) { box.innerHTML = `<div class="card muted">Aucune commande enregistrée.</div>`; return; }
-      box.innerHTML = data.map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU ${o.rating?"• ★ "+o.rating+"/5":""}</div><div class="muted" style="font-size:.8rem;">${fmtItems(o.items)}</div><div class="row"><button type="button" class="primary sm" onclick="jumpToTrack('${o.code}')">${o.status==='delivered'&&!o.rating?'Suivre / Noter':'Suivre'}</button></div></div>`).join("");
+      state.orders = data;
+      box.innerHTML = data.map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU ${o.rating?"• ★ "+o.rating+"/5":""}</div><div class="muted" style="font-size:.8rem;">${fmtItems(o.items)}</div><div class="row"><button type="button" class="primary sm" onclick="jumpToTrack('${o.code}')">${o.status==='delivered'&&!o.rating?'Suivre / Noter':'Suivre'}</button><button type="button" class="sm" onclick="reorderFromHistory('${o.id}')">Recommander</button></div></div>`).join("");
     }
+
+    window.reorderFromHistory = (id) => {
+      const o = state.orders.find(x => String(x.id) === String(id));
+      if (!o || !Array.isArray(o.items) || !o.items.length) return;
+      if (!isRestoOpen(o.restaurant)) return toast(`${o.restaurant} est actuellement fermé`);
+      state.cart = o.items.map(i => ({ id: i.id, name: i.name, price_mru: i.price_mru, restaurant: o.restaurant, qty: i.qty }));
+      saveCart(); buildBottomNav("client"); state.clientView = "cart"; renderClient(); toast("Panier rechargé");
+    };
 
     $("requestDeleteAccountBtn").addEventListener("click", async () => {
       if (!state.user) return;
@@ -806,18 +846,18 @@
     window.addCart = (id) => { const m = state.menu.find(x => String(x.id)===String(id)); if(!m||m.sold_out||!isRestoOpen(m.restaurant)) return; if(state.cart.length&&state.cart[0].restaurant!==m.restaurant){ if(!confirm(`Vider le panier (${state.cart[0].restaurant}) pour ${m.restaurant} ?`)) return; state.cart=[]; state.appliedPromo=null; $("promoMsg").textContent=""; } const ex=state.cart.find(x=>x.id===m.id); if(ex) ex.qty+=1; else state.cart.push({id:m.id,name:m.name,price_mru:m.price_mru,restaurant:m.restaurant,qty:1}); saveCart(); buildBottomNav("client"); toast(`Ajouté : ${m.name}`); };
     window.qty = (i, d) => { state.cart[i].qty += d; if(state.cart[i].qty<=0) state.cart.splice(i,1); saveCart(); buildBottomNav("client"); renderClient(); };
     $("gpsBtn").addEventListener("click", () => navigator.geolocation?.getCurrentPosition(p => { $("custLat").value = p.coords.latitude.toFixed(6); $("custLng").value = p.coords.longitude.toFixed(6); toast("GPS capturé"); }, () => toast("GPS indisponible")));
-    const waUrl = (o) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent([`DuneBite.MR ${o.code} - ${o.restaurant}`, fmtItems(o.items), o.promo_code ? `Promo : ${o.promo_code} (-${o.discount_mru} MRU)` : null, `${o.customer_name} (${o.customer_phone}) - ${o.quarter}`, o.lat&&o.lng?`https://maps.google.com/?q=${o.lat},${o.lng}`:null, `${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}`, `${o.total_mru} MRU`].filter(Boolean).join("\n"))}`;
+    const waUrl = (o) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent([`DuneBite.MR ${o.code} - ${o.restaurant}`, fmtItems(o.items), o.tip_mru ? `Pourboire : +${o.tip_mru} MRU` : null, o.promo_code ? `Promo : ${o.promo_code} (-${o.discount_mru} MRU)` : null, `${o.customer_name} (${o.customer_phone}) - ${o.quarter}`, o.lat&&o.lng?`https://maps.google.com/?q=${o.lat},${o.lng}`:null, `${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}`, `${o.total_mru} MRU`].filter(Boolean).join("\n"))}`;
     $("orderBtn").addEventListener("click", async () => {
       if(!state.cart.length) return toast("Panier vide");
       if(!isRestoOpen(state.cart[0].restaurant)) return toast("Restaurant actuellement fermé");
       const customer_name=$("custName").value.trim(), customer_phone=$("custPhone").value.trim(), quarter=$("custQuarter").value.trim(), payment_method=$("payMethod").value, payment_ref=$("payRef").value.trim();
       if(!customer_name||!customer_phone||!quarter) return toast("Champs requis");
       if(payment_method!=="cash"&&!payment_ref) return toast("Référence wallet requise");
-      const sub=state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), disc=calcDiscount(sub), code="MR-"+Math.floor(1000+Math.random()*9000);
-      const payload={code,user_id:state.user?.id||null,restaurant:state.cart[0].restaurant,items:state.cart,subtotal_mru:sub,delivery_fee_mru:DELIVERY_FEE,promo_code:state.appliedPromo?.code||null,discount_mru:disc,total_mru:Math.max(0,sub+DELIVERY_FEE-disc),customer_name,customer_phone,quarter,lat:Number($("custLat").value)||null,lng:Number($("custLng").value)||null,payment_method,payment_ref:payment_method==="cash"?null:payment_ref,payment_verified:payment_method==="cash",status:"pending"};
+      const sub=state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), disc=calcDiscount(sub), tip=Number(state.tipMru||0), code="MR-"+Math.floor(1000+Math.random()*9000);
+      const payload={code,user_id:state.user?.id||null,restaurant:state.cart[0].restaurant,items:state.cart,subtotal_mru:sub,delivery_fee_mru:DELIVERY_FEE,tip_mru:tip,promo_code:state.appliedPromo?.code||null,discount_mru:disc,total_mru:Math.max(0,sub+DELIVERY_FEE+tip-disc),customer_name,customer_phone,quarter,lat:Number($("custLat").value)||null,lng:Number($("custLng").value)||null,payment_method,payment_ref:payment_method==="cash"?null:payment_ref,payment_verified:payment_method==="cash",status:"pending"};
       const {error}=await sb.from("orders").insert(payload);
       if(error) return toast(error.code==="23505"?"Référence déjà utilisée":"Erreur : "+error.message);
-      const url=waUrl(payload); localStorage.setItem("dunebite_wa_"+code,url); state.trackCode=code; localStorage.setItem("dunebite_track",code); state.cart=[]; state.appliedPromo=null; $("promoInput").value=""; $("promoMsg").textContent=""; saveCart(); state.clientView="track"; buildBottomNav("client"); window.open(url,"_blank","noopener"); renderClient();
+      const url=waUrl(payload); localStorage.setItem("dunebite_wa_"+code,url); state.trackCode=code; localStorage.setItem("dunebite_track",code); state.cart=[]; state.tipMru=0; state.appliedPromo=null; $("promoInput").value=""; $("promoMsg").textContent=""; saveCart(); state.clientView="track"; buildBottomNav("client"); window.open(url,"_blank","noopener"); renderClient();
     });
     async function fetchTrack(silent=false){
       const code=($("trackCode").value||state.trackCode||"").trim().toUpperCase(); if(!code) return; state.trackCode=code; localStorage.setItem("dunebite_track",code);
@@ -826,7 +866,7 @@
       state.trackedOrder=data; renderStepper(data.status);
       const al=$("trackAlert"); if(["cancelled","unreachable"].includes(data.status)){al.textContent=`${data.status} : ${data.status_reason||"Support WhatsApp"}`;al.classList.remove("hidden");}else al.classList.add("hidden");
       $("trackBox").innerHTML=`<strong>${data.code}</strong> • ${data.status} • ETA <strong>${estimateEta(data)}</strong> • ${data.total_mru} MRU<br><span class="muted">${fmtItems(data.items)}</span>${data.rating?`<br><span class="pill">Votre note : ★ ${data.rating}/5</span>`:""}`;
-      $("receiptBox").innerHTML=`<strong>Reçu DuneBite.MR — ${data.code}</strong><br>Restaurant : ${data.restaurant}<br>Client : ${data.customer_name||"—"} (${data.quarter||"—"})<br>Articles : ${fmtItems(data.items)}<br>Livraison : ${data.delivery_fee_mru||100} MRU${data.discount_mru?`<br>Promo (${data.promo_code}) : -${data.discount_mru} MRU`:""}<br><strong>Total : ${data.total_mru} MRU</strong> (${data.payment_method})`;
+      $("receiptBox").innerHTML=`<strong>Reçu DuneBite.MR — ${data.code}</strong><br>Restaurant : ${data.restaurant}<br>Client : ${data.customer_name||"—"} (${data.quarter||"—"})<br>Articles : ${fmtItems(data.items)}<br>Livraison : ${data.delivery_fee_mru||100} MRU${data.tip_mru?`<br>Pourboire livreur : +${data.tip_mru} MRU`:""}${data.discount_mru?`<br>Promo (${data.promo_code}) : -${data.discount_mru} MRU`:""}<br><strong>Total : ${data.total_mru} MRU</strong> (${data.payment_method})`;
       $("reopenWa").href=localStorage.getItem("dunebite_wa_"+code)||waUrl(data);
       const canRate=data.status==="delivered"&&!data.rating; $("trackRateCard").classList.toggle("hidden",!canRate); if(canRate) renderRateStars();
     }
@@ -870,7 +910,7 @@
         if(state.courierFilter==="mine")return !o.courier_email||o.courier_email.toLowerCase()===email;
         return true;
       });
-      $("courierOrders").innerHTML=jobs.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status} • ETA ${estimateEta(o)}</span></div><div>${o.restaurant} → <strong>${o.quarter}</strong> • ${o.total_mru} MRU</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.courier_email?` • Assigné : ${o.courier_email}`:""}</div><div class="row"><a href="tel:${o.customer_phone}"><button type="button" class="sm">Appeler</button></a>${o.lat&&o.lng?`<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button type="button" class="sm">GPS</button></a>`:""}<button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="sm ok" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button><button type="button" class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button></div></div>`).join("")||`<div class="card muted">Aucune course.</div>`;
+      $("courierOrders").innerHTML=jobs.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status} • ETA ${estimateEta(o)}</span></div><div>${o.restaurant} → <strong>${o.quarter}</strong> • ${o.total_mru} MRU${o.tip_mru?` • Pourboire +${o.tip_mru} MRU`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.courier_email?` • Assigné : ${o.courier_email}`:""}</div><div class="row"><a href="tel:${o.customer_phone}"><button type="button" class="sm">Appeler</button></a>${o.lat&&o.lng?`<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button type="button" class="sm">GPS</button></a>`:""}<button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="sm ok" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button><button type="button" class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button></div></div>`).join("")||`<div class="card muted">Aucune course.</div>`;
     }
     $("courierMineBtn").addEventListener("click",()=>{state.courierFilter="mine";renderCourier();});
     $("courierAllBtn").addEventListener("click",()=>{state.courierFilter="all";renderCourier();});
@@ -897,7 +937,7 @@
       const rf=$("adminRestoFilter");
       rf.innerHTML=`<option value="all">Tous restaurants</option>`+RESTOS.map(r=>`<option value="${r}" ${state.adminRestoFilter===r?'selected':''}>${r}</option>`).join("");
       const f=$("adminStatusFilter").value,q=state.adminOrderSearch.trim().toLowerCase();
-      $("adminOrdersList").innerHTML=state.orders.filter(o=>(state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter)&&(f==="all"||o.status===f)&&(!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'À vérifier'}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU ${o.promo_code?`(${o.promo_code})`:""} • ${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}${o.rating?` • ★ ${o.rating}/5`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.status_reason?` • Motif : ${o.status_reason}`:""}</div><div class="row"><button type="button" class="sm ${o.payment_verified?'':'ok'}" onclick="togglePaymentVerified('${o.id}',${!o.payment_verified})">${o.payment_verified?'Annuler payé':'Valider paiement'}</button><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Livreur : non assigné</option>${activeCouriers.map(c=>`<option value="${c.email}" ${(o.courier_email||"").toLowerCase()===c.email.toLowerCase()?'selected':''}>${c.email}</option>`).join("")}</select><select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div></div>`).join("");
+      $("adminOrdersList").innerHTML=state.orders.filter(o=>(state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter)&&(f==="all"||o.status===f)&&(!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'À vérifier'}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU ${o.tip_mru?`(+${o.tip_mru} pourboire)`:""} ${o.promo_code?`(${o.promo_code})`:""} • ${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}${o.rating?` • ★ ${o.rating}/5`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.status_reason?` • Motif : ${o.status_reason}`:""}</div><div class="row"><button type="button" class="sm ${o.payment_verified?'':'ok'}" onclick="togglePaymentVerified('${o.id}',${!o.payment_verified})">${o.payment_verified?'Annuler payé':'Valider paiement'}</button><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Livreur : non assigné</option>${activeCouriers.map(c=>`<option value="${c.email}" ${(o.courier_email||"").toLowerCase()===c.email.toLowerCase()?'selected':''}>${c.email}</option>`).join("")}</select><select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div></div>`).join("");
       $("newResto").innerHTML=RESTOS.map(r=>`<option value="${r}">${r}</option>`).join("");
       $("adminMenuList").innerHTML=state.menu.map(m=>`<div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div></div>`).join("");
     }
@@ -920,7 +960,7 @@
       if(!payload.name||!payload.price_mru)return toast("Nom et prix requis");
       await sb.from("menu_items").insert(payload);$("newImgFile").value="";toast("Ajouté");await loadMenu();renderAdmin();
     });
-    $("csvBtn").addEventListener("click",()=>{const rows=[["code","restaurant","customer_name","quarter","courier_email","promo_code","discount_mru","payment_method","payment_ref","payment_verified","total_mru","status","status_reason","rating","rating_comment"]];state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.promo_code||"",o.discount_mru||0,o.payment_method||"",o.payment_ref||"",o.payment_verified?"yes":"no",o.total_mru,o.status,o.status_reason||"",o.rating||"",o.rating_comment||""]));const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dunebite.csv";a.click();});
+    $("csvBtn").addEventListener("click",()=>{const rows=[["code","restaurant","customer_name","quarter","courier_email","tip_mru","promo_code","discount_mru","payment_method","payment_ref","payment_verified","total_mru","status","status_reason","rating","rating_comment"]];state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.tip_mru||0,o.promo_code||"",o.discount_mru||0,o.payment_method||"",o.payment_ref||"",o.payment_verified?"yes":"no",o.total_mru,o.status,o.status_reason||"",o.rating||"",o.rating_comment||""]));const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dunebite.csv";a.click();});
     if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
     routeBySession();
   </script>
