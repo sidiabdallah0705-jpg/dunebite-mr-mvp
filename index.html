@@ -37,6 +37,10 @@
       font-size: .7rem; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
       background: var(--accent); color: var(--accent-ink); font-weight: 800;
     }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+      display: inline-block; box-shadow: 0 0 0 3px rgba(5,150,105,.2);
+    }
 
     main { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -80,7 +84,7 @@
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       background: var(--card); border-top: 1px solid var(--border);
     }
-    nav.bottom-nav button { border: none; background: transparent; padding: 8px 4px; font-size: .78rem; border-radius: 12px; }
+    nav.bottom-nav button { border: none; background: transparent; padding: 8px 4px; font-size: .76rem; border-radius: 12px; }
     nav.bottom-nav button.active { background: var(--soft); color: var(--accent); }
 
     .hidden { display: none !important; }
@@ -97,12 +101,13 @@
       <div class="brand">
         <span>DuneBite.MR</span>
         <span id="roleBadge" class="badge">Connexion</span>
+        <span id="liveIndicator" class="live-dot hidden" title="Temps réel actif"></span>
       </div>
       <button id="logoutBtn" type="button" class="sm danger hidden">Déconnexion</button>
     </header>
 
     <main>
-      <!-- ACCUEIL : CONNEXION OU CRÉATION CLIENT AUTOMATIQUE -->
+      <!-- ACCUEIL : CONNEXION OU CRÉATION CLIENT -->
       <section id="screen-auth" class="card">
         <h2 style="margin:0;">DuneBite.MR</h2>
         <div class="muted" id="authStatusText">Connectez-vous ou créez un compte client en quelques secondes.</div>
@@ -188,7 +193,7 @@
 
         <div id="client-track" class="hidden">
           <div class="card">
-            <strong>Suivi MR-XXXX (auto 10s)</strong>
+            <strong>Suivi MR-XXXX (temps réel + auto 10s)</strong>
             <div class="row">
               <input id="trackCode" placeholder="MR-XXXX" style="flex:1;" />
               <button id="trackBtn" type="button" class="primary sm">Suivre</button>
@@ -203,6 +208,14 @@
             <div id="trackBox" class="muted">Entrez un code MR-XXXX.</div>
           </div>
         </div>
+
+        <div id="client-history" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row">
+            <strong>Mes commandes</strong>
+            <button id="refreshHistoryBtn" type="button" class="sm">Actualiser</button>
+          </div>
+          <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
       </section>
 
       <!-- 2. RESTAURANT -->
@@ -211,7 +224,7 @@
           <div class="row">
             <div>
               <strong id="kdsRestoTitle">Cuisine</strong>
-              <div class="muted">Commandes en préparation & ruptures</div>
+              <div class="muted">Commandes en direct & ruptures</div>
             </div>
             <select id="kdsRestoSelect" style="width:auto;"></select>
           </div>
@@ -250,6 +263,10 @@
         </div>
 
         <div id="admin-orders" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row">
+            <input id="adminOrderSearch" placeholder="Rechercher code, client, quartier..." style="flex:1;" />
+            <button id="adminOrdersRefresh" type="button" class="sm">Actualiser</button>
+          </div>
           <select id="adminStatusFilter">
             <option value="all">Tous statuts</option>
             <option value="pending">pending</option>
@@ -334,6 +351,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const state = {
+      user: null,
       role: "auth",
       lockedRestaurant: null,
       clientView: "explore",
@@ -341,12 +359,14 @@
       adminTab: "dash",
       restoSearch: "",
       dishSearch: "",
+      adminOrderSearch: "",
       sub: "all",
       menu: [...SEED_MENU],
       orders: [],
       cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
       trackCode: localStorage.getItem("dunebite_track") || "",
-      trackTimer: null
+      trackTimer: null,
+      rtChannel: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -362,23 +382,55 @@
       const nav = $("bottomNav");
       const qty = state.cart.reduce((s, i) => s + i.qty, 0);
       const defs = {
-        client: [["explore", "Explorer"], ["cart", `Panier (${qty})`], ["track", "Suivi"]],
+        client: [["explore", "Explorer"], ["cart", `Panier (${qty})`], ["track", "Suivi"], ["history", "Mes cmd"]],
         restaurant: [["kds", "Cuisine"]],
         courier: [["jobs", "Courses"]],
         admin: [["dash", "Dashboard"], ["orders", "Commandes"], ["menu", "Menu"]]
       }[role] || [];
-      nav.innerHTML = defs.map(([id, label], idx) => `<button type="button" data-nav="${id}" class="${idx===0?'active':''}">${label}</button>`).join("");
+      nav.innerHTML = defs.map(([id, label], idx) => {
+        const active = role === "client"
+          ? (state.clientView === id || (state.clientView === "resto" && id === "explore"))
+          : (role === "admin" ? state.adminTab === id : idx === 0);
+        return `<button type="button" data-nav="${id}" class="${active ? 'active' : ''}">${label}</button>`;
+      }).join("");
       nav.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
-        nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
         const k = btn.dataset.nav;
-        if (role === "client") { state.clientView = k; renderClient(); }
+        if (role === "client") { state.clientView = k; buildBottomNav("client"); renderClient(); }
         if (role === "admin") {
           state.adminTab = k;
+          buildBottomNav("admin");
           ["dash", "orders", "menu"].forEach(t => $("admin-" + t).classList.toggle("hidden", t !== k));
           renderAdmin();
         }
       }));
+    }
+
+    function stopRealtime() {
+      if (state.rtChannel) {
+        sb.removeChannel(state.rtChannel);
+        state.rtChannel = null;
+      }
+      $("liveIndicator").classList.add("hidden");
+    }
+
+    function startRealtime() {
+      stopRealtime();
+      state.rtChannel = sb
+        .channel("dunebite-orders-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, async () => {
+          if (state.role === "client") {
+            if (state.clientView === "track" && state.trackCode) await fetchTrack(true);
+            if (state.clientView === "history") await renderClientHistory();
+          } else {
+            await loadOrders();
+            if (state.role === "restaurant") renderRestaurant();
+            if (state.role === "courier") renderCourier();
+            if (state.role === "admin") renderAdmin();
+          }
+        })
+        .subscribe((status) => {
+          $("liveIndicator").classList.toggle("hidden", status !== "SUBSCRIBED");
+        });
     }
 
     async function loadMenu() {
@@ -393,6 +445,8 @@
     async function routeBySession() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
+        stopRealtime();
+        state.user = null;
         state.role = "auth";
         document.body.dataset.theme = "client";
         $("roleBadge").textContent = "Connexion";
@@ -400,6 +454,7 @@
         showScreen("auth");
         return;
       }
+      state.user = session.user;
       $("logoutBtn").classList.remove("hidden");
       const emailKey = (session.user.email || "").toLowerCase();
       const { data: row } = await sb.from("staff_roles").select("role, restaurant").eq("user_id", session.user.id).maybeSingle();
@@ -413,6 +468,7 @@
       showScreen(role);
       buildBottomNav(role);
       await loadMenu();
+      startRealtime();
       if (role === "client") {
         const meta = session.user.user_metadata || {};
         if (meta.full_name && !$("custName").value) $("custName").value = meta.full_name;
@@ -424,7 +480,7 @@
       if (role === "admin") { await loadOrders(); renderAdmin(); }
     }
 
-    // Onglets Connexion / Inscription Client
+    // Auth tabs
     $("tabLoginBtn").addEventListener("click", () => {
       $("tabLoginBtn").classList.add("active"); $("tabSignupBtn").classList.remove("active");
       $("loginForm").classList.remove("hidden"); $("signupForm").classList.add("hidden");
@@ -445,25 +501,15 @@
 
     $("signupForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const full_name = $("signupName").value.trim();
-      const phone = $("signupPhone").value.trim();
-      const email = $("signupEmail").value.trim();
-      const password = $("signupPassword").value;
+      const full_name = $("signupName").value.trim(), phone = $("signupPhone").value.trim();
+      const email = $("signupEmail").value.trim(), password = $("signupPassword").value;
       $("signupSubmitBtn").disabled = true; $("signupSubmitBtn").textContent = "Création...";
-
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name, phone } }
-      });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name, phone } } });
       if (error) {
         $("signupSubmitBtn").disabled = false; $("signupSubmitBtn").textContent = "Créer mon compte client";
         return toast("Inscription impossible : " + error.message);
       }
-
-      if (!data.session) {
-        await sb.auth.signInWithPassword({ email, password });
-      }
+      if (!data.session) await sb.auth.signInWithPassword({ email, password });
       $("signupSubmitBtn").disabled = false; $("signupSubmitBtn").textContent = "Créer mon compte client";
       toast("Compte client créé");
       await routeBySession();
@@ -477,7 +523,7 @@
 
     // CLIENT
     function renderClient() {
-      ["explore", "resto", "cart", "track"].forEach(v => $("client-" + v).classList.toggle("hidden", state.clientView !== v));
+      ["explore", "resto", "cart", "track", "history"].forEach(v => $("client-" + v).classList.toggle("hidden", state.clientView !== v));
       if (state.clientView === "explore") {
         const q = state.restoSearch.trim().toLowerCase();
         const restos = RESTOS_META.filter(r => !q || `${r.name} ${r.zone} ${r.tag}`.toLowerCase().includes(q));
@@ -535,10 +581,38 @@
         $("trackCode").value = state.trackCode;
         fetchTrack(true);
       }
+      if (state.clientView === "history") renderClientHistory();
     }
 
-    window.openResto = (name) => { state.activeResto = name; state.sub = "all"; state.dishSearch = ""; $("dishSearchInput").value = ""; state.clientView = "resto"; renderClient(); };
-    $("backToExploreBtn").addEventListener("click", () => { state.clientView = "explore"; renderClient(); });
+    async function renderClientHistory() {
+      const box = $("historyList");
+      if (!state.user) { box.innerHTML = `<div class="card muted">Connectez-vous pour voir vos commandes.</div>`; return; }
+      const { data, error } = await sb.from("orders").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }).limit(20);
+      if (error || !data || !data.length) {
+        box.innerHTML = `<div class="card muted">Aucune commande enregistrée pour ce compte.</div>`;
+        return;
+      }
+      box.innerHTML = data.map(o => `
+        <div class="card">
+          <div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div>
+          <div class="muted">${o.restaurant} • ${o.total_mru} MRU • ${new Date(o.created_at).toLocaleString("fr-FR")}</div>
+          <div class="row">
+            <button type="button" class="primary sm" onclick="jumpToTrack('${o.code}')">Suivre</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    window.jumpToTrack = (code) => {
+      state.trackCode = code;
+      localStorage.setItem("dunebite_track", code);
+      state.clientView = "track";
+      buildBottomNav("client");
+      renderClient();
+    };
+    $("refreshHistoryBtn").addEventListener("click", renderClientHistory);
+
+    window.openResto = (name) => { state.activeResto = name; state.sub = "all"; state.dishSearch = ""; $("dishSearchInput").value = ""; state.clientView = "resto"; buildBottomNav("client"); renderClient(); };
+    $("backToExploreBtn").addEventListener("click", () => { state.clientView = "explore"; buildBottomNav("client"); renderClient(); });
     $("restoSearchInput").addEventListener("input", e => { state.restoSearch = e.target.value; renderClient(); });
     $("dishSearchInput").addEventListener("input", e => { state.dishSearch = e.target.value; renderClient(); });
     $("subChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.sub = b.dataset.sub; $("subChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b)); renderClient(); }));
@@ -567,14 +641,19 @@
       if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet requise");
       const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
       const code = "MR-" + Math.floor(1000 + Math.random()*9000);
-      const payload = { code, restaurant: state.cart[0].restaurant, items: state.cart, subtotal_mru: sub, delivery_fee_mru: DELIVERY_FEE, total_mru: sub + DELIVERY_FEE, customer_name, customer_phone, quarter, lat: Number($("custLat").value)||null, lng: Number($("custLng").value)||null, payment_method, payment_ref: payment_method==="cash"?null:payment_ref, status: "pending" };
+      const payload = {
+        code, user_id: state.user?.id || null, restaurant: state.cart[0].restaurant, items: state.cart,
+        subtotal_mru: sub, delivery_fee_mru: DELIVERY_FEE, total_mru: sub + DELIVERY_FEE,
+        customer_name, customer_phone, quarter, lat: Number($("custLat").value)||null, lng: Number($("custLng").value)||null,
+        payment_method, payment_ref: payment_method==="cash"?null:payment_ref, status: "pending"
+      };
       const { error } = await sb.from("orders").insert(payload);
       if (error) return toast(error.code==="23505"?"Référence déjà utilisée":"Erreur : " + error.message);
       const url = waUrl(payload); localStorage.setItem("dunebite_wa_"+code, url);
       state.trackCode = code; localStorage.setItem("dunebite_track", code);
-      state.cart = []; saveCart(); buildBottomNav("client");
+      state.cart = []; saveCart(); state.clientView = "track"; buildBottomNav("client");
       window.open(url, "_blank", "noopener");
-      state.clientView = "track"; renderClient();
+      renderClient();
     });
 
     async function fetchTrack(silent = false) {
@@ -617,6 +696,14 @@
       if (state.role==="restaurant") renderRestaurant();
       if (state.role==="admin") renderAdmin();
     };
+    window.deleteMenuItem = async (id, name) => {
+      if (!confirm(`Supprimer "${name}" du menu ?`)) return;
+      const { error } = await sb.from("menu_items").delete().eq("id", id);
+      if (error) return toast("Erreur suppression : " + error.message);
+      toast("Plat supprimé"); await loadMenu();
+      if (state.role==="restaurant") renderRestaurant();
+      if (state.role==="admin") renderAdmin();
+    };
 
     function renderRestaurant() {
       const sel = $("kdsRestoSelect");
@@ -627,7 +714,7 @@
       $("kdsRestoTitle").textContent = r;
       const orders = state.orders.filter(o => o.restaurant===r && ["pending","preparing"].includes(o.status));
       $("kdsOrders").innerHTML = orders.map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${(o.items||[]).map(i=>`${i.qty}× ${i.name}`).join(", ")}</div><button type="button" class="primary" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">${o.status==="pending"?"Lancer préparation":"Prête pour livreur"}</button></div>`).join("") || `<div class="card muted">Aucune commande.</div>`;
-      $("kdsMenu").innerHTML = state.menu.filter(m=>m.restaurant===r).map(m => `<div class="row"><span>${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button></div></div>`).join("");
+      $("kdsMenu").innerHTML = state.menu.filter(m=>m.restaurant===r).map(m => `<div class="row"><span>${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div>`).join("");
     }
     $("kdsRestoSelect").addEventListener("change", renderRestaurant);
 
@@ -646,21 +733,28 @@
       $("dashKpis").innerHTML = `<div class="kpi"><span class="muted">CA livré</span><strong>${ca}</strong></div><div class="kpi"><span class="muted">En cours</span><strong>${act}</strong></div><div class="kpi"><span class="muted">Panier moy.</span><strong>${avg}</strong></div>`;
       const pay = {}, qtr = {}; rows.forEach(o => { pay[o.payment_method]=(pay[o.payment_method]||0)+1; qtr[o.quarter||"N/A"]=(qtr[o.quarter||"N/A"]||0)+1; });
       $("dashBreakdowns").innerHTML = `Paiements : ${Object.entries(pay).map(([k,v])=>`${k} (${v})`).join(", ")||"—"}<br>Quartiers : ${Object.entries(qtr).map(([k,v])=>`${k} (${v})`).join(", ")||"—"}`;
+
       const f = $("adminStatusFilter").value;
-      $("adminOrdersList").innerHTML = state.orders.filter(o=>f==="all"||o.status===f).map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span>${o.restaurant} • ${o.total_mru} MRU</span></div><select onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div>`).join("");
+      const q = state.adminOrderSearch.trim().toLowerCase();
+      $("adminOrdersList").innerHTML = state.orders
+        .filter(o => (f==="all" || o.status===f) && (!q || `${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q)))
+        .map(o => `<div class="card"><div class="row"><strong>${o.code}</strong><span>${o.restaurant} • ${o.total_mru} MRU</span></div><div class="muted">${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}</div><select onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div>`).join("");
+
       $("newResto").innerHTML = RESTOS.map(r=>`<option value="${r}">${r}</option>`).join("");
-      $("adminMenuList").innerHTML = state.menu.map(m => `<div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button></div></div></div>`).join("");
+      $("adminMenuList").innerHTML = state.menu.map(m => `<div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div></div>`).join("");
     }
     $("dashPeriod").addEventListener("change", renderAdmin);
     $("adminStatusFilter").addEventListener("change", renderAdmin);
+    $("adminOrderSearch").addEventListener("input", e => { state.adminOrderSearch = e.target.value; renderAdmin(); });
+    $("adminOrdersRefresh").addEventListener("click", async () => { await loadOrders(); renderAdmin(); });
     $("addMenuBtn").addEventListener("click", async () => {
       const payload = { restaurant: $("newResto").value, category: $("newSub").value, name: $("newName").value.trim(), price_mru: Number($("newPrice").value), image_url: $("newImg").value.trim()||null, description: $("newDesc").value.trim()||null, sold_out: false };
       if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
       await sb.from("menu_items").insert(payload); toast("Ajouté"); await loadMenu(); renderAdmin();
     });
     $("csvBtn").addEventListener("click", () => {
-      const rows = [["code","restaurant","total_mru","status","status_reason"]];
-      state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.total_mru,o.status,o.status_reason||""]));
+      const rows = [["code","restaurant","customer_name","quarter","total_mru","status","status_reason"]];
+      state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.total_mru,o.status,o.status_reason||""]));
       const csv = rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"})); a.download = "dunebite.csv"; a.click();
     });
