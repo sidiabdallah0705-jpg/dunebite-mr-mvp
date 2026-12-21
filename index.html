@@ -33,34 +33,53 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text);
-      padding-bottom: 84px;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
     }
     .app-shell { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
 
     header.app-bar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
     }
-    .title-wrap { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.02rem; }
     .badge {
-      font-size: .72rem; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
+      font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+      padding: 3px 8px; border-radius: 999px;
       background: var(--accent); color: var(--accent-ink); font-weight: 800;
     }
 
     main { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: .88rem; }
+    .pill {
+      font-size: .75rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--soft); border: 1px solid var(--border); font-weight: 600;
+    }
+    .alert {
+      padding: 12px; border-radius: 14px; font-size: .88rem; font-weight: 600;
+      background: rgba(220, 38, 38, .14); border: 1px solid var(--danger);
+    }
+
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      white-space: nowrap; border-radius: 999px; padding: 8px 12px; font-size: .86rem;
-      background: var(--soft); color: var(--text); border: 1px solid var(--border); cursor: pointer; font-weight: 700;
+      white-space: nowrap; border-radius: 999px; padding: 8px 12px; font-size: .85rem;
+      background: var(--soft); color: var(--text); border: 1px solid var(--border);
+      cursor: pointer; font-weight: 700;
     }
     .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
@@ -72,22 +91,20 @@
       font: inherit; font-weight: 700; border-radius: 12px; padding: 11px 14px;
       border: 1px solid var(--border); background: var(--soft); color: var(--text); cursor: pointer;
     }
+    button:disabled { opacity: .5; cursor: not-allowed; }
     button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    button.sm { padding: 7px 10px; font-size: .84rem; }
+    button.sm { padding: 7px 10px; font-size: .83rem; }
 
     .item-row { display: flex; gap: 12px; align-items: flex-start; }
     .thumb {
-      width: 76px; height: 76px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
+      width: 78px; height: 78px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
       background: var(--soft); display: grid; place-items: center; font-size: 1.4rem;
     }
-    .muted { color: var(--muted); font-size: .88rem; }
-    .pill { font-size: .75rem; padding: 3px 8px; border-radius: 999px; background: var(--soft); border: 1px solid var(--border); }
-    .alert { padding: 12px; border-radius: 14px; background: rgba(220,38,38,.14); border: 1px solid var(--danger); font-weight: 600; }
     .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .kpi { background: var(--soft); border-radius: 14px; padding: 10px; }
-    .kpi strong { display: block; font-size: 1.1rem; margin-top: 2px; }
+    .kpi strong { display: block; font-size: 1.08rem; margin-top: 2px; }
 
     nav.bottom-nav {
       position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
@@ -103,57 +120,62 @@
 
     .hidden { display: none !important; }
     .toast {
-      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 60;
+      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 60;
       background: var(--card); color: var(--text); border: 2px solid var(--accent);
-      padding: 10px 16px; border-radius: 999px; font-weight: 700; white-space: nowrap;
+      padding: 10px 16px; border-radius: 999px; font-weight: 700; max-width: 92vw; text-align: center;
     }
   </style>
 </head>
 <body data-theme="client">
   <div class="app-shell">
     <header class="app-bar">
-      <div class="title-wrap">
+      <div class="brand">
         <span>DuneBite.MR</span>
         <span id="roleBadge" class="badge">Connexion</span>
       </div>
       <div class="row" style="gap:6px;">
-        <button id="authSwitchBtn" class="sm">Compte</button>
-        <button id="logoutBtn" class="sm danger hidden">Sortir</button>
+        <button id="openAuthBtn" type="button" class="sm">Connexion</button>
+        <button id="logoutBtn" type="button" class="sm danger hidden">Déconnexion</button>
       </div>
     </header>
 
     <main>
-      <!-- ÉCRAN DE CONNEXION & ROUTAGE PAR PROFIL -->
+      <div id="configBanner" class="alert hidden"></div>
+
+      <!-- 1. CONNEXION & ROUTAGE PAR PROFIL -->
       <section id="screen-auth" class="card">
-        <h2 style="margin:0;">Connexion DuneBite.MR</h2>
-        <div class="muted">Votre profil (`staff_roles`) ouvre automatiquement l’app dédiée : Client, Restaurant, Livreur ou Admin.</div>
-        <input id="loginEmail" type="email" placeholder="Email" autocomplete="email" />
-        <input id="loginPassword" type="password" placeholder="Mot de passe" autocomplete="current-password" />
-        <button id="loginBtn" class="primary">Se connecter</button>
-        <hr style="width:100%;border:none;border-top:1px solid var(--border);margin:4px 0;">
-        <button id="guestClientBtn">Continuer en mode Client (sans compte)</button>
+        <h2 style="margin:0;">Espace de connexion</h2>
+        <div class="muted">Connectez-vous pour ouvrir l’interface correspondant à votre profil (<code>staff_roles</code>) : Client, Restaurant, Livreur ou Admin.</div>
+        <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;">
+          <input id="loginEmail" type="email" placeholder="Email" autocomplete="email" required />
+          <input id="loginPassword" type="password" placeholder="Mot de passe" autocomplete="current-password" required />
+          <button id="loginSubmitBtn" type="submit" class="primary">Se connecter</button>
+        </form>
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <button id="guestClientBtn" type="button">Accès direct Client (sans compte)</button>
+        </div>
       </section>
 
-      <!-- ================= CLIENT ================= -->
-      <section id="screen-client" class="hidden">
-        <div id="client-explore">
+      <!-- 2. INTERFACE CLIENT -->
+      <section id="screen-client" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="client-explore" style="display:flex;flex-direction:column;gap:10px;">
           <div class="chips" id="restoChips"></div>
-          <input id="searchInput" placeholder="Rechercher un plat, boisson, resto..." />
+          <input id="searchInput" placeholder="Rechercher un plat, boisson, restaurant..." />
           <div class="row">
             <div class="chips" id="catChips">
-              <button class="chip active" data-cat="all">Tout</button>
-              <button class="chip" data-cat="food">Nourriture</button>
-              <button class="chip" data-cat="drink">Boissons</button>
+              <button type="button" class="chip active" data-cat="all">Tout</button>
+              <button type="button" class="chip" data-cat="food">Nourriture</button>
+              <button type="button" class="chip" data-cat="drink">Boissons</button>
             </div>
             <span class="muted">Livraison 100 MRU</span>
           </div>
           <div id="menuList" style="display:flex;flex-direction:column;gap:10px;"></div>
         </div>
 
-        <div id="client-cart" class="hidden">
+        <div id="client-cart" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card" id="cartList"></div>
           <div class="card">
-            <strong>Infos livraison</strong>
+            <strong>Validation de commande</strong>
             <input id="custName" placeholder="Nom complet" />
             <input id="custPhone" placeholder="Téléphone (ex: 22XXXXXX)" />
             <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
@@ -174,7 +196,7 @@
                 <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU</div>
                 <strong>Total : <span id="grandTotal">100</span> MRU</strong>
               </div>
-              <button id="orderBtn" class="primary">Commander & WhatsApp</button>
+              <button id="orderBtn" type="button" class="primary">Commander & WhatsApp</button>
             </div>
           </div>
         </div>
@@ -184,49 +206,51 @@
             <strong>Suivi MR-XXXX (auto 10s)</strong>
             <div class="row">
               <input id="trackCode" placeholder="MR-XXXX" style="flex:1;" />
-              <button id="trackBtn" class="primary sm">Suivre</button>
+              <button id="trackBtn" type="button" class="primary sm">Suivre</button>
             </div>
             <div class="row">
-              <button id="copyCodeBtn" class="sm">Copier</button>
-              <a id="reopenWa" target="_blank" rel="noopener" style="flex:1;"><button class="ok sm" style="width:100%;">Réouvrir WhatsApp</button></a>
+              <button id="copyCodeBtn" type="button" class="sm">Copier le code</button>
+              <a id="reopenWa" target="_blank" rel="noopener" style="flex:1;">
+                <button type="button" class="ok sm" style="width:100%;">Réouvrir WhatsApp</button>
+              </a>
             </div>
             <div id="trackAlert" class="alert hidden"></div>
-            <div id="trackBox" class="muted">Aucun suivi actif.</div>
+            <div id="trackBox" class="muted">Entrez un code MR-XXXX pour suivre votre commande.</div>
           </div>
         </div>
       </section>
 
-      <!-- ================= RESTAURANT ================= -->
-      <section id="screen-restaurant" class="hidden">
+      <!-- 3. INTERFACE RESTAURANT -->
+      <section id="screen-restaurant" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card">
           <div class="row">
             <div>
               <strong id="kdsRestoTitle">Cuisine</strong>
-              <div class="muted">File préparation & ruptures</div>
+              <div class="muted">Commandes à préparer & ruptures</div>
             </div>
             <select id="kdsRestoSelect" style="width:auto;"></select>
           </div>
         </div>
         <div id="kdsOrders" style="display:flex;flex-direction:column;gap:10px;"></div>
         <div class="card">
-          <strong>Disponibilité menu</strong>
+          <strong>Menu du restaurant</strong>
           <div id="kdsMenu" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </section>
 
-      <!-- ================= LIVREUR ================= -->
-      <section id="screen-courier" class="hidden">
+      <!-- 4. INTERFACE LIVREUR -->
+      <section id="screen-courier" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card">
           <div class="row">
             <strong>Courses actives</strong>
-            <button id="courierRefresh" class="ok sm">Actualiser</button>
+            <button id="courierRefresh" type="button" class="ok sm">Actualiser</button>
           </div>
         </div>
         <div id="courierOrders" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
-      <!-- ================= ADMIN ================= -->
-      <section id="screen-admin" class="hidden">
+      <!-- 5. INTERFACE ADMIN -->
+      <section id="screen-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="admin-dash" class="card">
           <div class="row">
             <select id="dashPeriod" style="width:auto;">
@@ -234,7 +258,7 @@
               <option value="today">Aujourd’hui</option>
               <option value="7d">7j</option>
             </select>
-            <button id="csvBtn" class="primary sm">Export CSV</button>
+            <button id="csvBtn" type="button" class="primary sm">Export CSV</button>
           </div>
           <div class="kpis" id="dashKpis"></div>
           <div id="dashBreakdowns" class="muted"></div>
@@ -255,7 +279,7 @@
 
         <div id="admin-menu" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card">
-            <strong>Ajouter un article</strong>
+            <strong>Ajouter un plat / boisson</strong>
             <select id="newResto"></select>
             <select id="newCat">
               <option value="food">Nourriture</option>
@@ -264,7 +288,7 @@
             <input id="newName" placeholder="Nom" />
             <input id="newPrice" type="number" placeholder="Prix MRU" />
             <input id="newImg" placeholder="URL photo (optionnel)" />
-            <button id="addMenuBtn" class="primary">Ajouter</button>
+            <button id="addMenuBtn" type="button" class="primary">Ajouter</button>
           </div>
           <div id="adminMenuList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
@@ -277,152 +301,197 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Garde tes constantes Supabase existantes dans ton fichier de prod
+    // Garde ton URL Supabase et ta clé anon existantes
     const SUPABASE_URL = window.DUNEBITE_SUPABASE_URL || "VOTRE_SUPABASE_URL";
     const SUPABASE_ANON_KEY = window.DUNEBITE_SUPABASE_ANON_KEY || "VOTRE_SUPABASE_ANON_KEY";
     const WHATSAPP_NUMBER = "330641132443";
     const DELIVERY_FEE = 100;
     const RESTOS = ["Al Fantasia", "Les Océanides", "O’Délice", "San Francisco"];
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SEED_MENU = [
+      { id: "s1", restaurant: "Al Fantasia", category: "food", name: "Méchoui royal", description: "Agneau grillé aux épices sahariennes", price_mru: 650, rating: 4.9, sold_out: false },
+      { id: "s2", restaurant: "Al Fantasia", category: "drink", name: "Zrig frais", description: "Lait caillé aromatisé à la menthe", price_mru: 120, rating: 4.8, sold_out: false },
+      { id: "s3", restaurant: "Les Océanides", category: "food", name: "Plateau fruits de mer", description: "Crevettes, calamars grillés, citron", price_mru: 850, rating: 4.8, sold_out: false },
+      { id: "s4", restaurant: "Les Océanides", category: "drink", name: "Bissap glacé", description: "Infusion hibiscus maison", price_mru: 100, rating: 4.7, sold_out: false },
+      { id: "s5", restaurant: "O’Délice", category: "food", name: "Chawarma double", description: "Pain pita grillé, sauce ail, frites", price_mru: 260, rating: 4.5, sold_out: false },
+      { id: "s6", restaurant: "O’Délice", category: "drink", name: "Jus mangue", description: "Mangue pressée sans sucre ajouté", price_mru: 110, rating: 4.5, sold_out: false },
+      { id: "s7", restaurant: "San Francisco", category: "food", name: "Burger Dune Cheese", description: "Double steak, cheddar fondant", price_mru: 380, rating: 4.7, sold_out: false },
+      { id: "s8", restaurant: "San Francisco", category: "drink", name: "Soda cola", description: "Canette fraîche 33cl", price_mru: 80, rating: 4.4, sold_out: false }
+    ];
+
+    const hasValidSupabase =
+      typeof SUPABASE_URL === "string" && SUPABASE_URL.startsWith("https://") &&
+      typeof SUPABASE_ANON_KEY === "string" && SUPABASE_ANON_KEY.length > 20 &&
+      window.supabase && typeof window.supabase.createClient === "function";
+
+    const sb = hasValidSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const state = {
-      profile: { role: "auth", restaurant: null },
+      role: "auth",
+      restaurant: null,
       clientTab: "explore",
       adminTab: "dash",
       resto: "all",
       cat: "all",
       search: "",
-      menu: [],
+      menu: [...SEED_MENU],
       orders: [],
       cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
       trackCode: localStorage.getItem("dunebite_track") || "",
-      timer: null
+      trackTimer: null
     };
 
-    const toast = (m) => {
-      const el = document.getElementById("toast");
-      el.textContent = m; el.classList.remove("hidden");
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2400);
-    };
+    const $ = (id) => document.getElementById(id);
 
-    const saveCart = () => localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
-
-    async function resolveSessionAndRoute() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        document.getElementById("logoutBtn").classList.add("hidden");
-        showScreen("auth");
-        return;
-      }
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      const { data: roleRow } = await sb
-        .from("staff_roles")
-        .select("role, restaurant")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-
-      const role = roleRow?.role || "client";
-      state.profile = { role, restaurant: roleRow?.restaurant || null };
-      await enterRole(role);
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    async function enterRole(role) {
-      document.body.dataset.theme = role;
-      document.getElementById("roleBadge").textContent = role;
-      showScreen(role);
-      buildBottomNav(role);
-      await loadMenu();
-      if (role !== "client") {
-        await loadOrders();
-        if (role === "restaurant") renderRestaurant();
-        if (role === "courier") renderCourier();
-        if (role === "admin") renderAdmin();
-      } else {
-        renderClient();
-      }
+    function saveCart() {
+      localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
     }
 
     function showScreen(name) {
-      ["auth", "client", "restaurant", "courier", "admin"].forEach(s => {
-        document.getElementById("screen-" + s).classList.toggle("hidden", s !== name);
+      ["auth", "client", "restaurant", "courier", "admin"].forEach((s) => {
+        $("screen-" + s).classList.toggle("hidden", s !== name);
       });
-      document.getElementById("bottomNav").classList.toggle("hidden", name === "auth");
+      $("bottomNav").classList.toggle("hidden", name === "auth");
     }
 
     function buildBottomNav(role) {
-      const nav = document.getElementById("bottomNav");
+      const nav = $("bottomNav");
+      const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
       const defs = {
-        client: [
-          ["explore", "Explorer"],
-          ["cart", `Panier (${state.cart.reduce((s,i)=>s+i.qty,0)})`],
-          ["track", "Suivi"]
-        ],
+        client: [["explore", "Explorer"], ["cart", `Panier (${cartCount})`], ["track", "Suivi"]],
         restaurant: [["kds", "Cuisine"]],
         courier: [["jobs", "Courses"]],
         admin: [["dash", "Stats"], ["orders", "Commandes"], ["menu", "Menu"]]
       }[role] || [];
 
       nav.innerHTML = defs.map(([id, label], idx) =>
-        `<button data-nav="${id}" class="${idx===0?'active':''}">${label}</button>`
+        `<button type="button" data-nav="${id}" class="${idx === 0 ? "active" : ""}">${label}</button>`
       ).join("");
 
-      nav.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
-        nav.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const key = btn.dataset.nav;
-        if (role === "client") { state.clientTab = key; renderClient(); }
-        if (role === "admin") {
-          state.adminTab = key;
-          ["dash","orders","menu"].forEach(k => document.getElementById("admin-"+k).classList.toggle("hidden", k !== key));
-          renderAdmin();
-        }
-      }));
+      nav.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          nav.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const key = btn.dataset.nav;
+          if (role === "client") {
+            state.clientTab = key;
+            renderClient();
+          }
+          if (role === "admin") {
+            state.adminTab = key;
+            ["dash", "orders", "menu"].forEach((k) => $("admin-" + k).classList.toggle("hidden", k !== key));
+            renderAdmin();
+          }
+        });
+      });
     }
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return toast("Identifiants invalides");
-      resolveSessionAndRoute();
-    });
-
-    document.getElementById("guestClientBtn").addEventListener("click", () => enterRole("client"));
-    document.getElementById("authSwitchBtn").addEventListener("click", () => showScreen("auth"));
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      state.profile = { role: "auth", restaurant: null };
-      document.body.dataset.theme = "client";
-      document.getElementById("roleBadge").textContent = "Connexion";
-      document.getElementById("logoutBtn").classList.add("hidden");
-      showScreen("auth");
-    });
-
     async function loadMenu() {
-      const { data } = await sb.from("menu_items").select("*").order("id");
-      state.menu = data || [];
+      if (!sb) { state.menu = [...SEED_MENU]; return; }
+      const { data, error } = await sb.from("menu_items").select("*").order("id");
+      state.menu = (!error && data && data.length) ? data : [...SEED_MENU];
     }
 
     async function loadOrders() {
+      if (!sb) { state.orders = []; return; }
       const { data } = await sb.from("orders").select("*").order("created_at", { ascending: false });
       state.orders = data || [];
     }
 
-    // CLIENT
+    async function enterRole(role, restaurant = null) {
+      state.role = role;
+      state.restaurant = restaurant;
+      document.body.dataset.theme = role;
+      $("roleBadge").textContent = role;
+      showScreen(role);
+      buildBottomNav(role);
+      await loadMenu();
+      if (role === "client") {
+        renderClient();
+      } else {
+        await loadOrders();
+        if (role === "restaurant") renderRestaurant();
+        if (role === "courier") renderCourier();
+        if (role === "admin") renderAdmin();
+      }
+    }
+
+    async function checkAuthAndRoute() {
+      const banner = $("configBanner");
+      if (!sb) {
+        banner.textContent = "Supabase non configuré : renseigne SUPABASE_URL et SUPABASE_ANON_KEY. Tu peux tester l’accès Client directement.";
+        banner.classList.remove("hidden");
+        showScreen("auth");
+        return;
+      }
+      banner.classList.add("hidden");
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        $("logoutBtn").classList.add("hidden");
+        showScreen("auth");
+        return;
+      }
+      $("logoutBtn").classList.remove("hidden");
+      const { data: roleRow } = await sb
+        .from("staff_roles")
+        .select("role, restaurant")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      await enterRole(roleRow?.role || "client", roleRow?.restaurant || null);
+    }
+
+    // Connexion
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) return toast("Configure SUPABASE_URL et SUPABASE_ANON_KEY");
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      $("loginSubmitBtn").disabled = true;
+      $("loginSubmitBtn").textContent = "Connexion...";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      $("loginSubmitBtn").disabled = false;
+      $("loginSubmitBtn").textContent = "Se connecter";
+      if (error) return toast("Connexion refusée : " + error.message);
+      await checkAuthAndRoute();
+    });
+
+    $("guestClientBtn").addEventListener("click", () => enterRole("client", null));
+    $("openAuthBtn").addEventListener("click", () => showScreen("auth"));
+    $("logoutBtn").addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+      state.role = "auth";
+      state.restaurant = null;
+      document.body.dataset.theme = "client";
+      $("roleBadge").textContent = "Connexion";
+      $("logoutBtn").classList.add("hidden");
+      showScreen("auth");
+    });
+
+    // Client
     function renderClient() {
-      ["explore","cart","track"].forEach(v => document.getElementById("client-"+v).classList.toggle("hidden", state.clientTab !== v));
+      ["explore", "cart", "track"].forEach((v) => $("client-" + v).classList.toggle("hidden", state.clientTab !== v));
       if (state.clientTab === "explore") {
-        const chips = document.getElementById("restoChips");
-        chips.innerHTML = ["all", ...RESTOS].map(r => `<button class="chip ${state.resto===r?'active':''}" data-r="${r}">${r==='all'?'Tous':r}</button>`).join("");
-        chips.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.resto = b.dataset.r; renderClient(); }));
-        const q = state.search.trim().toLowerCase();
-        const items = state.menu.filter(m =>
-          (state.resto==="all" || m.restaurant===state.resto) &&
-          (state.cat==="all" || m.category===state.cat) &&
-          (!q || `${m.name} ${m.description||""} ${m.restaurant}`.toLowerCase().includes(q))
+        $("restoChips").innerHTML = ["all", ...RESTOS]
+          .map((r) => `<button type="button" class="chip ${state.resto === r ? "active" : ""}" data-r="${r}">${r === "all" ? "Tous" : r}</button>`)
+          .join("");
+        $("restoChips").querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => { state.resto = b.dataset.r; renderClient(); })
         );
-        document.getElementById("menuList").innerHTML = items.map(m => `
+        const q = state.search.trim().toLowerCase();
+        const list = state.menu.filter((m) =>
+          (state.resto === "all" || m.restaurant === state.resto) &&
+          (state.cat === "all" || m.category === state.cat) &&
+          (!q || `${m.name} ${m.description || ""} ${m.restaurant}`.toLowerCase().includes(q))
+        );
+        $("menuList").innerHTML = list.map((m) => `
           <div class="card">
             <div class="item-row">
               ${m.image_url ? `<img class="thumb" src="${m.image_url}" alt="${m.name}">` : `<div class="thumb">🍽️</div>`}
@@ -431,227 +500,262 @@
                 <strong>${m.name}</strong>
                 <div class="muted">${m.description || ""}</div>
                 <div class="row" style="margin-top:6px;">
-                  <span class="muted">★ ${(Number(m.rating)||4.5).toFixed(1)}</span>
-                  <button class="primary sm" ${m.sold_out?"disabled":""} onclick="addCart('${m.id}')">${m.sold_out?"Rupture":"Ajouter"}</button>
+                  <span class="muted">★ ${(Number(m.rating) || 4.5).toFixed(1)}</span>
+                  <button type="button" class="primary sm" ${m.sold_out ? "disabled" : ""} onclick="addCart('${m.id}')">${m.sold_out ? "Rupture" : "Ajouter"}</button>
                 </div>
               </div>
             </div>
           </div>
-        `).join("") || `<div class="card muted">Aucun plat.</div>`;
+        `).join("") || `<div class="card muted">Aucun article.</div>`;
       }
       if (state.clientTab === "cart") {
-        const box = document.getElementById("cartList");
-        if (!state.cart.length) box.innerHTML = `<div class="muted">Panier vide.</div>`;
-        else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `
-          <div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span><div class="row"><button class="sm" onclick="qty(${idx},-1)">-</button><button class="sm" onclick="qty(${idx},1)">+</button></div></div>
-        `).join("");
-        const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
-        document.getElementById("subTotal").textContent = sub;
-        document.getElementById("grandTotal").textContent = sub + (state.cart.length ? DELIVERY_FEE : 0);
+        const box = $("cartList");
+        if (!state.cart.length) {
+          box.innerHTML = `<div class="muted">Panier vide.</div>`;
+        } else {
+          box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `
+            <div class="row">
+              <span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span>
+              <div class="row">
+                <button type="button" class="sm" onclick="qty(${idx},-1)">-</button>
+                <button type="button" class="sm" onclick="qty(${idx},1)">+</button>
+              </div>
+            </div>
+          `).join("");
+        }
+        const sub = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
+        $("subTotal").textContent = sub;
+        $("grandTotal").textContent = sub + (state.cart.length ? DELIVERY_FEE : 0);
       }
       if (state.clientTab === "track" && state.trackCode) {
-        document.getElementById("trackCode").value = state.trackCode;
+        $("trackCode").value = state.trackCode;
         fetchTrack(true);
       }
     }
 
     window.addCart = (id) => {
-      const m = state.menu.find(x => String(x.id) === String(id));
+      const m = state.menu.find((x) => String(x.id) === String(id));
       if (!m || m.sold_out) return;
       if (state.cart.length && state.cart[0].restaurant !== m.restaurant) {
-        if (!confirm(`Vider le panier (${state.cart[0].restaurant}) pour ${m.restaurant} ?`)) return;
+        if (!confirm(`Vider le panier (${state.cart[0].restaurant}) pour commander chez ${m.restaurant} ?`)) return;
         state.cart = [];
       }
-      const ex = state.cart.find(x => x.id === m.id);
-      if (ex) ex.qty += 1; else state.cart.push({ id: m.id, name: m.name, price_mru: m.price_mru, restaurant: m.restaurant, qty: 1 });
+      const ex = state.cart.find((x) => x.id === m.id);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ id: m.id, name: m.name, price_mru: m.price_mru, restaurant: m.restaurant, qty: 1 });
       saveCart(); buildBottomNav("client"); toast(`Ajouté : ${m.name}`);
     };
-    window.qty = (i, d) => { state.cart[i].qty += d; if (state.cart[i].qty <= 0) state.cart.splice(i,1); saveCart(); buildBottomNav("client"); renderClient(); };
 
-    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderClient(); });
-    document.querySelectorAll("#catChips button").forEach(b => b.addEventListener("click", () => {
-      state.cat = b.dataset.cat;
-      document.querySelectorAll("#catChips button").forEach(x => x.classList.toggle("active", x===b));
-      renderClient();
-    }));
+    window.qty = (idx, d) => {
+      state.cart[idx].qty += d;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveCart(); buildBottomNav("client"); renderClient();
+    };
 
-    document.getElementById("gpsBtn").addEventListener("click", () => {
-      navigator.geolocation?.getCurrentPosition(p => {
-        document.getElementById("custLat").value = p.coords.latitude.toFixed(6);
-        document.getElementById("custLng").value = p.coords.longitude.toFixed(6);
-        toast("GPS capturé");
-      }, () => toast("GPS indisponible"));
+    $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderClient(); });
+    $("catChips").querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.cat = b.dataset.cat;
+        $("catChips").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        renderClient();
+      })
+    );
+
+    $("gpsBtn").addEventListener("click", () => {
+      navigator.geolocation?.getCurrentPosition(
+        (p) => { $("custLat").value = p.coords.latitude.toFixed(6); $("custLng").value = p.coords.longitude.toFixed(6); toast("GPS capturé"); },
+        () => toast("GPS indisponible")
+      );
     });
 
-    const waLink = (o) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      [`DuneBite.MR ${o.code} - ${o.restaurant}`, `${o.customer_name} (${o.customer_phone}) - ${o.quarter}`,
-       o.lat&&o.lng?`https://maps.google.com/?q=${o.lat},${o.lng}`:null,
-       `${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}`, `${o.total_mru} MRU`].filter(Boolean).join("\n")
-    )}`;
+    function waUrl(o) {
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        [
+          `DuneBite.MR ${o.code} - ${o.restaurant}`,
+          `Client: ${o.customer_name} (${o.customer_phone}) - ${o.quarter}`,
+          o.lat && o.lng ? `GPS: https://maps.google.com/?q=${o.lat},${o.lng}` : null,
+          `Paiement: ${o.payment_method}${o.payment_ref ? " / " + o.payment_ref : ""}`,
+          `Total: ${o.total_mru} MRU`
+        ].filter(Boolean).join("\n")
+      )}`;
+    }
 
-    document.getElementById("orderBtn").addEventListener("click", async () => {
+    $("orderBtn").addEventListener("click", async () => {
       if (!state.cart.length) return toast("Panier vide");
-      const customer_name = document.getElementById("custName").value.trim();
-      const customer_phone = document.getElementById("custPhone").value.trim();
-      const quarter = document.getElementById("custQuarter").value.trim();
-      const payment_method = document.getElementById("payMethod").value;
-      const payment_ref = document.getElementById("payRef").value.trim();
-      if (!customer_name || !customer_phone || !quarter) return toast("Infos manquantes");
-      if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet requise");
-      const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
-      const code = "MR-" + Math.floor(1000 + Math.random()*9000);
+      const customer_name = $("custName").value.trim();
+      const customer_phone = $("custPhone").value.trim();
+      const quarter = $("custQuarter").value.trim();
+      const payment_method = $("payMethod").value;
+      const payment_ref = $("payRef").value.trim();
+      if (!customer_name || !customer_phone || !quarter) return toast("Nom, téléphone et quartier requis");
+      if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet obligatoire");
+      const sub = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
+      const code = "MR-" + Math.floor(1000 + Math.random() * 9000);
       const payload = {
         code, restaurant: state.cart[0].restaurant, items: state.cart,
         subtotal_mru: sub, delivery_fee_mru: DELIVERY_FEE, total_mru: sub + DELIVERY_FEE,
         customer_name, customer_phone, quarter,
-        lat: Number(document.getElementById("custLat").value)||null, lng: Number(document.getElementById("custLng").value)||null,
-        payment_method, payment_ref: payment_method==="cash"?null:payment_ref, status: "pending"
+        lat: Number($("custLat").value) || null, lng: Number($("custLng").value) || null,
+        payment_method, payment_ref: payment_method === "cash" ? null : payment_ref, status: "pending"
       };
-      const { error } = await sb.from("orders").insert(payload);
-      if (error) return toast(error.code==="23505"?"Référence déjà utilisée":"Erreur commande");
-      const url = waLink(payload);
-      localStorage.setItem("dunebite_wa_"+code, url);
-      state.trackCode = code; localStorage.setItem("dunebite_track", code);
+      if (sb) {
+        const { error } = await sb.from("orders").insert(payload);
+        if (error) return toast(error.code === "23505" ? "Référence wallet déjà utilisée" : "Erreur : " + error.message);
+      }
+      const url = waUrl(payload);
+      localStorage.setItem("dunebite_wa_" + code, url);
+      state.trackCode = code;
+      localStorage.setItem("dunebite_track", code);
       state.cart = []; saveCart(); buildBottomNav("client");
       window.open(url, "_blank", "noopener");
-      state.clientTab = "track"; renderClient();
+      state.clientTab = "track";
+      buildBottomNav("client");
+      renderClient();
     });
 
-    async function fetchTrack(silent=false) {
-      const code = (document.getElementById("trackCode").value || state.trackCode || "").trim().toUpperCase();
-      if (!code) return;
+    async function fetchTrack(silent = false) {
+      const code = ($("trackCode").value || state.trackCode || "").trim().toUpperCase();
+      if (!code || !sb) return;
       state.trackCode = code; localStorage.setItem("dunebite_track", code);
       const { data } = await sb.from("orders").select("*").eq("code", code).maybeSingle();
-      if (!data) { if(!silent) toast("Introuvable"); return; }
-      const al = document.getElementById("trackAlert");
-      if (["cancelled","unreachable"].includes(data.status)) {
-        al.textContent = `${data.status} : ${data.status_reason || "Support WhatsApp requis"}`;
+      if (!data) { if (!silent) toast("Commande introuvable"); return; }
+      const al = $("trackAlert");
+      if (["cancelled", "unreachable"].includes(data.status)) {
+        al.textContent = `${data.status} : ${data.status_reason || "Contactez le support WhatsApp."}`;
         al.classList.remove("hidden");
       } else al.classList.add("hidden");
-      document.getElementById("trackBox").innerHTML = `<strong>${data.code}</strong> • ${data.status} • ${data.total_mru} MRU`;
-      document.getElementById("reopenWa").href = localStorage.getItem("dunebite_wa_"+code) || waLink(data);
+      $("trackBox").innerHTML = `<strong>${data.code}</strong> • ${data.status} • ${data.total_mru} MRU`;
+      $("reopenWa").href = localStorage.getItem("dunebite_wa_" + code) || waUrl(data);
     }
-    document.getElementById("trackBtn").addEventListener("click", () => fetchTrack(false));
-    document.getElementById("copyCodeBtn").addEventListener("click", () => { if(state.trackCode){ navigator.clipboard?.writeText(state.trackCode); toast("Copié"); }});
-    clearInterval(state.timer);
-    state.timer = setInterval(() => { if(state.profile.role==="client" && state.clientTab==="track" && state.trackCode) fetchTrack(true); }, 10000);
 
-    // MUTATION STATUT & MENU
+    $("trackBtn").addEventListener("click", () => fetchTrack(false));
+    $("copyCodeBtn").addEventListener("click", () => { if (state.trackCode) { navigator.clipboard?.writeText(state.trackCode); toast("Code copié"); } });
+    clearInterval(state.trackTimer);
+    state.trackTimer = setInterval(() => {
+      if (state.role === "client" && state.clientTab === "track" && state.trackCode) fetchTrack(true);
+    }, 10000);
+
+    // Staff mutations
     window.setOrderStatus = async (id, status) => {
-      const status_reason = ["cancelled","unreachable"].includes(status) ? (prompt("Motif :") || null) : null;
+      if (!sb) return;
+      const status_reason = ["cancelled", "unreachable"].includes(status) ? (prompt("Motif :") || null) : null;
       await sb.from("orders").update({ status, status_reason }).eq("id", id);
       toast(`Statut : ${status}`);
       await loadOrders();
-      if (state.profile.role==="restaurant") renderRestaurant();
-      if (state.profile.role==="courier") renderCourier();
-      if (state.profile.role==="admin") renderAdmin();
+      if (state.role === "restaurant") renderRestaurant();
+      if (state.role === "courier") renderCourier();
+      if (state.role === "admin") renderAdmin();
     };
+
     window.toggleSold = async (id, sold_out) => {
+      if (!sb) return;
       await sb.from("menu_items").update({ sold_out }).eq("id", id);
       await loadMenu();
-      if (state.profile.role==="restaurant") renderRestaurant();
-      if (state.profile.role==="admin") renderAdmin();
+      if (state.role === "restaurant") renderRestaurant();
+      if (state.role === "admin") renderAdmin();
     };
 
-    // RESTAURANT
+    // Restaurant
     function renderRestaurant() {
-      const sel = document.getElementById("kdsRestoSelect");
-      const locked = state.profile.restaurant;
-      sel.innerHTML = (locked ? [locked] : RESTOS).map(r => `<option value="${r}">${r}</option>`).join("");
-      sel.disabled = Boolean(locked);
+      const sel = $("kdsRestoSelect");
+      const opts = state.restaurant ? [state.restaurant] : RESTOS;
+      sel.innerHTML = opts.map((r) => `<option value="${r}">${r}</option>`).join("");
+      sel.disabled = Boolean(state.restaurant);
       const r = sel.value;
-      document.getElementById("kdsRestoTitle").textContent = r;
-      const list = state.orders.filter(o => o.restaurant===r && ["pending","preparing"].includes(o.status));
-      document.getElementById("kdsOrders").innerHTML = list.map(o => `
+      $("kdsRestoTitle").textContent = r;
+      const orders = state.orders.filter((o) => o.restaurant === r && ["pending", "preparing"].includes(o.status));
+      $("kdsOrders").innerHTML = orders.map((o) => `
         <div class="card">
           <div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div>
-          <div class="muted">${(o.items||[]).map(i=>`${i.qty}× ${i.name}`).join(", ")}</div>
-          <button class="primary" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">
-            ${o.status==="pending"?"Lancer préparation":"Prête pour livreur"}
+          <div class="muted">${(o.items || []).map((i) => `${i.qty}× ${i.name}`).join(", ")}</div>
+          <button type="button" class="primary" onclick="setOrderStatus('${o.id}','${o.status === "pending" ? "preparing" : "delivering"}')">
+            ${o.status === "pending" ? "Lancer préparation" : "Prête pour livreur"}
           </button>
         </div>
-      `).join("") || `<div class="card muted">Aucune commande en cuisine.</div>`;
-      document.getElementById("kdsMenu").innerHTML = state.menu.filter(m=>m.restaurant===r).map(m => `
-        <div class="row"><span>${m.name} (${m.price_mru} MRU)</span><button class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button></div>
+      `).join("") || `<div class="card muted">Aucune commande en préparation.</div>`;
+      $("kdsMenu").innerHTML = state.menu.filter((m) => m.restaurant === r).map((m) => `
+        <div class="row"><span>${m.name} (${m.price_mru} MRU)</span><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button></div>
       `).join("");
     }
-    document.getElementById("kdsRestoSelect").addEventListener("change", renderRestaurant);
+    $("kdsRestoSelect").addEventListener("change", renderRestaurant);
 
-    // LIVREUR
+    // Livreur
     function renderCourier() {
-      const jobs = state.orders.filter(o => ["preparing","delivering"].includes(o.status));
-      document.getElementById("courierOrders").innerHTML = jobs.map(o => `
+      const jobs = state.orders.filter((o) => ["preparing", "delivering"].includes(o.status));
+      $("courierOrders").innerHTML = jobs.map((o) => `
         <div class="card">
           <div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div>
           <div>${o.restaurant} → <strong>${o.quarter}</strong> • ${o.total_mru} MRU</div>
           <div class="row">
-            <a href="tel:${o.customer_phone}"><button class="sm">Appeler</button></a>
-            ${o.lat&&o.lng?`<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button class="sm">GPS</button></a>`:""}
-            <button class="sm ok" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button>
-            <button class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button>
+            <a href="tel:${o.customer_phone}"><button type="button" class="sm">Appeler</button></a>
+            ${o.lat && o.lng ? `<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button type="button" class="sm">GPS</button></a>` : ""}
+            <button type="button" class="sm ok" onclick="setOrderStatus('${o.id}','${o.status === "preparing" ? "delivering" : "delivered"}')">${o.status === "preparing" ? "En route" : "Livré"}</button>
+            <button type="button" class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button>
           </div>
         </div>
-      `).join("") || `<div class="card muted">Aucune course.</div>`;
+      `).join("") || `<div class="card muted">Aucune course active.</div>`;
     }
-    document.getElementById("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
+    $("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
 
-    // ADMIN
+    // Admin
     function renderAdmin() {
-      const period = document.getElementById("dashPeriod").value;
+      const period = $("dashPeriod").value;
       const now = Date.now();
-      const rows = state.orders.filter(o => {
+      const rows = state.orders.filter((o) => {
         const t = new Date(o.created_at).getTime();
-        if (period==="today") return new Date(o.created_at).toDateString()===new Date().toDateString();
-        if (period==="7d") return now - t <= 7*86400e3;
+        if (period === "today") return new Date(o.created_at).toDateString() === new Date().toDateString();
+        if (period === "7d") return now - t <= 7 * 86400e3;
         return true;
       });
-      const ca = rows.filter(o=>o.status==="delivered").reduce((s,o)=>s+Number(o.total_mru||0),0);
-      const act = rows.filter(o=>["pending","preparing","delivering"].includes(o.status)).reduce((s,o)=>s+Number(o.total_mru||0),0);
-      const avg = rows.length ? Math.round(rows.reduce((s,o)=>s+Number(o.total_mru||0),0)/rows.length) : 0;
-      document.getElementById("dashKpis").innerHTML = `
+      const ca = rows.filter((o) => o.status === "delivered").reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      const act = rows.filter((o) => ["pending", "preparing", "delivering"].includes(o.status)).reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      const avg = rows.length ? Math.round(rows.reduce((s, o) => s + Number(o.total_mru || 0), 0) / rows.length) : 0;
+      $("dashKpis").innerHTML = `
         <div class="kpi"><span class="muted">CA livré</span><strong>${ca}</strong></div>
         <div class="kpi"><span class="muted">En cours</span><strong>${act}</strong></div>
         <div class="kpi"><span class="muted">Panier moy.</span><strong>${avg}</strong></div>
       `;
-      const f = document.getElementById("adminStatusFilter").value;
-      document.getElementById("adminOrdersList").innerHTML = state.orders.filter(o=>f==="all"||o.status===f).map(o => `
+      const f = $("adminStatusFilter").value;
+      $("adminOrdersList").innerHTML = state.orders.filter((o) => f === "all" || o.status === f).map((o) => `
         <div class="card">
           <div class="row"><strong>${o.code}</strong><span>${o.restaurant} • ${o.total_mru} MRU</span></div>
           <select onchange="setOrderStatus('${o.id}',this.value)">
-            ${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}
+            ${["pending", "preparing", "delivering", "delivered", "unreachable", "cancelled"].map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
           </select>
         </div>
       `).join("");
-      document.getElementById("newResto").innerHTML = RESTOS.map(r=>`<option value="${r}">${r}</option>`).join("");
-      document.getElementById("adminMenuList").innerHTML = state.menu.map(m => `
-        <div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><button class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button></div></div>
+      $("newResto").innerHTML = RESTOS.map((r) => `<option value="${r}">${r}</option>`).join("");
+      $("adminMenuList").innerHTML = state.menu.map((m) => `
+        <div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button></div></div>
       `).join("");
     }
-    document.getElementById("dashPeriod").addEventListener("change", renderAdmin);
-    document.getElementById("adminStatusFilter").addEventListener("change", renderAdmin);
-    document.getElementById("addMenuBtn").addEventListener("click", async () => {
+    $("dashPeriod").addEventListener("change", renderAdmin);
+    $("adminStatusFilter").addEventListener("change", renderAdmin);
+    $("addMenuBtn").addEventListener("click", async () => {
+      if (!sb) return;
       const payload = {
-        restaurant: document.getElementById("newResto").value,
-        category: document.getElementById("newCat").value,
-        name: document.getElementById("newName").value.trim(),
-        price_mru: Number(document.getElementById("newPrice").value),
-        image_url: document.getElementById("newImg").value.trim() || null,
+        restaurant: $("newResto").value,
+        category: $("newCat").value,
+        name: $("newName").value.trim(),
+        price_mru: Number($("newPrice").value),
+        image_url: $("newImg").value.trim() || null,
         sold_out: false
       };
-      if (!payload.name || !payload.price_mru) return toast("Nom/prix requis");
+      if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
       await sb.from("menu_items").insert(payload);
       toast("Ajouté"); await loadMenu(); renderAdmin();
     });
-    document.getElementById("csvBtn").addEventListener("click", () => {
-      const rows = [["code","restaurant","total_mru","status","status_reason"]];
-      state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.total_mru,o.status,o.status_reason||""]));
-      const csv = rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+    $("csvBtn").addEventListener("click", () => {
+      const rows = [["code", "restaurant", "total_mru", "status", "status_reason"]];
+      state.orders.forEach((o) => rows.push([o.code, o.restaurant, o.total_mru, o.status, o.status_reason || ""]));
+      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
-      a.download = "dunebite.csv"; a.click();
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "dunebite.csv";
+      a.click();
     });
 
-    resolveSessionAndRoute();
+    checkAuthAndRoute();
   </script>
 </body>
 </html>
