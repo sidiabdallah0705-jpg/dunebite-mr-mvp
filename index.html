@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DuneBite.MR</title>
+  <title>DuneBite.MR — Nouakchott</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f6f3ee;
+      --bg: #f7f3ec;
       --card: #ffffff;
-      --soft: #ece6dc;
-      --text: #141416;
-      --muted: #666b75;
+      --soft: #efe9de;
+      --text: #151518;
+      --muted: #656a73;
       --accent: #d97706;
       --accent-ink: #ffffff;
-      --border: #e2dbd0;
+      --border: #e1d9cb;
       --ok: #059669;
       --danger: #dc2626;
     }
     body[data-theme="restaurant"] {
-      --bg: #120f0d; --card: #1d1815; --soft: #2b231e; --text: #fef3c7; --muted: #b5a384;
-      --accent: #f59e0b; --accent-ink: #120f0d; --border: #3b3027;
+      --bg: #140f0b; --card: #211913; --soft: #30241b; --text: #fef3c7; --muted: #cbb793;
+      --accent: #f59e0b; --accent-ink: #140f0b; --border: #463527;
     }
     body[data-theme="courier"] {
-      --bg: #081310; --card: #10211c; --soft: #183129; --text: #ecfdf5; --muted: #86efac;
-      --accent: #10b981; --accent-ink: #052e16; --border: #22443a;
+      --bg: #071410; --card: #0f241d; --soft: #17362c; --text: #ecfdf5; --muted: #86efac;
+      --accent: #10b981; --accent-ink: #042814; --border: #224d3f;
     }
     body[data-theme="admin"] {
-      --bg: #0c101b; --card: #151b2d; --soft: #202942; --text: #eef2ff; --muted: #94a3b8;
-      --accent: #6366f1; --accent-ink: #ffffff; --border: #2c3759;
+      --bg: #0b0f1b; --card: #141a2e; --soft: #1e2744; --text: #eef2ff; --muted: #9aa8c7;
+      --accent: #6366f1; --accent-ink: #ffffff; --border: #2c385e;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -37,9 +37,9 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 88px;
+      padding-bottom: 92px;
     }
-    .app-shell { max-width: 480px; margin: 0 auto; min-height: 100dvh; }
+    .app-shell { max-width: 520px; margin: 0 auto; min-height: 100dvh; }
 
     header.app-bar {
       position: sticky; top: 0; z-index: 30;
@@ -50,7 +50,7 @@
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.02rem; }
     .badge {
-      font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+      font-size: .7rem; text-transform: uppercase; letter-spacing: .05em;
       padding: 3px 8px; border-radius: 999px;
       background: var(--accent); color: var(--accent-ink); font-weight: 800;
     }
@@ -66,18 +66,25 @@
     .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: .88rem; }
     .pill {
-      font-size: .75rem; padding: 3px 9px; border-radius: 999px;
-      background: var(--soft); border: 1px solid var(--border); font-weight: 600;
+      font-size: .74rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--soft); border: 1px solid var(--border); font-weight: 700;
     }
     .alert {
       padding: 12px; border-radius: 14px; font-size: .88rem; font-weight: 600;
       background: rgba(220, 38, 38, .14); border: 1px solid var(--danger);
     }
 
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .resto-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .resto-card {
+      text-align: left; padding: 12px; border-radius: 16px;
+      background: var(--card); border: 1.5px solid var(--border); cursor: pointer;
+    }
+    .resto-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      white-space: nowrap; border-radius: 999px; padding: 8px 12px; font-size: .85rem;
+      white-space: nowrap; border-radius: 999px; padding: 7px 12px; font-size: .83rem;
       background: var(--soft); color: var(--text); border: 1px solid var(--border);
       cursor: pointer; font-weight: 700;
     }
@@ -85,42 +92,46 @@
 
     input, select, textarea {
       width: 100%; font: inherit; color: var(--text); background: var(--soft);
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
     }
     button {
-      font: inherit; font-weight: 700; border-radius: 12px; padding: 11px 14px;
+      font: inherit; font-weight: 700; border-radius: 12px; padding: 10px 13px;
       border: 1px solid var(--border); background: var(--soft); color: var(--text); cursor: pointer;
     }
     button:disabled { opacity: .5; cursor: not-allowed; }
     button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    button.sm { padding: 7px 10px; font-size: .83rem; }
+    button.sm { padding: 7px 10px; font-size: .82rem; }
 
-    .item-row { display: flex; gap: 12px; align-items: flex-start; }
-    .thumb {
-      width: 78px; height: 78px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
-      background: var(--soft); display: grid; place-items: center; font-size: 1.4rem;
+    .dish-card { display: flex; gap: 12px; align-items: flex-start; }
+    .dish-img {
+      width: 92px; height: 92px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
+      background: var(--soft); border: 1px solid var(--border);
     }
+    .sub-title {
+      font-size: .82rem; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted); font-weight: 800; margin-top: 6px;
+    }
+
+    .kds-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .kpi { background: var(--soft); border-radius: 14px; padding: 10px; }
     .kpi strong { display: block; font-size: 1.08rem; margin-top: 2px; }
 
     nav.bottom-nav {
       position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
-      width: 100%; max-width: 480px; z-index: 40;
+      width: 100%; max-width: 520px; z-index: 40;
       display: grid; grid-auto-flow: column; gap: 4px;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       background: var(--card); border-top: 1px solid var(--border);
     }
-    nav.bottom-nav button {
-      border: none; background: transparent; padding: 8px 4px; font-size: .78rem; border-radius: 12px;
-    }
+    nav.bottom-nav button { border: none; background: transparent; padding: 8px 4px; font-size: .78rem; border-radius: 12px; }
     nav.bottom-nav button.active { background: var(--soft); color: var(--accent); }
 
     .hidden { display: none !important; }
     .toast {
-      position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 60;
+      position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 60;
       background: var(--card); color: var(--text); border: 2px solid var(--accent);
       padding: 10px 16px; border-radius: 999px; font-weight: 700; max-width: 92vw; text-align: center;
     }
@@ -134,6 +145,12 @@
         <span id="roleBadge" class="badge">Connexion</span>
       </div>
       <div class="row" style="gap:6px;">
+        <select id="adminPreviewSelect" class="hidden" style="width:auto;padding:6px 8px;font-size:.8rem;">
+          <option value="admin">Vue Admin</option>
+          <option value="restaurant">Vue Restaurant</option>
+          <option value="courier">Vue Livreur</option>
+          <option value="client">Vue Client</option>
+        </select>
         <button id="openAuthBtn" type="button" class="sm">Connexion</button>
         <button id="logoutBtn" type="button" class="sm danger hidden">Déconnexion</button>
       </div>
@@ -142,40 +159,37 @@
     <main>
       <div id="configBanner" class="alert hidden"></div>
 
-      <!-- 1. CONNEXION & ROUTAGE PAR PROFIL -->
+      <!-- 1. CONNEXION -->
       <section id="screen-auth" class="card">
-        <h2 style="margin:0;">Espace de connexion</h2>
-        <div class="muted">Connectez-vous pour ouvrir l’interface correspondant à votre profil (<code>staff_roles</code>) : Client, Restaurant, Livreur ou Admin.</div>
+        <h2 style="margin:0;">Connexion DuneBite.MR</h2>
+        <div class="muted">Routage automatique selon votre profil <code>staff_roles</code> (Admin, Restaurant, Livreur ou Client).</div>
         <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;">
           <input id="loginEmail" type="email" placeholder="Email" autocomplete="email" required />
           <input id="loginPassword" type="password" placeholder="Mot de passe" autocomplete="current-password" required />
           <button id="loginSubmitBtn" type="submit" class="primary">Se connecter</button>
         </form>
-        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <button id="guestClientBtn" type="button">Accès direct Client (sans compte)</button>
-        </div>
+        <button id="guestClientBtn" type="button">Accès direct Client (sans compte)</button>
       </section>
 
-      <!-- 2. INTERFACE CLIENT -->
+      <!-- 2. INTERFACE CLIENT (Marketplace Nouakchott) -->
       <section id="screen-client" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="client-explore" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="chips" id="restoChips"></div>
+          <div class="resto-strip" id="restoCards"></div>
           <input id="searchInput" placeholder="Rechercher un plat, boisson, restaurant..." />
-          <div class="row">
-            <div class="chips" id="catChips">
-              <button type="button" class="chip active" data-cat="all">Tout</button>
-              <button type="button" class="chip" data-cat="food">Nourriture</button>
-              <button type="button" class="chip" data-cat="drink">Boissons</button>
-            </div>
-            <span class="muted">Livraison 100 MRU</span>
+          <div class="chips" id="subChips">
+            <button type="button" class="chip active" data-sub="all">Tout</button>
+            <button type="button" class="chip" data-sub="starter">Entrées</button>
+            <button type="button" class="chip" data-sub="food">Plats</button>
+            <button type="button" class="chip" data-sub="drink">Boissons</button>
+            <button type="button" class="chip" data-sub="dessert">Desserts</button>
           </div>
-          <div id="menuList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="menuSections" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
 
         <div id="client-cart" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card" id="cartList"></div>
           <div class="card">
-            <strong>Validation de commande</strong>
+            <strong>Checkout • Livraison 100 MRU</strong>
             <input id="custName" placeholder="Nom complet" />
             <input id="custPhone" placeholder="Téléphone (ex: 22XXXXXX)" />
             <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
@@ -215,41 +229,41 @@
               </a>
             </div>
             <div id="trackAlert" class="alert hidden"></div>
-            <div id="trackBox" class="muted">Entrez un code MR-XXXX pour suivre votre commande.</div>
+            <div id="trackBox" class="muted">Entrez un code MR-XXXX.</div>
           </div>
         </div>
       </section>
 
-      <!-- 3. INTERFACE RESTAURANT -->
+      <!-- 3. INTERFACE RESTAURANT (Console KDS) -->
       <section id="screen-restaurant" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card">
           <div class="row">
             <div>
               <strong id="kdsRestoTitle">Cuisine</strong>
-              <div class="muted">Commandes à préparer & ruptures</div>
+              <div class="muted">Préparation & ruptures de stock</div>
             </div>
             <select id="kdsRestoSelect" style="width:auto;"></select>
           </div>
         </div>
-        <div id="kdsOrders" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div class="kds-grid" id="kdsOrders"></div>
         <div class="card">
-          <strong>Menu du restaurant</strong>
+          <strong>Disponibilité & prix du menu</strong>
           <div id="kdsMenu" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </section>
 
-      <!-- 4. INTERFACE LIVREUR -->
+      <!-- 4. INTERFACE LIVREUR (Terrain) -->
       <section id="screen-courier" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card">
           <div class="row">
-            <strong>Courses actives</strong>
+            <strong>Courses à livrer</strong>
             <button id="courierRefresh" type="button" class="ok sm">Actualiser</button>
           </div>
         </div>
         <div id="courierOrders" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
 
-      <!-- 5. INTERFACE ADMIN -->
+      <!-- 5. INTERFACE ADMIN (Tour de contrôle) -->
       <section id="screen-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="admin-dash" class="card">
           <div class="row">
@@ -279,15 +293,18 @@
 
         <div id="admin-menu" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card">
-            <strong>Ajouter un plat / boisson</strong>
+            <strong>Ajouter un article</strong>
             <select id="newResto"></select>
-            <select id="newCat">
-              <option value="food">Nourriture</option>
+            <select id="newSub">
+              <option value="starter">Entrées</option>
+              <option value="food">Plats</option>
               <option value="drink">Boissons</option>
+              <option value="dessert">Desserts</option>
             </select>
             <input id="newName" placeholder="Nom" />
             <input id="newPrice" type="number" placeholder="Prix MRU" />
-            <input id="newImg" placeholder="URL photo (optionnel)" />
+            <input id="newImg" placeholder="URL photo" />
+            <input id="newDesc" placeholder="Description" />
             <button id="addMenuBtn" type="button" class="primary">Ajouter</button>
           </div>
           <div id="adminMenuList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -305,33 +322,50 @@
     const SUPABASE_ANON_KEY = "sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK";
     const WHATSAPP_NUMBER = "330641132443";
     const DELIVERY_FEE = 100;
-    const RESTOS = ["Al Fantasia", "Les Océanides", "O’Délice", "San Francisco"];
+
+    const RESTOS_META = [
+      { name: "Al Fantasia", zone: "Tevragh Zeina", rating: "4.8", tag: "Grillades & Saharien" },
+      { name: "Les Océanides", zone: "Corniche", rating: "4.7", tag: "Poissons & Fruits de mer" },
+      { name: "O’Délice", zone: "Ksar", rating: "4.6", tag: "Street-food & Pitas" },
+      { name: "San Francisco", zone: "Tevragh Zeina", rating: "4.7", tag: "Burgers & Tacos" }
+    ];
+    const RESTOS = RESTOS_META.map(r => r.name);
+
+    const SUB_LABELS = {
+      starter: "Entrées",
+      food: "Plats",
+      drink: "Boissons",
+      dessert: "Desserts"
+    };
+
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#e7dfd2"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="44">🍽️</text></svg>`
+    );
 
     const SEED_MENU = [
-      { id: "s1", restaurant: "Al Fantasia", category: "food", name: "Méchoui royal", description: "Agneau grillé aux épices sahariennes", price_mru: 650, rating: 4.9, sold_out: false },
-      { id: "s2", restaurant: "Al Fantasia", category: "drink", name: "Zrig frais", description: "Lait caillé aromatisé à la menthe", price_mru: 120, rating: 4.8, sold_out: false },
-      { id: "s3", restaurant: "Les Océanides", category: "food", name: "Plateau fruits de mer", description: "Crevettes, calamars grillés, citron", price_mru: 850, rating: 4.8, sold_out: false },
-      { id: "s4", restaurant: "Les Océanides", category: "drink", name: "Bissap glacé", description: "Infusion hibiscus maison", price_mru: 100, rating: 4.7, sold_out: false },
-      { id: "s5", restaurant: "O’Délice", category: "food", name: "Chawarma double", description: "Pain pita grillé, sauce ail, frites", price_mru: 260, rating: 4.5, sold_out: false },
-      { id: "s6", restaurant: "O’Délice", category: "drink", name: "Jus mangue", description: "Mangue pressée sans sucre ajouté", price_mru: 110, rating: 4.5, sold_out: false },
-      { id: "s7", restaurant: "San Francisco", category: "food", name: "Burger Dune Cheese", description: "Double steak, cheddar fondant", price_mru: 380, rating: 4.7, sold_out: false },
-      { id: "s8", restaurant: "San Francisco", category: "drink", name: "Soda cola", description: "Canette fraîche 33cl", price_mru: 80, rating: 4.4, sold_out: false }
+      { id: "s1", restaurant: "Al Fantasia", category: "starter", name: "Briouates agneau", description: "Feuilletés croustillants, menthe fraîche", price_mru: 180, rating: 4.8, sold_out: false, image_url: "" },
+      { id: "s2", restaurant: "Al Fantasia", category: "food", name: "Méchoui royal", description: "Agneau grillé aux épices sahariennes, riz", price_mru: 650, rating: 4.9, sold_out: false, image_url: "" },
+      { id: "s3", restaurant: "Al Fantasia", category: "drink", name: "Zrig frais", description: "Lait caillé aromatisé à la menthe", price_mru: 120, rating: 4.8, sold_out: false, image_url: "" },
+      { id: "s4", restaurant: "Al Fantasia", category: "dessert", name: "Thé & dattes farcies", description: "Assortiment de dattes aux amandes", price_mru: 140, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s5", restaurant: "Les Océanides", category: "starter", name: "Soupe de poisson", description: "Bouillon relevé, croûtons, citron", price_mru: 200, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s6", restaurant: "Les Océanides", category: "food", name: "Plateau fruits de mer", description: "Crevettes, calamars grillés, sauce citron", price_mru: 850, rating: 4.8, sold_out: false, image_url: "" },
+      { id: "s7", restaurant: "Les Océanides", category: "drink", name: "Bissap glacé", description: "Infusion hibiscus maison", price_mru: 100, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s8", restaurant: "O’Délice", category: "food", name: "Chawarma double", description: "Pain pita grillé, sauce ail, frites", price_mru: 260, rating: 4.6, sold_out: false, image_url: "" },
+      { id: "s9", restaurant: "O’Délice", category: "drink", name: "Jus mangue", description: "Mangue pressée sans sucre ajouté", price_mru: 110, rating: 4.5, sold_out: false, image_url: "" },
+      { id: "s10", restaurant: "San Francisco", category: "food", name: "Burger Dune Cheese", description: "Double steak, cheddar fondant, sauce maison", price_mru: 380, rating: 4.7, sold_out: false, image_url: "" },
+      { id: "s11", restaurant: "San Francisco", category: "dessert", name: "Milkshake vanille", description: "Glace vanille, chantilly", price_mru: 160, rating: 4.6, sold_out: false, image_url: "" }
     ];
 
-    const hasValidSupabase =
-      typeof SUPABASE_URL === "string" && SUPABASE_URL.startsWith("https://") &&
-      typeof SUPABASE_ANON_KEY === "string" && SUPABASE_ANON_KEY.length > 20 &&
-      window.supabase && typeof window.supabase.createClient === "function";
-
-    const sb = hasValidSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const state = {
+      actualRole: "auth",
       role: "auth",
       restaurant: null,
       clientTab: "explore",
       adminTab: "dash",
       resto: "all",
-      cat: "all",
+      sub: "all",
       search: "",
       menu: [...SEED_MENU],
       orders: [],
@@ -347,7 +381,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
     function saveCart() {
@@ -380,10 +414,7 @@
           nav.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           const key = btn.dataset.nav;
-          if (role === "client") {
-            state.clientTab = key;
-            renderClient();
-          }
+          if (role === "client") { state.clientTab = key; renderClient(); }
           if (role === "admin") {
             state.adminTab = key;
             ["dash", "orders", "menu"].forEach((k) => $("admin-" + k).classList.toggle("hidden", k !== key));
@@ -394,22 +425,21 @@
     }
 
     async function loadMenu() {
-      if (!sb) { state.menu = [...SEED_MENU]; return; }
       const { data, error } = await sb.from("menu_items").select("*").order("id");
       state.menu = (!error && data && data.length) ? data : [...SEED_MENU];
     }
 
     async function loadOrders() {
-      if (!sb) { state.orders = []; return; }
       const { data } = await sb.from("orders").select("*").order("created_at", { ascending: false });
       state.orders = data || [];
     }
 
     async function enterRole(role, restaurant = null) {
       state.role = role;
-      state.restaurant = restaurant;
       document.body.dataset.theme = role;
       $("roleBadge").textContent = role;
+      $("adminPreviewSelect").classList.toggle("hidden", state.actualRole !== "admin");
+      if (state.actualRole === "admin") $("adminPreviewSelect").value = role;
       showScreen(role);
       buildBottomNav(role);
       await loadMenu();
@@ -417,44 +447,47 @@
         renderClient();
       } else {
         await loadOrders();
-        if (role === "restaurant") renderRestaurant();
+        if (role === "restaurant") renderRestaurant(restaurant);
         if (role === "courier") renderCourier();
         if (role === "admin") renderAdmin();
       }
     }
 
     async function checkAuthAndRoute() {
-      const banner = $("configBanner");
-      if (!sb) {
-        banner.textContent = "Supabase non configuré : renseigne SUPABASE_URL et SUPABASE_ANON_KEY. Tu peux tester l’accès Client directement.";
-        banner.classList.remove("hidden");
-        showScreen("auth");
-        return;
-      }
-      banner.classList.add("hidden");
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
+        state.actualRole = "auth";
         $("logoutBtn").classList.add("hidden");
+        $("adminPreviewSelect").classList.add("hidden");
         showScreen("auth");
         return;
       }
       $("logoutBtn").classList.remove("hidden");
-      const { data: roleRow } = await sb
+      const { data: roleRow, error: roleErr } = await sb
         .from("staff_roles")
         .select("role, restaurant")
         .eq("user_id", session.user.id)
         .maybeSingle();
-      await enterRole(roleRow?.role || "client", roleRow?.restaurant || null);
+
+      if (roleErr) toast("Erreur staff_roles : " + roleErr.message);
+      else if (!roleRow) toast("Aucun rôle trouvé dans staff_roles pour " + session.user.email);
+
+      const role = roleRow?.role || "client";
+      state.actualRole = role;
+      state.restaurant = roleRow?.restaurant || null;
+      await enterRole(role, state.restaurant);
     }
+
+    $("adminPreviewSelect").addEventListener("change", (e) => enterRole(e.target.value, state.restaurant));
 
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!sb) return toast("Configure SUPABASE_URL et SUPABASE_ANON_KEY");
-      const email = $("loginEmail").value.trim();
-      const password = $("loginPassword").value;
       $("loginSubmitBtn").disabled = true;
       $("loginSubmitBtn").textContent = "Connexion...";
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("loginEmail").value.trim(),
+        password: $("loginPassword").value
+      });
       $("loginSubmitBtn").disabled = false;
       $("loginSubmitBtn").textContent = "Se connecter";
       if (error) return toast("Connexion refusée : " + error.message);
@@ -464,66 +497,84 @@
     $("guestClientBtn").addEventListener("click", () => enterRole("client", null));
     $("openAuthBtn").addEventListener("click", () => showScreen("auth"));
     $("logoutBtn").addEventListener("click", async () => {
-      if (sb) await sb.auth.signOut();
-      state.role = "auth";
+      await sb.auth.signOut();
+      state.actualRole = "auth";
       state.restaurant = null;
       document.body.dataset.theme = "client";
       $("roleBadge").textContent = "Connexion";
       $("logoutBtn").classList.add("hidden");
+      $("adminPreviewSelect").classList.add("hidden");
       showScreen("auth");
     });
 
+    // CLIENT
     function renderClient() {
       ["explore", "cart", "track"].forEach((v) => $("client-" + v).classList.toggle("hidden", state.clientTab !== v));
       if (state.clientTab === "explore") {
-        $("restoChips").innerHTML = ["all", ...RESTOS]
-          .map((r) => `<button type="button" class="chip ${state.resto === r ? "active" : ""}" data-r="${r}">${r === "all" ? "Tous" : r}</button>`)
-          .join("");
-        $("restoChips").querySelectorAll("button").forEach((b) =>
-          b.addEventListener("click", () => { state.resto = b.dataset.r; renderClient(); })
+        $("restoCards").innerHTML = RESTOS_META.map((r) => `
+          <button type="button" class="resto-card ${state.resto === r.name ? "active" : ""}" data-r="${r.name}">
+            <div class="row"><strong>${r.name}</strong><span class="pill">★ ${r.rating}</span></div>
+            <div class="muted">${r.tag}</div>
+            <div class="muted" style="font-size:.78rem;">${r.zone}</div>
+          </button>
+        `).join("");
+        $("restoCards").querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => {
+            state.resto = state.resto === b.dataset.r ? "all" : b.dataset.r;
+            renderClient();
+          })
         );
+
         const q = state.search.trim().toLowerCase();
-        const list = state.menu.filter((m) =>
+        const filtered = state.menu.filter((m) =>
           (state.resto === "all" || m.restaurant === state.resto) &&
-          (state.cat === "all" || m.category === state.cat) &&
+          (state.sub === "all" || (m.category || "food") === state.sub) &&
           (!q || `${m.name} ${m.description || ""} ${m.restaurant}`.toLowerCase().includes(q))
         );
-        $("menuList").innerHTML = list.map((m) => `
-          <div class="card">
-            <div class="item-row">
-              ${m.image_url ? `<img class="thumb" src="${m.image_url}" alt="${m.name}">` : `<div class="thumb">🍽️</div>`}
-              <div style="flex:1;">
-                <div class="row"><span class="pill">${m.restaurant}</span><strong>${m.price_mru} MRU</strong></div>
-                <strong>${m.name}</strong>
-                <div class="muted">${m.description || ""}</div>
-                <div class="row" style="margin-top:6px;">
-                  <span class="muted">★ ${(Number(m.rating) || 4.5).toFixed(1)}</span>
-                  <button type="button" class="primary sm" ${m.sold_out ? "disabled" : ""} onclick="addCart('${m.id}')">${m.sold_out ? "Rupture" : "Ajouter"}</button>
+
+        const subs = state.sub === "all" ? ["starter", "food", "drink", "dessert"] : [state.sub];
+        $("menuSections").innerHTML = subs.map((sub) => {
+          const items = filtered.filter((m) => (m.category || "food") === sub);
+          if (!items.length) return "";
+          return `
+            <div class="sub-title">${SUB_LABELS[sub] || sub}</div>
+            ${items.map((m) => `
+              <div class="card">
+                <div class="dish-card">
+                  <img class="dish-img" src="${m.image_url || FALLBACK_IMG}" alt="${m.name}" onerror="this.src='${FALLBACK_IMG}'">
+                  <div style="flex:1;">
+                    <div class="row"><span class="pill">${m.restaurant}</span><strong>${m.price_mru} MRU</strong></div>
+                    <strong>${m.name}</strong>
+                    <div class="muted">${m.description || ""}</div>
+                    <div class="row" style="margin-top:6px;">
+                      <span class="muted">★ ${(Number(m.rating) || 4.5).toFixed(1)}</span>
+                      <button type="button" class="primary sm" ${m.sold_out ? "disabled" : ""} onclick="addCart('${m.id}')">${m.sold_out ? "Rupture" : "Ajouter"}</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        `).join("") || `<div class="card muted">Aucun article.</div>`;
+            `).join("")}
+          `;
+        }).join("") || `<div class="card muted">Aucun plat trouvé.</div>`;
       }
+
       if (state.clientTab === "cart") {
         const box = $("cartList");
-        if (!state.cart.length) {
-          box.innerHTML = `<div class="muted">Panier vide.</div>`;
-        } else {
-          box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `
+        if (!state.cart.length) box.innerHTML = `<div class="muted">Panier vide.</div>`;
+        else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `
+          <div class="row">
+            <span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span>
             <div class="row">
-              <span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span>
-              <div class="row">
-                <button type="button" class="sm" onclick="qty(${idx},-1)">-</button>
-                <button type="button" class="sm" onclick="qty(${idx},1)">+</button>
-              </div>
+              <button type="button" class="sm" onclick="qty(${idx},-1)">-</button>
+              <button type="button" class="sm" onclick="qty(${idx},1)">+</button>
             </div>
-          `).join("");
-        }
+          </div>
+        `).join("");
         const sub = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
         $("subTotal").textContent = sub;
         $("grandTotal").textContent = sub + (state.cart.length ? DELIVERY_FEE : 0);
       }
+
       if (state.clientTab === "track" && state.trackCode) {
         $("trackCode").value = state.trackCode;
         fetchTrack(true);
@@ -550,10 +601,10 @@
     };
 
     $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderClient(); });
-    $("catChips").querySelectorAll("button").forEach((b) =>
+    $("subChips").querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
-        state.cat = b.dataset.cat;
-        $("catChips").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        state.sub = b.dataset.sub;
+        $("subChips").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
         renderClient();
       })
     );
@@ -595,30 +646,25 @@
         lat: Number($("custLat").value) || null, lng: Number($("custLng").value) || null,
         payment_method, payment_ref: payment_method === "cash" ? null : payment_ref, status: "pending"
       };
-      if (sb) {
-        const { error } = await sb.from("orders").insert(payload);
-        if (error) return toast(error.code === "23505" ? "Référence wallet déjà utilisée" : "Erreur : " + error.message);
-      }
+      const { error } = await sb.from("orders").insert(payload);
+      if (error) return toast(error.code === "23505" ? "Référence wallet déjà utilisée" : "Erreur : " + error.message);
       const url = waUrl(payload);
       localStorage.setItem("dunebite_wa_" + code, url);
-      state.trackCode = code;
-      localStorage.setItem("dunebite_track", code);
+      state.trackCode = code; localStorage.setItem("dunebite_track", code);
       state.cart = []; saveCart(); buildBottomNav("client");
       window.open(url, "_blank", "noopener");
-      state.clientTab = "track";
-      buildBottomNav("client");
-      renderClient();
+      state.clientTab = "track"; buildBottomNav("client"); renderClient();
     });
 
     async function fetchTrack(silent = false) {
       const code = ($("trackCode").value || state.trackCode || "").trim().toUpperCase();
-      if (!code || !sb) return;
+      if (!code) return;
       state.trackCode = code; localStorage.setItem("dunebite_track", code);
       const { data } = await sb.from("orders").select("*").eq("code", code).maybeSingle();
       if (!data) { if (!silent) toast("Commande introuvable"); return; }
       const al = $("trackAlert");
       if (["cancelled", "unreachable"].includes(data.status)) {
-        al.textContent = `${data.status} : ${data.status_reason || "Contactez le support WhatsApp."}`;
+        al.textContent = `${data.status} : ${data.status_reason || "Support WhatsApp requis."}`;
         al.classList.remove("hidden");
       } else al.classList.add("hidden");
       $("trackBox").innerHTML = `<strong>${data.code}</strong> • ${data.status} • ${data.total_mru} MRU`;
@@ -632,30 +678,39 @@
       if (state.role === "client" && state.clientTab === "track" && state.trackCode) fetchTrack(true);
     }, 10000);
 
+    // MUTATIONS
     window.setOrderStatus = async (id, status) => {
-      if (!sb) return;
       const status_reason = ["cancelled", "unreachable"].includes(status) ? (prompt("Motif :") || null) : null;
       await sb.from("orders").update({ status, status_reason }).eq("id", id);
       toast(`Statut : ${status}`);
       await loadOrders();
-      if (state.role === "restaurant") renderRestaurant();
+      if (state.role === "restaurant") renderRestaurant(state.restaurant);
       if (state.role === "courier") renderCourier();
       if (state.role === "admin") renderAdmin();
     };
 
     window.toggleSold = async (id, sold_out) => {
-      if (!sb) return;
       await sb.from("menu_items").update({ sold_out }).eq("id", id);
       await loadMenu();
-      if (state.role === "restaurant") renderRestaurant();
+      if (state.role === "restaurant") renderRestaurant(state.restaurant);
       if (state.role === "admin") renderAdmin();
     };
 
-    function renderRestaurant() {
+    window.editPrice = async (id, cur) => {
+      const val = Number(prompt("Nouveau prix (MRU) :", cur));
+      if (!val || val <= 0) return;
+      await sb.from("menu_items").update({ price_mru: val }).eq("id", id);
+      await loadMenu();
+      if (state.role === "restaurant") renderRestaurant(state.restaurant);
+      if (state.role === "admin") renderAdmin();
+    };
+
+    // RESTAURANT
+    function renderRestaurant(lockedResto = null) {
       const sel = $("kdsRestoSelect");
-      const opts = state.restaurant ? [state.restaurant] : RESTOS;
+      const opts = lockedResto ? [lockedResto] : RESTOS;
       sel.innerHTML = opts.map((r) => `<option value="${r}">${r}</option>`).join("");
-      sel.disabled = Boolean(state.restaurant);
+      sel.disabled = Boolean(lockedResto);
       const r = sel.value;
       $("kdsRestoTitle").textContent = r;
       const orders = state.orders.filter((o) => o.restaurant === r && ["pending", "preparing"].includes(o.status));
@@ -667,13 +722,20 @@
             ${o.status === "pending" ? "Lancer préparation" : "Prête pour livreur"}
           </button>
         </div>
-      `).join("") || `<div class="card muted">Aucune commande en préparation.</div>`;
+      `).join("") || `<div class="card muted">Aucune commande en cuisine.</div>`;
       $("kdsMenu").innerHTML = state.menu.filter((m) => m.restaurant === r).map((m) => `
-        <div class="row"><span>${m.name} (${m.price_mru} MRU)</span><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button></div>
+        <div class="row">
+          <span>${m.name} (${m.price_mru} MRU)</span>
+          <div class="row">
+            <button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button>
+            <button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button>
+          </div>
+        </div>
       `).join("");
     }
-    $("kdsRestoSelect").addEventListener("change", renderRestaurant);
+    $("kdsRestoSelect").addEventListener("change", () => renderRestaurant(state.restaurant));
 
+    // LIVREUR
     function renderCourier() {
       const jobs = state.orders.filter((o) => ["preparing", "delivering"].includes(o.status));
       $("courierOrders").innerHTML = jobs.map((o) => `
@@ -691,6 +753,7 @@
     }
     $("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
 
+    // ADMIN
     function renderAdmin() {
       const period = $("dashPeriod").value;
       const now = Date.now();
@@ -708,6 +771,10 @@
         <div class="kpi"><span class="muted">En cours</span><strong>${act}</strong></div>
         <div class="kpi"><span class="muted">Panier moy.</span><strong>${avg}</strong></div>
       `;
+      const pay = {}, qtr = {};
+      rows.forEach((o) => { pay[o.payment_method] = (pay[o.payment_method] || 0) + 1; qtr[o.quarter || "N/A"] = (qtr[o.quarter || "N/A"] || 0) + 1; });
+      $("dashBreakdowns").innerHTML = `Paiements : ${Object.entries(pay).map(([k,v])=>`${k} (${v})`).join(", ") || "—"}<br>Quartiers : ${Object.entries(qtr).map(([k,v])=>`${k} (${v})`).join(", ") || "—"}`;
+
       const f = $("adminStatusFilter").value;
       $("adminOrdersList").innerHTML = state.orders.filter((o) => f === "all" || o.status === f).map((o) => `
         <div class="card">
@@ -717,25 +784,35 @@
           </select>
         </div>
       `).join("");
+
       $("newResto").innerHTML = RESTOS.map((r) => `<option value="${r}">${r}</option>`).join("");
       $("adminMenuList").innerHTML = state.menu.map((m) => `
-        <div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button></div></div>
+        <div class="card">
+          <div class="row">
+            <span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span>
+            <div class="row">
+              <button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button>
+              <button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button>
+            </div>
+          </div>
+        </div>
       `).join("");
     }
     $("dashPeriod").addEventListener("change", renderAdmin);
     $("adminStatusFilter").addEventListener("change", renderAdmin);
     $("addMenuBtn").addEventListener("click", async () => {
-      if (!sb) return;
       const payload = {
         restaurant: $("newResto").value,
-        category: $("newCat").value,
+        category: $("newSub").value,
         name: $("newName").value.trim(),
         price_mru: Number($("newPrice").value),
         image_url: $("newImg").value.trim() || null,
+        description: $("newDesc").value.trim() || null,
         sold_out: false
       };
       if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
-      await sb.from("menu_items").insert(payload);
+      const { error } = await sb.from("menu_items").insert(payload);
+      if (error) return toast("Erreur : " + error.message);
       toast("Ajouté"); await loadMenu(); renderAdmin();
     });
     $("csvBtn").addEventListener("click", () => {
