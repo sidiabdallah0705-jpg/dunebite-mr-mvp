@@ -171,7 +171,7 @@
         </form>
 
         <div class="row" style="font-size:.82rem;">
-          <a href="privacy.html" target="_blank" rel="noopener" class="muted">Politique de confidentialité & CGU</a>
+          <a href="privacy.html" target="_blank" rel="noopener" class="muted">Politique de confidentialité &amp; CGU</a>
         </div>
       </section>
 
@@ -261,7 +261,7 @@
                 <div class="muted">Sous-total <span id="subTotal">0</span> + 100 MRU <span id="tipText"></span><span id="discountText"></span></div>
                 <strong>Total : <span id="grandTotal">100</span> MRU</strong>
               </div>
-              <button id="orderBtn" type="button" class="primary">Commander & WhatsApp</button>
+              <button id="orderBtn" type="button" class="primary">Commander &amp; WhatsApp</button>
             </div>
           </div>
         </div>
@@ -307,7 +307,7 @@
           <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
 
           <div class="card">
-            <strong>Compte & Confidentialité</strong>
+            <strong>Compte &amp; Confidentialité</strong>
             <div class="muted" id="accountEmailText"></div>
             <div class="row">
               <a href="privacy.html" target="_blank" rel="noopener" class="muted" style="font-size:.84rem;">Politique de confidentialité</a>
@@ -323,7 +323,7 @@
           <div class="row">
             <div>
               <strong id="kdsRestoTitle">Cuisine</strong>
-              <div class="muted" id="kdsRestoHours">Commandes en direct & ruptures</div>
+              <div class="muted" id="kdsRestoHours">Commandes en direct &amp; ruptures</div>
             </div>
             <div class="row" style="gap:6px;">
               <select id="kdsRestoSelect" style="width:auto;"></select>
@@ -368,7 +368,7 @@
           </div>
 
           <div class="card">
-            <strong>Statut & horaires des restaurants</strong>
+            <strong>Statut &amp; horaires des restaurants</strong>
             <div id="adminRestoStatusList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
 
@@ -617,6 +617,12 @@
             if (state.role === "admin") { buildBottomNav("admin"); renderAdmin(); }
           }
         })
+        .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, async () => {
+          await loadMenu();
+          if (state.role === "client" && state.clientView === "resto") renderClient();
+          if (state.role === "restaurant") renderRestaurant();
+          if (state.role === "admin") renderAdmin();
+        })
         .subscribe((status) => $("liveIndicator").classList.toggle("hidden", status !== "SUBSCRIBED"));
     }
 
@@ -715,7 +721,7 @@
             </div>
             <div class="resto-banner-body">
               <div class="muted">${r.tag} • ${r.zone} • ${restoHours(r.name)}</div>
-              <div class="row"><span class="muted">Menu & subdivisions</span><button type="button" class="primary sm">Voir le menu</button></div>
+              <div class="row"><span class="muted">Menu &amp; subdivisions</span><button type="button" class="primary sm">Voir le menu</button></div>
             </div>
           </div>`;
         }).join("") || `<div class="card muted">Aucun restaurant trouvé.</div>`;
@@ -758,7 +764,11 @@
       if (state.clientView === "cart") {
         const box = $("cartList");
         if (!state.cart.length) box.innerHTML = `<div class="muted">Panier vide.</div>`;
-        else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `<div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="qty(${idx},-1)">-</button><button type="button" class="sm" onclick="qty(${idx},1)">+</button></div></div>`).join("");
+        else box.innerHTML = `<strong>${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => {
+          const menuItem = state.menu.find(m => String(m.id) === String(i.id));
+          const sold = Boolean(menuItem?.sold_out);
+          return `<div class="row"><span>${i.qty}× ${i.name} (${i.price_mru} MRU) ${sold?'<span class="pill bad">Rupture</span>':''}</span><div class="row"><button type="button" class="sm" onclick="qty(${idx},-1)">-</button><button type="button" class="sm" onclick="qty(${idx},1)">+</button></div></div>`;
+        }).join("");
         const sub = state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0);
         const disc = calcDiscount(sub);
         const tip = state.cart.length ? Number(state.tipMru || 0) : 0;
@@ -859,6 +869,8 @@
     $("orderBtn").addEventListener("click", async () => {
       if(!state.cart.length) return toast("Panier vide");
       if(!isRestoOpen(state.cart[0].restaurant)) return toast("Restaurant actuellement fermé");
+      const hasSoldOut = state.cart.some(i => state.menu.find(m => String(m.id) === String(i.id))?.sold_out);
+      if(hasSoldOut) return toast("Retirez les plats en rupture du panier");
       const customer_name=$("custName").value.trim(), customer_phone=$("custPhone").value.trim(), quarter=$("custQuarter").value.trim(), notes=$("custNotes").value.trim()||null, payment_method=$("payMethod").value, payment_ref=$("payRef").value.trim();
       if(!customer_name||!customer_phone||!quarter) return toast("Champs requis");
       if(payment_method!=="cash"&&!payment_ref) return toast("Référence wallet requise");
@@ -874,7 +886,7 @@
       if(!data){if(!silent)toast("Introuvable");return;}
       state.trackedOrder=data; renderStepper(data.status);
       const al=$("trackAlert"); if(["cancelled","unreachable"].includes(data.status)){al.textContent=`${data.status} : ${data.status_reason||"Support WhatsApp"}`;al.classList.remove("hidden");}else al.classList.add("hidden");
-      $("trackBox").innerHTML=`<strong>${data.code}</strong> • ${data.status} • ETA <strong>${estimateEta(data)}</strong> • ${data.total_mru} MRU<br><span class="muted">${fmtItems(data.items)}</span>${data.notes?`<br><span class="muted">Notes : ${data.notes}</span>`:""}${data.rating?`<br><span class="pill">Votre note : ★ ${data.rating}/5</span>`:""}`;
+      $("trackBox").innerHTML=`<strong>${data.code}</strong> • ${data.status} • ETA <strong>${estimateEta(data)}</strong> • ${data.total_mru} MRU${data.courier_email?`<br><span class="pill ok">Livreur assigné : ${data.courier_email}</span>`:""}<br><span class="muted">${fmtItems(data.items)}</span>${data.notes?`<br><span class="muted">Notes : ${data.notes}</span>`:""}${data.rating?`<br><span class="pill">Votre note : ★ ${data.rating}/5</span>`:""}`;
       $("receiptBox").innerHTML=`<strong>Reçu DuneBite.MR — ${data.code}</strong><br>Restaurant : ${data.restaurant}<br>Client : ${data.customer_name||"—"} (${data.quarter||"—"})<br>Articles : ${fmtItems(data.items)}${data.notes?`<br>Notes : ${data.notes}`:""}<br>Livraison : ${data.delivery_fee_mru||100} MRU${data.tip_mru?`<br>Pourboire livreur : +${data.tip_mru} MRU`:""}${data.discount_mru?`<br>Promo (${data.promo_code}) : -${data.discount_mru} MRU`:""}<br><strong>Total : ${data.total_mru} MRU</strong> (${data.payment_method})`;
       $("reopenWa").href=localStorage.getItem("dunebite_wa_"+code)||waUrl(data);
       const canRate=data.status==="delivered"&&!data.rating; $("trackRateCard").classList.toggle("hidden",!canRate); if(canRate) renderRateStars();
