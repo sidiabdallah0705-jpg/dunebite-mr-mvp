@@ -301,9 +301,8 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Garde ton URL Supabase et ta clé anon existantes
-    const SUPABASE_URL = https://ytpizkytstalxswkzyzf.supabase.co;
-    const SUPABASE_ANON_KEY = sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK;
+    const SUPABASE_URL = "https://ytpizkytstalxswkzyzf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK";
     const WHATSAPP_NUMBER = "330641132443";
     const DELIVERY_FEE = 100;
     const RESTOS = ["Al Fantasia", "Les Océanides", "O’Délice", "San Francisco"];
@@ -448,7 +447,6 @@
       await enterRole(roleRow?.role || "client", roleRow?.restaurant || null);
     }
 
-    // Connexion
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!sb) return toast("Configure SUPABASE_URL et SUPABASE_ANON_KEY");
@@ -475,7 +473,6 @@
       showScreen("auth");
     });
 
-    // Client
     function renderClient() {
       ["explore", "cart", "track"].forEach((v) => $("client-" + v).classList.toggle("hidden", state.clientTab !== v));
       if (state.clientTab === "explore") {
@@ -635,7 +632,6 @@
       if (state.role === "client" && state.clientTab === "track" && state.trackCode) fetchTrack(true);
     }, 10000);
 
-    // Staff mutations
     window.setOrderStatus = async (id, status) => {
       if (!sb) return;
       const status_reason = ["cancelled", "unreachable"].includes(status) ? (prompt("Motif :") || null) : null;
@@ -655,7 +651,6 @@
       if (state.role === "admin") renderAdmin();
     };
 
-    // Restaurant
     function renderRestaurant() {
       const sel = $("kdsRestoSelect");
       const opts = state.restaurant ? [state.restaurant] : RESTOS;
@@ -679,7 +674,6 @@
     }
     $("kdsRestoSelect").addEventListener("change", renderRestaurant);
 
-    // Livreur
     function renderCourier() {
       const jobs = state.orders.filter((o) => ["preparing", "delivering"].includes(o.status));
       $("courierOrders").innerHTML = jobs.map((o) => `
@@ -697,7 +691,6 @@
     }
     $("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
 
-    // Admin
     function renderAdmin() {
       const period = $("dashPeriod").value;
       const now = Date.now();
