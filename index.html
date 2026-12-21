@@ -217,6 +217,9 @@
     .ops-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .track-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .subtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -331,7 +334,20 @@
           <button type="button" class="chip active" id="subOrdersBtn">Commandes</button>
           <button type="button" class="chip" id="subMenuBtn">Gérer le menu</button>
         </div>
-        <div id="opsList"></div>
+        <div id="opsOrdersWrap">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="muted">Actives</div>
+              <div class="kpi-val" id="kpiActive">0</div>
+            </div>
+            <div class="kpi">
+              <div class="muted">Volume affiché</div>
+              <div class="kpi-val" id="kpiVolume">0 MRU</div>
+            </div>
+          </div>
+          <div class="chips" id="opsStatusChips"></div>
+          <div id="opsList"></div>
+        </div>
         <div id="opsMenuList" style="display:none;"></div>
       </div>
     </section>
@@ -384,7 +400,9 @@
 
     const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
     let DISHES = [];
+    let OPS_ORDERS = [];
     let activeCat = 'Tous';
+    let activeOpsStatus = 'all';
     let gpsCoords = null;
     let trackTimer = null;
     let activeOpsSub = 'orders';
@@ -426,7 +444,7 @@
       activeOpsSub = 'orders';
       document.getElementById('subOrdersBtn').classList.add('active');
       document.getElementById('subMenuBtn').classList.remove('active');
-      document.getElementById('opsList').style.display = 'block';
+      document.getElementById('opsOrdersWrap').style.display = 'block';
       document.getElementById('opsMenuList').style.display = 'none';
       loadOpsOrders();
     });
@@ -435,7 +453,7 @@
       activeOpsSub = 'menu';
       document.getElementById('subMenuBtn').classList.add('active');
       document.getElementById('subOrdersBtn').classList.remove('active');
-      document.getElementById('opsList').style.display = 'none';
+      document.getElementById('opsOrdersWrap').style.display = 'none';
       document.getElementById('opsMenuList').style.display = 'block';
       loadOpsDishes();
     });
@@ -776,30 +794,36 @@
 
     document.getElementById('trackBtn').addEventListener('click', () => loadTrackedOrder());
 
-    async function loadOpsOrders() {
+    function renderOpsStatusChips() {
+      const filters = [{ key: 'all', label: 'Toutes' }, ...STATUS_FLOW.map(s => ({ key: s.key, label: s.key }))];
+      document.getElementById('opsStatusChips').innerHTML = filters.map(f =>
+        `<button class="chip ${f.key === activeOpsStatus ? 'active' : ''}" onclick="setOpsStatus('${f.key}')">${f.label}</button>`
+      ).join('');
+    }
+
+    window.setOpsStatus = key => {
+      activeOpsStatus = key;
+      renderOpsStatusChips();
+      renderOpsOrders();
+    };
+
+    function renderOpsOrders() {
       const list = document.getElementById('opsList');
-      if (!sb) {
-        list.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
-        return;
-      }
-      list.innerHTML = '<div class="card muted">Chargement...</div>';
+      const filtered = activeOpsStatus === 'all'
+        ? OPS_ORDERS
+        : OPS_ORDERS.filter(o => o.status === activeOpsStatus);
 
-      const { data, error } = await sb
-        .from('orders')
-        .select('id, code, district, landmark, payment_method, payment_ref, total_mru, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(15);
+      const activeCount = OPS_ORDERS.filter(o => o.status !== 'delivered').length;
+      const volumeMru = filtered.reduce((acc, o) => acc + (Number(o.total_mru) || 0), 0);
+      document.getElementById('kpiActive').textContent = String(activeCount);
+      document.getElementById('kpiVolume').textContent = `${volumeMru} MRU`;
 
-      if (error) {
-        list.innerHTML = `<div class="card muted">Erreur : ${error.message}</div>`;
-        return;
-      }
-      if (!data || !data.length) {
-        list.innerHTML = '<div class="card muted">Aucune commande dans Supabase.</div>';
+      if (!filtered.length) {
+        list.innerHTML = '<div class="card muted">Aucune commande pour ce filtre.</div>';
         return;
       }
 
-      list.innerHTML = data.map(o => `
+      list.innerHTML = filtered.map(o => `
         <div class="card">
           <div class="row">
             <strong>${o.code}</strong>
@@ -814,6 +838,29 @@
           </div>
         </div>
       `).join('');
+    }
+
+    async function loadOpsOrders() {
+      const list = document.getElementById('opsList');
+      if (!sb) {
+        list.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
+        return;
+      }
+      list.innerHTML = '<div class="card muted">Chargement...</div>';
+
+      const { data, error } = await sb
+        .from('orders')
+        .select('id, code, district, landmark, payment_method, payment_ref, total_mru, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(25);
+
+      if (error) {
+        list.innerHTML = `<div class="card muted">Erreur : ${error.message}</div>`;
+        return;
+      }
+      OPS_ORDERS = data || [];
+      renderOpsStatusChips();
+      renderOpsOrders();
     }
 
     window.setOrderStatus = async (id, status) => {
