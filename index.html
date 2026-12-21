@@ -20,6 +20,7 @@
       --accent-soft: #fef3c7;
       --line: #e5e7eb;
       --ok: #059669;
+      --err: #dc2626;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -121,9 +122,14 @@
       cursor: pointer;
       background: var(--ink);
       color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn.small { padding: 6px 11px; border-radius: 10px; font-size: 12px; }
     .btn.alt { background: #f3f4f6; color: var(--ink); }
+    .btn.danger { background: #fee2e2; color: #991b1b; }
     .btn.accent { background: var(--accent); color: #fff; width: 100%; padding: 13px; font-size: 15px; }
     .btn.outline { background: #fff; color: var(--ink); border: 1px solid #d1d5db; width: 100%; }
     label { display: block; font-size: 12px; font-weight: 700; margin-top: 12px; color: #374151; }
@@ -217,8 +223,20 @@
       text-transform: uppercase;
     }
     .status-tag.delivered { background: #d1fae5; color: #065f46; }
-    .status-tag.off { background: #fee2e2; color: #991b1b; }
+    .status-tag.off, .status-tag.cancelled, .status-tag.unreachable { background: #fee2e2; color: #991b1b; }
+    .alert-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
     .ops-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .ops-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .track-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .subtabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -321,6 +339,7 @@
           <button type="button" class="btn small" id="trackBtn">Chercher</button>
         </div>
         <p class="muted" id="trackCode" style="margin:10px 0 8px;">Aucune commande récente sur cet appareil.</p>
+        <div id="trackAlert" class="alert-box"></div>
         <div id="trackSteps"></div>
         <div class="track-actions">
           <button type="button" class="btn small alt" id="copyCodeBtn">Copier le code</button>
@@ -508,6 +527,10 @@
       { key: 'preparing', label: 'En préparation' },
       { key: 'delivering', label: 'Livreur en route' },
       { key: 'delivered', label: 'Livrée' }
+    ];
+    const EXCEPTION_STATUSES = [
+      { key: 'unreachable', label: 'Injoignable' },
+      { key: 'cancelled', label: 'Annulée' }
     ];
 
     let DISHES = [];
@@ -973,10 +996,21 @@
     });
 
     function renderTrackSteps(status) {
+      const alertBox = document.getElementById('trackAlert');
+      if (status === 'cancelled') {
+        alertBox.textContent = 'Commande annulée. Contactez le support WhatsApp Ops si besoin.';
+        alertBox.style.display = 'block';
+      } else if (status === 'unreachable') {
+        alertBox.textContent = 'Client injoignable lors de la livraison. Merci de rappeler la ligne Ops.';
+        alertBox.style.display = 'block';
+      } else {
+        alertBox.style.display = 'none';
+      }
+
       const idx = Math.max(0, STATUS_FLOW.findIndex(s => s.key === status));
       document.getElementById('trackSteps').innerHTML = STATUS_FLOW.map((s, i) => {
         const isDone = i < idx || (status === 'delivered' && i === idx);
-        const cls = isDone ? 'done' : (i === idx ? 'now' : '');
+        const cls = isDone ? 'done' : (i === idx && !['cancelled', 'unreachable'].includes(status) ? 'now' : '');
         return `<div class="step"><span class="dot ${cls}"></span><span>${s.label}</span></div>`;
       }).join('');
     }
@@ -1016,7 +1050,8 @@
     document.getElementById('trackBtn').addEventListener('click', () => loadTrackedOrder());
 
     function renderOpsStatusChips() {
-      const filters = [{ key: 'all', label: 'Toutes' }, ...STATUS_FLOW.map(s => ({ key: s.key, label: s.key }))];
+      const allStatuses = [...STATUS_FLOW, ...EXCEPTION_STATUSES];
+      const filters = [{ key: 'all', label: 'Toutes' }, ...allStatuses.map(s => ({ key: s.key, label: s.key }))];
       document.getElementById('opsStatusChips').innerHTML = filters.map(f =>
         `<button class="chip ${f.key === activeOpsStatus ? 'active' : ''}" onclick="setOpsStatus('${f.key}')">${f.label}</button>`
       ).join('');
@@ -1028,13 +1063,19 @@
       renderOpsOrders();
     };
 
+    function extractGpsUrl(summary) {
+      if (!summary) return null;
+      const m = summary.match(/https?:\/\/maps\.google\.com\/\?q=[^\s]+/);
+      return m ? m[0] : null;
+    }
+
     function renderOpsOrders() {
       const list = document.getElementById('opsList');
       const filtered = activeOpsStatus === 'all'
         ? OPS_ORDERS
         : OPS_ORDERS.filter(o => o.status === activeOpsStatus);
 
-      const activeCount = OPS_ORDERS.filter(o => o.status !== 'delivered').length;
+      const activeCount = OPS_ORDERS.filter(o => !['delivered', 'cancelled', 'unreachable'].includes(o.status)).length;
       const volumeMru = filtered.reduce((acc, o) => acc + (Number(o.total_mru) || 0), 0);
       document.getElementById('kpiActive').textContent = String(activeCount);
       document.getElementById('kpiVolume').textContent = `${volumeMru} MRU`;
@@ -1044,28 +1085,52 @@
         return;
       }
 
-      list.innerHTML = filtered.map(o => `
-        <div class="card">
-          <div class="row">
-            <strong>${o.code}</strong>
-            <span class="status-tag ${o.status === 'delivered' ? 'delivered' : ''}">${o.status}</span>
+      list.innerHTML = filtered.map(o => {
+        const gpsUrl = extractGpsUrl(o.summary);
+        const tagCls = o.status === 'delivered' ? 'delivered' : (['cancelled', 'unreachable'].includes(o.status) ? 'off' : '');
+        return `
+          <div class="card">
+            <div class="row">
+              <strong>${o.code}</strong>
+              <span class="status-tag ${tagCls}">${o.status}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">${o.district} — ${o.landmark} • <strong>${o.total_mru} MRU</strong></div>
+            <div class="muted" style="margin-top:2px;">Paiement : ${o.payment_method || '—'}${o.payment_ref ? ` • Réf : <strong>${o.payment_ref}</strong>` : ''}</div>
+            <div class="ops-tools">
+              ${o.phone ? `<a class="btn small alt" href="tel:${o.phone}">📞 Appeler</a>` : ''}
+              ${gpsUrl ? `<a class="btn small alt" href="${gpsUrl}" target="_blank" rel="noopener">📍 GPS</a>` : ''}
+              <button type="button" class="btn small alt" onclick="copyOrderSummary('${o.id}')">Copier résumé</button>
+            </div>
+            <div class="ops-actions">
+              ${STATUS_FLOW.map(s => `
+                <button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
+              `).join('')}
+              ${EXCEPTION_STATUSES.map(s => `
+                <button class="btn small ${o.status === s.key ? '' : 'danger'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
+              `).join('')}
+            </div>
           </div>
-          <div class="muted" style="margin-top:4px;">${o.district} — ${o.landmark} • <strong>${o.total_mru} MRU</strong></div>
-          <div class="muted" style="margin-top:2px;">Paiement : ${o.payment_method || '—'}${o.payment_ref ? ` • Réf : <strong>${o.payment_ref}</strong>` : ''}</div>
-          <div class="ops-actions">
-            ${STATUS_FLOW.map(s => `
-              <button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
+
+    window.copyOrderSummary = async (id) => {
+      const order = OPS_ORDERS.find(o => String(o.id) === String(id));
+      if (!order) return;
+      const text = order.summary || `${order.code} • ${order.district} • ${order.landmark} • ${order.total_mru} MRU`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Résumé copié.');
+      } catch {
+        alert(text);
+      }
+    };
 
     async function fetchOpsOrders(limit = 25) {
       if (!sb) return null;
       const { data, error } = await sb
         .from('orders')
-        .select('id, code, district, landmark, payment_method, payment_ref, total_mru, status, created_at')
+        .select('id, code, district, landmark, phone, payment_method, payment_ref, total_mru, summary, status, created_at')
         .order('created_at', { ascending: false })
         .limit(limit);
       if (error) return { error };
@@ -1131,13 +1196,14 @@
       document.getElementById('finPeriodLabel').textContent = `${labelMap[activeFinPeriod]} • ${orders.length} cmd`;
 
       const delivered = orders.filter(o => o.status === 'delivered');
-      const pipeline = orders.filter(o => o.status !== 'delivered');
+      const pipeline = orders.filter(o => !['delivered', 'cancelled', 'unreachable'].includes(o.status));
+      const nonCancelled = orders.filter(o => o.status !== 'cancelled');
 
       const deliveredSum = delivered.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
       const pipelineSum = pipeline.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
-      const totalSum = deliveredSum + pipelineSum;
-      const avg = orders.length ? Math.round(totalSum / orders.length) : 0;
-      const deliveryEst = orders.length * DELIVERY_FEE;
+      const totalSum = nonCancelled.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
+      const avg = nonCancelled.length ? Math.round(totalSum / nonCancelled.length) : 0;
+      const deliveryEst = nonCancelled.length * DELIVERY_FEE;
 
       document.getElementById('finDelivered').textContent = `${deliveredSum} MRU`;
       document.getElementById('finPipeline').textContent = `${pipelineSum} MRU`;
@@ -1146,7 +1212,7 @@
 
       const byPay = {};
       const byDist = {};
-      orders.forEach(o => {
+      nonCancelled.forEach(o => {
         const pay = o.payment_method || 'Non précisé';
         const dist = o.district || 'Autre';
         const amt = Number(o.total_mru) || 0;
