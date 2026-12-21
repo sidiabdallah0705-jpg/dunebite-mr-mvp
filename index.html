@@ -242,6 +242,7 @@
     <!-- VUE 1 : EXPLORER -->
     <section id="view-explore" class="view active">
       <div id="restoListWrap">
+        <input id="restoSearch" placeholder="🔍 Rechercher un restaurant ou quartier..." style="margin-top:0; margin-bottom:10px;" />
         <div class="section-title">Restaurants disponibles</div>
         <div id="restoCards"></div>
       </div>
@@ -376,6 +377,15 @@
         </div>
 
         <div id="opsDashboardWrap" style="display:none;">
+          <div class="row" style="margin-bottom:10px;">
+            <div class="chips" style="margin-bottom:0; padding-bottom:0;" id="finPeriodChips">
+              <button type="button" class="chip active" data-period="all">Tout</button>
+              <button type="button" class="chip" data-period="today">Aujourd’hui</button>
+              <button type="button" class="chip" data-period="7d">7 jours</button>
+            </div>
+            <button type="button" class="btn small alt" id="exportCsvBtn">Exporter CSV</button>
+          </div>
+
           <div class="kpi-grid">
             <div class="kpi">
               <div class="muted">CA livré (encaissé)</div>
@@ -397,7 +407,7 @@
 
           <div class="card">
             <strong>Répartition par paiement</strong>
-            <div class="muted" style="margin-top:2px;">Basée sur les 50 dernières commandes chargées</div>
+            <div class="muted" id="finPeriodLabel" style="margin-top:2px;">Toutes les commandes récentes</div>
             <div id="finPayments"></div>
           </div>
 
@@ -502,13 +512,21 @@
 
     let DISHES = [];
     let OPS_ORDERS = [];
+    let DASH_ORDERS = [];
     let activeResto = null;
     let activeCat = 'Tous';
+    let restoSearchQuery = '';
     let activeOpsStatus = 'all';
+    let activeFinPeriod = 'all';
     let gpsCoords = null;
     let trackTimer = null;
     let activeOpsSub = 'orders';
     const cart = {};
+
+    document.getElementById('restoSearch').addEventListener('input', (e) => {
+      restoSearchQuery = e.target.value.trim().toLowerCase();
+      renderExplore();
+    });
 
     function togglePaymentRefField() {
       const method = document.getElementById('payment').value;
@@ -537,6 +555,14 @@
     document.getElementById('subOrdersBtn').addEventListener('click', () => setOpsSubtab('orders'));
     document.getElementById('subDashboardBtn').addEventListener('click', () => setOpsSubtab('dashboard'));
     document.getElementById('subMenuBtn').addEventListener('click', () => setOpsSubtab('menu'));
+
+    document.querySelectorAll('#finPeriodChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFinPeriod = btn.dataset.period;
+        document.querySelectorAll('#finPeriodChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+        renderDashboardStats();
+      });
+    });
 
     async function updateOpsGate() {
       const loginCard = document.getElementById('opsLoginCard');
@@ -644,7 +670,14 @@
     }
 
     function renderExplore() {
-      const restos = getRestaurants();
+      const allRestos = getRestaurants();
+      const restos = restoSearchQuery
+        ? allRestos.filter(r =>
+            r.name.toLowerCase().includes(restoSearchQuery) ||
+            r.district.toLowerCase().includes(restoSearchQuery)
+          )
+        : allRestos;
+
       const listWrap = document.getElementById('restoListWrap');
       const menuWrap = document.getElementById('restoMenuWrap');
 
@@ -652,7 +685,7 @@
         listWrap.style.display = 'block';
         menuWrap.style.display = 'none';
         if (!restos.length) {
-          document.getElementById('restoCards').innerHTML = '<div class="empty card">Aucun restaurant disponible.</div>';
+          document.getElementById('restoCards').innerHTML = '<div class="empty card">Aucun restaurant trouvé.</div>';
           return;
         }
         document.getElementById('restoCards').innerHTML = restos.map(r => {
@@ -680,7 +713,7 @@
 
       listWrap.style.display = 'none';
       menuWrap.style.display = 'block';
-      const restoInfo = restos.find(r => r.name === activeResto);
+      const restoInfo = allRestos.find(r => r.name === activeResto);
       document.getElementById('activeRestoName').textContent = activeResto;
       document.getElementById('activeRestoMeta').textContent = restoInfo ? `${restoInfo.district} • ${restoInfo.count} plats` : 'Nouakchott';
 
@@ -1056,6 +1089,21 @@
       renderOpsOrders();
     }
 
+    function getFilteredDashOrders() {
+      if (activeFinPeriod === 'all') return DASH_ORDERS;
+      const now = Date.now();
+      if (activeFinPeriod === 'today') {
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        return DASH_ORDERS.filter(o => o.created_at && new Date(o.created_at).getTime() >= start.getTime());
+      }
+      if (activeFinPeriod === '7d') {
+        const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+        return DASH_ORDERS.filter(o => o.created_at && new Date(o.created_at).getTime() >= sevenDaysAgo);
+      }
+      return DASH_ORDERS;
+    }
+
     function renderBreakdown(containerId, rows, fillClass = '') {
       const el = document.getElementById(containerId);
       if (!rows.length) {
@@ -1077,14 +1125,11 @@
       }).join('');
     }
 
-    async function loadOpsDashboard() {
-      if (!sb) return;
-      const res = await fetchOpsOrders(50);
-      if (!res || res.error) {
-        document.getElementById('finPayments').innerHTML = `<div class="muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`;
-        return;
-      }
-      const orders = res.data;
+    function renderDashboardStats() {
+      const orders = getFilteredDashOrders();
+      const labelMap = { all: 'Toutes les commandes récentes (max 50)', today: 'Commandes du jour', '7d': '7 derniers jours' };
+      document.getElementById('finPeriodLabel').textContent = `${labelMap[activeFinPeriod]} • ${orders.length} cmd`;
+
       const delivered = orders.filter(o => o.status === 'delivered');
       const pipeline = orders.filter(o => o.status !== 'delivered');
 
@@ -1120,6 +1165,32 @@
       renderBreakdown('finPayments', payRows, 'ok');
       renderBreakdown('finDistricts', distRows, '');
     }
+
+    async function loadOpsDashboard() {
+      if (!sb) return;
+      const res = await fetchOpsOrders(50);
+      if (!res || res.error) {
+        document.getElementById('finPayments').innerHTML = `<div class="muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`;
+        return;
+      }
+      DASH_ORDERS = res.data;
+      renderDashboardStats();
+    }
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const orders = getFilteredDashOrders();
+      if (!orders.length) return alert('Aucune commande à exporter.');
+      const header = ['code', 'created_at', 'district', 'landmark', 'payment_method', 'payment_ref', 'total_mru', 'status'];
+      const rows = orders.map(o => header.map(k => `"${String(o[k] ?? '').replace(/"/g, '""')}"`).join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dunebite-orders-${activeFinPeriod}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     window.setOrderStatus = async (id, status) => {
       if (!sb) return;
