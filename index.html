@@ -216,10 +216,14 @@
     .status-tag.off { background: #fee2e2; color: #991b1b; }
     .ops-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .track-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
     .kpi-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .bar-row { margin-top: 10px; }
+    .bar-track { height: 8px; background: #f3f4f6; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar-fill.ok { background: var(--ok); }
   </style>
 </head>
 <body>
@@ -308,7 +312,7 @@
     <section id="view-ops" class="view">
       <div class="card" id="opsLoginCard">
         <strong>Connexion Admin Ops</strong>
-        <p class="muted" style="margin:6px 0 4px;">Connectez-vous avec votre compte Supabase pour gérer les commandes et le menu.</p>
+        <p class="muted" style="margin:6px 0 4px;">Connectez-vous avec votre compte Supabase pour gérer les commandes, le menu et le dashboard.</p>
         <label>Email
           <input id="opsEmail" type="email" autocomplete="username" placeholder="admin@dunebite.mr" />
         </label>
@@ -332,8 +336,10 @@
         </div>
         <div class="subtabs">
           <button type="button" class="chip active" id="subOrdersBtn">Commandes</button>
+          <button type="button" class="chip" id="subDashboardBtn">Dashboard</button>
           <button type="button" class="chip" id="subMenuBtn">Gérer le menu</button>
         </div>
+
         <div id="opsOrdersWrap">
           <div class="kpi-grid">
             <div class="kpi">
@@ -348,6 +354,40 @@
           <div class="chips" id="opsStatusChips"></div>
           <div id="opsList"></div>
         </div>
+
+        <div id="opsDashboardWrap" style="display:none;">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="muted">CA livré (encaissé)</div>
+              <div class="kpi-val" id="finDelivered" style="color:var(--ok);">0 MRU</div>
+            </div>
+            <div class="kpi">
+              <div class="muted">CA en cours</div>
+              <div class="kpi-val" id="finPipeline" style="color:var(--accent);">0 MRU</div>
+            </div>
+            <div class="kpi">
+              <div class="muted">Panier moyen</div>
+              <div class="kpi-val" id="finAvg">0 MRU</div>
+            </div>
+            <div class="kpi">
+              <div class="muted">Livraison estimée</div>
+              <div class="kpi-val" id="finDelivery">0 MRU</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <strong>Répartition par paiement</strong>
+            <div class="muted" style="margin-top:2px;">Basée sur les 50 dernières commandes chargées</div>
+            <div id="finPayments"></div>
+          </div>
+
+          <div class="card">
+            <strong>Top quartiers</strong>
+            <div class="muted" style="margin-top:2px;">Volume MRU par zone de livraison</div>
+            <div id="finDistricts"></div>
+          </div>
+        </div>
+
         <div id="opsMenuList" style="display:none;"></div>
       </div>
     </section>
@@ -417,6 +457,25 @@
     }
     document.getElementById('payment').addEventListener('change', togglePaymentRefField);
 
+    function setOpsSubtab(sub) {
+      activeOpsSub = sub;
+      document.getElementById('subOrdersBtn').classList.toggle('active', sub === 'orders');
+      document.getElementById('subDashboardBtn').classList.toggle('active', sub === 'dashboard');
+      document.getElementById('subMenuBtn').classList.toggle('active', sub === 'menu');
+
+      document.getElementById('opsOrdersWrap').style.display = sub === 'orders' ? 'block' : 'none';
+      document.getElementById('opsDashboardWrap').style.display = sub === 'dashboard' ? 'block' : 'none';
+      document.getElementById('opsMenuList').style.display = sub === 'menu' ? 'block' : 'none';
+
+      if (sub === 'menu') loadOpsDishes();
+      else if (sub === 'dashboard') loadOpsDashboard();
+      else loadOpsOrders();
+    }
+
+    document.getElementById('subOrdersBtn').addEventListener('click', () => setOpsSubtab('orders'));
+    document.getElementById('subDashboardBtn').addEventListener('click', () => setOpsSubtab('dashboard'));
+    document.getElementById('subMenuBtn').addEventListener('click', () => setOpsSubtab('menu'));
+
     async function updateOpsGate() {
       const loginCard = document.getElementById('opsLoginCard');
       const content = document.getElementById('opsContent');
@@ -432,31 +491,12 @@
         loginCard.style.display = 'none';
         content.style.display = 'block';
         emailEl.textContent = session.user?.email || 'Admin connecté';
-        if (activeOpsSub === 'menu') loadOpsDishes();
-        else loadOpsOrders();
+        setOpsSubtab(activeOpsSub);
       } else {
         loginCard.style.display = 'block';
         content.style.display = 'none';
       }
     }
-
-    document.getElementById('subOrdersBtn').addEventListener('click', () => {
-      activeOpsSub = 'orders';
-      document.getElementById('subOrdersBtn').classList.add('active');
-      document.getElementById('subMenuBtn').classList.remove('active');
-      document.getElementById('opsOrdersWrap').style.display = 'block';
-      document.getElementById('opsMenuList').style.display = 'none';
-      loadOpsOrders();
-    });
-
-    document.getElementById('subMenuBtn').addEventListener('click', () => {
-      activeOpsSub = 'menu';
-      document.getElementById('subMenuBtn').classList.add('active');
-      document.getElementById('subOrdersBtn').classList.remove('active');
-      document.getElementById('opsOrdersWrap').style.display = 'none';
-      document.getElementById('opsMenuList').style.display = 'block';
-      loadOpsDishes();
-    });
 
     document.getElementById('opsLoginBtn').addEventListener('click', async () => {
       const email = document.getElementById('opsEmail').value.trim();
@@ -840,6 +880,17 @@
       `).join('');
     }
 
+    async function fetchOpsOrders(limit = 25) {
+      if (!sb) return null;
+      const { data, error } = await sb
+        .from('orders')
+        .select('id, code, district, landmark, payment_method, payment_ref, total_mru, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      if (error) return { error };
+      return { data: data || [] };
+    }
+
     async function loadOpsOrders() {
       const list = document.getElementById('opsList');
       if (!sb) {
@@ -847,20 +898,79 @@
         return;
       }
       list.innerHTML = '<div class="card muted">Chargement...</div>';
-
-      const { data, error } = await sb
-        .from('orders')
-        .select('id, code, district, landmark, payment_method, payment_ref, total_mru, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(25);
-
-      if (error) {
-        list.innerHTML = `<div class="card muted">Erreur : ${error.message}</div>`;
+      const res = await fetchOpsOrders(25);
+      if (!res || res.error) {
+        list.innerHTML = `<div class="card muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`;
         return;
       }
-      OPS_ORDERS = data || [];
+      OPS_ORDERS = res.data;
       renderOpsStatusChips();
       renderOpsOrders();
+    }
+
+    function renderBreakdown(containerId, rows, fillClass = '') {
+      const el = document.getElementById(containerId);
+      if (!rows.length) {
+        el.innerHTML = '<div class="muted" style="margin-top:8px;">Aucune donnée.</div>';
+        return;
+      }
+      const maxVal = Math.max(...rows.map(r => r.amount), 1);
+      el.innerHTML = rows.map(r => {
+        const pct = Math.round((r.amount / maxVal) * 100);
+        return `
+          <div class="bar-row">
+            <div class="row">
+              <strong>${r.label}</strong>
+              <span class="muted">${r.count} cmd • <strong>${r.amount} MRU</strong></span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadOpsDashboard() {
+      if (!sb) return;
+      const res = await fetchOpsOrders(50);
+      if (!res || res.error) {
+        document.getElementById('finPayments').innerHTML = `<div class="muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`;
+        return;
+      }
+      const orders = res.data;
+      const delivered = orders.filter(o => o.status === 'delivered');
+      const pipeline = orders.filter(o => o.status !== 'delivered');
+
+      const deliveredSum = delivered.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
+      const pipelineSum = pipeline.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
+      const totalSum = deliveredSum + pipelineSum;
+      const avg = orders.length ? Math.round(totalSum / orders.length) : 0;
+      const deliveryEst = orders.length * DELIVERY_FEE;
+
+      document.getElementById('finDelivered').textContent = `${deliveredSum} MRU`;
+      document.getElementById('finPipeline').textContent = `${pipelineSum} MRU`;
+      document.getElementById('finAvg').textContent = `${avg} MRU`;
+      document.getElementById('finDelivery').textContent = `${deliveryEst} MRU`;
+
+      const byPay = {};
+      const byDist = {};
+      orders.forEach(o => {
+        const pay = o.payment_method || 'Non précisé';
+        const dist = o.district || 'Autre';
+        const amt = Number(o.total_mru) || 0;
+        if (!byPay[pay]) byPay[pay] = { label: pay, count: 0, amount: 0 };
+        byPay[pay].count += 1;
+        byPay[pay].amount += amt;
+
+        if (!byDist[dist]) byDist[dist] = { label: dist, count: 0, amount: 0 };
+        byDist[dist].count += 1;
+        byDist[dist].amount += amt;
+      });
+
+      const payRows = Object.values(byPay).sort((a, b) => b.amount - a.amount);
+      const distRows = Object.values(byDist).sort((a, b) => b.amount - a.amount);
+
+      renderBreakdown('finPayments', payRows, 'ok');
+      renderBreakdown('finDistricts', distRows, '');
     }
 
     window.setOrderStatus = async (id, status) => {
@@ -926,6 +1036,7 @@
 
     document.getElementById('refreshOpsBtn').addEventListener('click', () => {
       if (activeOpsSub === 'menu') loadOpsDishes();
+      else if (activeOpsSub === 'dashboard') loadOpsDashboard();
       else loadOpsOrders();
     });
 
