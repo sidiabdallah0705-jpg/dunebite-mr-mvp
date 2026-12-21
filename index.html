@@ -3,223 +3,328 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DuneBite.MR — Nouakchott</title>
+  <title>DuneBite.MR — Multi-Interfaces</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1f2430;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f59e0b;
-      --accent-2: #10b981;
-      --danger: #ef4444;
-      --border: #2b3140;
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --surface-2: #f1ede6;
+      --text: #18181b;
+      --muted: #6b7280;
+      --accent: #d97706;
+      --accent-ink: #ffffff;
+      --border: #e5e0d8;
+      --danger: #dc2626;
+      --ok: #059669;
+      --radius: 14px;
     }
+
+    /* Thèmes dédiés par interface */
+    body[data-role="client"] {
+      --bg: #f8f6f2; --surface: #ffffff; --surface-2: #f1ede6;
+      --text: #18181b; --muted: #6b7280; --accent: #d97706; --accent-ink: #fff; --border: #e5e0d8;
+    }
+    body[data-role="restaurant"] {
+      --bg: #14110f; --surface: #1f1a16; --surface-2: #2b241e;
+      --text: #fef3c7; --muted: #b8a88a; --accent: #f59e0b; --accent-ink: #14110f; --border: #3d3228;
+    }
+    body[data-role="courier"] {
+      --bg: #0b1512; --surface: #12221d; --surface-2: #193029;
+      --text: #ecfdf5; --muted: #86efac; --accent: #10b981; --accent-ink: #052e16; --border: #23473c;
+    }
+    body[data-role="admin"] {
+      --bg: #0f121d; --surface: #171c2c; --surface-2: #222940;
+      --text: #eef2ff; --muted: #94a3b8; --accent: #6366f1; --accent-ink: #ffffff; --border: #2f3857;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
+      transition: background .2s ease, color .2s ease;
     }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15,17,21,.92); backdrop-filter: blur(8px);
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 800; letter-spacing: .3px; }
-    .brand span { color: var(--accent); }
-    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .role-badge {
+      font-size: .75rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink); font-weight: 700; text-transform: uppercase;
+    }
+    .switcher { display: flex; gap: 6px; flex-wrap: wrap; }
+    .switcher button {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 12px; font-weight: 700; cursor: pointer;
+    }
+    .switcher button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
     button, input, select, textarea {
       font: inherit; color: var(--text); background: var(--surface-2);
       border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
     }
     button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
-    button.success { background: var(--accent-2); color: #08130e; border-color: var(--accent-2); }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
     button.active { outline: 2px solid var(--accent); }
-    main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 80px; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 80px; }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
     .muted { color: var(--muted); font-size: .9rem; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
     .pill { font-size: .78rem; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
-    .alert {
-      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--danger);
-      background: rgba(239,68,68,.14); margin-bottom: 14px;
+    .alert { padding: 12px 14px; border-radius: 12px; background: rgba(220,38,38,.14); border: 1px solid var(--danger); }
+
+    /* Spécifique Client */
+    .client-hero {
+      background: linear-gradient(120deg, rgba(217,119,6,.16), rgba(217,119,6,.04));
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px;
     }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+    .client-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .menu-img { width: 100%; height: 145px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
+
+    /* Spécifique Restaurant */
+    .kds-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .kds-col { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    .kds-ticket { background: var(--surface-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+
+    /* Spécifique Livreur */
+    .courier-card { border-width: 2px; border-color: var(--ok); }
+    .courier-actions button { flex: 1; min-width: 110px; padding: 12px; font-size: .98rem; }
+
+    /* Spécifique Admin */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi strong { display: block; font-size: 1.25rem; margin-top: 4px; }
+    .kpi strong { display: block; font-size: 1.3rem; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
-    .hidden { display: none !important; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+
     .toast {
-      position: fixed; bottom: 16px; right: 16px; z-index: 50;
-      background: var(--surface-2); border: 1px solid var(--accent);
-      padding: 10px 14px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      position: fixed; bottom: 16px; right: 16px; z-index: 60;
+      background: var(--surface); color: var(--text); border: 2px solid var(--accent);
+      padding: 10px 14px; border-radius: 12px; font-weight: 600;
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">DuneBite<span>.MR</span> <span class="muted">Nouakchott</span></div>
-    <nav>
-      <button data-tab="explore" class="active">Explorer</button>
-      <button data-tab="cart">Panier (<span id="cartCount">0</span>)</button>
-      <button data-tab="track">Suivi</button>
-      <button data-tab="ops">Ops</button>
-    </nav>
+<body data-role="client">
+  <header class="topbar">
+    <div class="brand">
+      <span>DuneBite.MR</span>
+      <span id="roleBadge" class="role-badge">Client</span>
+    </div>
+    <div class="switcher" id="roleSwitcher">
+      <button data-role="client" class="active">Client</button>
+      <button data-role="restaurant">Restaurant</button>
+      <button data-role="courier">Livreur</button>
+      <button data-role="admin">Admin</button>
+    </div>
   </header>
 
   <main>
-    <!-- EXPLORER -->
-    <section id="tab-explore">
-      <div class="row" style="margin-bottom:12px;">
-        <div class="row" id="restoFilters"></div>
-        <input id="searchInput" placeholder="Rechercher un plat ou boisson..." />
-      </div>
-      <div class="row" style="margin-bottom:14px;">
-        <div class="row">
-          <button data-cat="all" class="active">Tout</button>
-          <button data-cat="food">Nourriture</button>
-          <button data-cat="drink">Boissons</button>
-        </div>
-        <span class="muted">Livraison : 100 MRU • Mono-restaurant</span>
-      </div>
-      <div id="menuGrid" class="grid"></div>
+    <!-- Auth partagée pour Restaurant / Livreur / Admin -->
+    <section id="staffAuthCard" class="card hidden" style="max-width:440px; margin: 24px auto;">
+      <h2 id="staffAuthTitle">Connexion équipe</h2>
+      <div class="muted">Authentification Supabase requise pour accéder à cette interface.</div>
+      <input id="staffEmail" type="email" placeholder="Email équipe" />
+      <input id="staffPassword" type="password" placeholder="Mot de passe" />
+      <button id="staffLoginBtn" class="primary">Se connecter</button>
     </section>
 
-    <!-- PANIER & CHECKOUT -->
-    <section id="tab-cart" class="hidden">
-      <h2>Panier & Checkout</h2>
-      <div id="cartItems" class="card"></div>
-      <div class="card" style="margin-top:12px;">
-        <div class="row">
-          <input id="custName" placeholder="Nom complet" required />
-          <input id="custPhone" placeholder="Téléphone (ex: 22XXXXXX)" required />
-          <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" required />
+    <!-- ================= 1. INTERFACE CLIENT ================= -->
+    <section id="view-client">
+      <div class="client-hero row">
+        <div>
+          <h1 style="margin:0 0 4px;">Nouakchott à portée de clic</h1>
+          <div class="muted">Livraison 100 MRU • Panier mono-restaurant • Espèces, Bankily, Masrivi, Sedad</div>
         </div>
-        <div class="row">
-          <input id="custLat" placeholder="Latitude GPS" readonly />
-          <input id="custLng" placeholder="Longitude GPS" readonly />
-          <button id="gpsBtn" type="button">Capturer GPS</button>
-        </div>
-        <div class="row">
-          <select id="payMethod">
-            <option value="cash">Espèces (MRU)</option>
-            <option value="bankily">Bankily</option>
-            <option value="masrivi">Masrivi</option>
-            <option value="sedad">Sedad</option>
-          </select>
-          <input id="payRef" placeholder="Référence wallet (obligatoire si wallet)" />
-        </div>
-        <div class="row">
-          <div>
-            <div class="muted">Sous-total : <span id="subtotalEl">0</span> MRU + Livraison : 100 MRU</div>
-            <strong>Total : <span id="totalEl">100</span> MRU</strong>
-          </div>
-          <button id="submitOrderBtn" class="primary">Commander & WhatsApp</button>
+        <div class="client-tabs">
+          <button data-cview="explore" class="primary">Explorer</button>
+          <button data-cview="cart">Panier (<span id="cartCount">0</span>)</button>
+          <button data-cview="track">Suivi MR-XXXX</button>
         </div>
       </div>
-    </section>
 
-    <!-- SUIVI -->
-    <section id="tab-track" class="hidden">
-      <h2>Suivi de commande</h2>
-      <div class="row" style="margin-bottom:12px;">
-        <input id="trackCodeInput" placeholder="Code MR-XXXX" />
-        <button id="trackBtn" class="primary">Suivre</button>
-        <button id="copyCodeBtn" type="button">Copier le code</button>
-        <a id="reopenWaLink" target="_blank" rel="noopener"><button type="button" class="success">Réouvrir WhatsApp</button></a>
-      </div>
-      <div id="trackAlert" class="alert hidden"></div>
-      <div id="trackCard" class="card muted">Entrez un code MR-XXXX pour suivre votre commande.</div>
-    </section>
-
-    <!-- OPS -->
-    <section id="tab-ops" class="hidden">
-      <div id="opsLoginCard" class="card" style="max-width:420px;">
-        <h3>Connexion Ops</h3>
-        <input id="opsEmail" type="email" placeholder="Email" />
-        <input id="opsPassword" type="password" placeholder="Mot de passe" />
-        <button id="opsLoginBtn" class="primary">Se connecter</button>
-      </div>
-
-      <div id="opsPanel" class="hidden">
+      <div id="client-explore">
         <div class="row" style="margin-bottom:12px;">
+          <div class="row" id="restoFilters"></div>
+          <input id="searchInput" placeholder="Rechercher un plat ou boisson..." />
+        </div>
+        <div class="row" style="margin-bottom:14px;">
           <div class="row">
-            <button data-opstab="orders" class="active">Commandes</button>
-            <button data-opstab="dashboard">Dashboard</button>
-            <button data-opstab="menu">Gérer le menu</button>
+            <button data-cat="all" class="active">Tout</button>
+            <button data-cat="food">Nourriture</button>
+            <button data-cat="drink">Boissons</button>
           </div>
-          <button id="opsLogoutBtn" class="danger">Déconnexion</button>
+          <span class="muted">Notation par étoiles • Prix en MRU</span>
         </div>
+        <div id="menuGrid" class="grid"></div>
+      </div>
 
-        <div id="ops-orders">
-          <div class="kpis" id="opsKpis"></div>
-          <div class="row" style="margin-bottom:10px;">
-            <select id="opsStatusFilter">
-              <option value="all">Tous statuts</option>
-              <option value="pending">pending</option>
-              <option value="preparing">preparing</option>
-              <option value="delivering">delivering</option>
-              <option value="delivered">delivered</option>
-              <option value="unreachable">unreachable</option>
-              <option value="cancelled">cancelled</option>
-            </select>
-            <button id="refreshOrdersBtn">Actualiser</button>
-          </div>
-          <div class="card" style="overflow:auto;">
-            <table>
-              <thead>
-                <tr><th>Code</th><th>Client</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr>
-              </thead>
-              <tbody id="ordersTbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="ops-dashboard" class="hidden">
+      <div id="client-cart" class="hidden">
+        <div id="cartItems" class="card"></div>
+        <div class="card" style="margin-top:12px;">
           <div class="row">
-            <select id="dashPeriod">
-              <option value="all">Tout</option>
-              <option value="today">Aujourd’hui</option>
-              <option value="7d">7j</option>
-            </select>
-            <button id="exportCsvBtn" class="primary">Export CSV</button>
+            <input id="custName" placeholder="Nom complet" />
+            <input id="custPhone" placeholder="Téléphone" />
+            <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
           </div>
-          <div class="kpis" id="dashKpis"></div>
-          <div class="grid" id="dashBreakdowns"></div>
-        </div>
-
-        <div id="ops-menu" class="hidden">
-          <div class="card" style="margin-bottom:12px;">
-            <h3>Ajouter un plat / boisson</h3>
-            <div class="row">
-              <select id="newItemResto"></select>
-              <select id="newItemCat">
-                <option value="food">Nourriture</option>
-                <option value="drink">Boissons</option>
-              </select>
-              <input id="newItemName" placeholder="Nom" />
-              <input id="newItemPrice" type="number" placeholder="Prix MRU" />
-              <input id="newItemImg" placeholder="URL photo" />
-              <textarea id="newItemDesc" placeholder="Description"></textarea>
-              <button id="addItemBtn" class="primary">Ajouter</button>
+          <div class="row">
+            <input id="custLat" placeholder="Latitude GPS" readonly />
+            <input id="custLng" placeholder="Longitude GPS" readonly />
+            <button id="gpsBtn" type="button">Capturer GPS</button>
+          </div>
+          <div class="row">
+            <select id="payMethod">
+              <option value="cash">Espèces (MRU)</option>
+              <option value="bankily">Bankily</option>
+              <option value="masrivi">Masrivi</option>
+              <option value="sedad">Sedad</option>
+            </select>
+            <input id="payRef" placeholder="Référence wallet (obligatoire si wallet)" />
+          </div>
+          <div class="row">
+            <div>
+              <div class="muted">Sous-total : <span id="subtotalEl">0</span> MRU + Livraison : 100 MRU</div>
+              <strong>Total : <span id="totalEl">100</span> MRU</strong>
             </div>
+            <button id="submitOrderBtn" class="primary">Commander & WhatsApp</button>
           </div>
-          <div id="opsMenuList" class="grid"></div>
         </div>
+      </div>
+
+      <div id="client-track" class="hidden">
+        <div class="card">
+          <div class="row">
+            <input id="trackCodeInput" placeholder="Code MR-XXXX" />
+            <button id="trackBtn" class="primary">Suivre</button>
+            <button id="copyCodeBtn" type="button">Copier le code</button>
+            <a id="reopenWaLink" target="_blank" rel="noopener"><button type="button" class="ok">Réouvrir WhatsApp</button></a>
+          </div>
+          <div id="trackAlert" class="alert hidden"></div>
+          <div id="trackCard" class="muted">Entrez un code MR-XXXX (auto-refresh 10s).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. INTERFACE RESTAURANT ================= -->
+    <section id="view-restaurant" class="hidden">
+      <div class="row" style="margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;">Console Restaurant (KDS)</h2>
+          <div class="muted">Préparation des commandes & contrôle des ruptures</div>
+        </div>
+        <div class="row">
+          <select id="restoKdsSelect"></select>
+          <button id="restoRefreshBtn" class="primary">Actualiser</button>
+          <button class="staffLogoutBtn danger">Déconnexion</button>
+        </div>
+      </div>
+      <div class="kds-cols">
+        <div class="kds-col"><h3>En attente (pending)</h3><div id="kdsPending"></div></div>
+        <div class="kds-col"><h3>En cuisine (preparing)</h3><div id="kdsPreparing"></div></div>
+        <div class="kds-col"><h3>Prêtes / En route</h3><div id="kdsReady"></div></div>
+      </div>
+      <h3 style="margin-top:20px;">Disponibilité du menu</h3>
+      <div id="restoMenuGrid" class="grid"></div>
+    </section>
+
+    <!-- ================= 3. INTERFACE LIVREUR ================= -->
+    <section id="view-courier" class="hidden">
+      <div class="row" style="margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;">Console Livreur</h2>
+          <div class="muted">Courses actives, appel direct, GPS et validation livraison</div>
+        </div>
+        <div class="row">
+          <button id="courierRefreshBtn" class="ok">Actualiser courses</button>
+          <button class="staffLogoutBtn danger">Déconnexion</button>
+        </div>
+      </div>
+      <div id="courierList" class="grid"></div>
+    </section>
+
+    <!-- ================= 4. INTERFACE ADMIN ================= -->
+    <section id="view-admin" class="hidden">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">Administration DuneBite.MR</h2>
+          <div class="muted">Pilotage global, finances, catalogue et incidents</div>
+        </div>
+        <div class="row">
+          <button data-atab="dashboard" class="primary">Dashboard</button>
+          <button data-atab="orders">Commandes</button>
+          <button data-atab="menu">Catalogue</button>
+          <button class="staffLogoutBtn danger">Déconnexion</button>
+        </div>
+      </div>
+
+      <div id="admin-dashboard">
+        <div class="row">
+          <select id="dashPeriod">
+            <option value="all">Tout</option>
+            <option value="today">Aujourd’hui</option>
+            <option value="7d">7j</option>
+          </select>
+          <button id="exportCsvBtn" class="primary">Export CSV</button>
+        </div>
+        <div class="kpis" id="dashKpis"></div>
+        <div class="grid" id="dashBreakdowns"></div>
+      </div>
+
+      <div id="admin-orders" class="hidden">
+        <div class="kpis" id="adminKpis"></div>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="adminStatusFilter">
+            <option value="all">Tous statuts</option>
+            <option value="pending">pending</option>
+            <option value="preparing">preparing</option>
+            <option value="delivering">delivering</option>
+            <option value="delivered">delivered</option>
+            <option value="unreachable">unreachable</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+          <button id="adminRefreshBtn">Actualiser</button>
+        </div>
+        <div class="card" style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Resto</th><th>Client</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminOrdersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-menu" class="hidden">
+        <div class="card" style="margin-bottom:12px;">
+          <h3>Ajouter un plat / boisson</h3>
+          <div class="row">
+            <select id="newItemResto"></select>
+            <select id="newItemCat">
+              <option value="food">Nourriture</option>
+              <option value="drink">Boissons</option>
+            </select>
+            <input id="newItemName" placeholder="Nom" />
+            <input id="newItemPrice" type="number" placeholder="Prix MRU" />
+            <input id="newItemImg" placeholder="URL photo" />
+            <textarea id="newItemDesc" placeholder="Description"></textarea>
+            <button id="addItemBtn" class="primary">Ajouter</button>
+          </div>
+        </div>
+        <div id="adminMenuList" class="grid"></div>
       </div>
     </section>
   </main>
@@ -232,26 +337,23 @@
     const SUPABASE_ANON_KEY = window.DUNEBITE_SUPABASE_ANON_KEY || "VOTRE_SUPABASE_ANON_KEY";
     const WHATSAPP_NUMBER = "330641132443";
     const DELIVERY_FEE = 100;
+    const RESTOS = ["Al Fantasia", "Les Océanides", "O’Délice", "San Francisco"];
+    const ROLE_LABELS = { client: "Client", restaurant: "Restaurant", courier: "Livreur", admin: "Admin" };
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const RESTOS = [
-      "Al Fantasia",
-      "Les Océanides",
-      "O’Délice",
-      "San Francisco"
-    ];
-
     const state = {
-      tab: "explore",
+      role: localStorage.getItem("dunebite_role") || "client",
+      clientView: "explore",
       resto: "all",
+      kdsResto: RESTOS[0],
       cat: "all",
       search: "",
       menu: [],
+      orders: [],
       cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
       trackCode: localStorage.getItem("dunebite_track_code") || "",
-      trackTimer: null,
-      orders: []
+      trackTimer: null
     };
 
     const toast = (msg) => {
@@ -259,7 +361,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2500);
     };
 
     const saveCart = () => {
@@ -267,84 +369,115 @@
       document.getElementById("cartCount").textContent = state.cart.reduce((s, i) => s + i.qty, 0);
     };
 
-    function switchTab(tab) {
-      state.tab = tab;
-      document.querySelectorAll("header nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      ["explore", "cart", "track", "ops"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    async function setRole(role) {
+      state.role = role;
+      localStorage.setItem("dunebite_role", role);
+      document.body.dataset.role = role;
+      document.getElementById("roleBadge").textContent = ROLE_LABELS[role];
+      document.querySelectorAll("#roleSwitcher button").forEach(b => b.classList.toggle("active", b.dataset.role === role));
+
+      ["client", "restaurant", "courier", "admin"].forEach(r => {
+        document.getElementById("view-" + r).classList.add("hidden");
       });
-      if (tab === "cart") renderCart();
-      if (tab === "track" && state.trackCode) {
+      document.getElementById("staffAuthCard").classList.add("hidden");
+
+      if (role === "client") {
+        document.getElementById("view-client").classList.remove("hidden");
+        renderClientSubView();
+        return;
+      }
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById("staffAuthTitle").textContent = `Connexion ${ROLE_LABELS[role]}`;
+        document.getElementById("staffAuthCard").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("view-" + role).classList.remove("hidden");
+      await loadOrders();
+      if (role === "restaurant") renderRestaurantKds();
+      if (role === "courier") renderCourierView();
+      if (role === "admin") { renderAdminDashboard(); renderAdminOrders(); renderAdminMenu(); }
+    }
+
+    document.querySelectorAll("#roleSwitcher button").forEach(b => b.addEventListener("click", () => setRole(b.dataset.role)));
+
+    document.getElementById("staffLoginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("staffEmail").value.trim();
+      const password = document.getElementById("staffPassword").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return toast("Connexion refusée");
+      setRole(state.role);
+    });
+
+    document.querySelectorAll(".staffLogoutBtn").forEach(btn => btn.addEventListener("click", async () => {
+      await sb.auth.signOut();
+      setRole(state.role);
+    }));
+
+    // CLIENT
+    function renderClientSubView() {
+      ["explore", "cart", "track"].forEach(v => {
+        document.getElementById("client-" + v).classList.toggle("hidden", state.clientView !== v);
+      });
+      document.querySelectorAll("[data-cview]").forEach(b => b.classList.toggle("primary", b.dataset.cview === state.clientView));
+      if (state.clientView === "cart") renderCart();
+      if (state.clientView === "track" && state.trackCode) {
         document.getElementById("trackCodeInput").value = state.trackCode;
         fetchTrackedOrder(true);
       }
-      if (tab === "ops") initOps();
     }
+    document.querySelectorAll("[data-cview]").forEach(b => b.addEventListener("click", () => {
+      state.clientView = b.dataset.cview;
+      renderClientSubView();
+    }));
 
-    document.querySelectorAll("header nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-
-    // EXPLORER
     function renderRestoFilters() {
       const wrap = document.getElementById("restoFilters");
-      const all = ["all", ...RESTOS];
-      wrap.innerHTML = all.map(r => `<button data-resto="${r}" class="${state.resto === r ? "active" : ""}">${r === "all" ? "Tous" : r}</button>`).join("");
+      wrap.innerHTML = ["all", ...RESTOS].map(r => `<button data-resto="${r}" class="${state.resto===r?"active":""}">${r==="all"?"Tous":r}</button>`).join("");
       wrap.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
-        state.resto = btn.dataset.resto;
-        renderRestoFilters();
-        renderMenu();
+        state.resto = btn.dataset.resto; renderRestoFilters(); renderMenu();
       }));
     }
 
     async function loadMenu() {
       const { data, error } = await sb.from("menu_items").select("*").order("id");
-      if (error) {
-        toast("Erreur chargement menu");
-        return;
-      }
+      if (error) return toast("Erreur chargement menu");
       state.menu = data || [];
       renderMenu();
-      if (!document.getElementById("opsPanel").classList.contains("hidden")) renderOpsMenu();
+      renderRestaurantMenu();
+      renderAdminMenu();
     }
 
     function renderMenu() {
       const q = state.search.trim().toLowerCase();
-      const items = state.menu.filter(m => {
-        if (state.resto !== "all" && m.restaurant !== state.resto) return false;
-        if (state.cat !== "all" && m.category !== state.cat) return false;
-        if (q && !`${m.name} ${m.description || ""} ${m.restaurant}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      const grid = document.getElementById("menuGrid");
-      grid.innerHTML = items.map(m => `
+      const items = state.menu.filter(m =>
+        (state.resto === "all" || m.restaurant === state.resto) &&
+        (state.cat === "all" || m.category === state.cat) &&
+        (!q || `${m.name} ${m.description || ""} ${m.restaurant}`.toLowerCase().includes(q))
+      );
+      document.getElementById("menuGrid").innerHTML = items.map(m => `
         <article class="card">
-          ${m.image_url ? `<img src="${m.image_url}" alt="${m.name}">` : ""}
-          <div class="row">
-            <span class="pill">${m.restaurant}</span>
-            <span class="pill">${m.category === "drink" ? "Boissons" : "Nourriture"}</span>
-          </div>
+          ${m.image_url ? `<img class="menu-img" src="${m.image_url}" alt="${m.name}">` : ""}
+          <div class="row"><span class="pill">${m.restaurant}</span><span class="pill">${m.category==="drink"?"Boissons":"Nourriture"}</span></div>
           <strong>${m.name}</strong>
           <div class="muted">${m.description || ""}</div>
-          <div class="row">
-            <span class="muted">★ ${(Number(m.rating) || 4.5).toFixed(1)}</span>
-            <strong>${m.price_mru} MRU</strong>
-          </div>
-          <button class="primary" ${m.sold_out ? "disabled" : ""} onclick="addToCart('${m.id}')">
-            ${m.sold_out ? "Rupture" : "Ajouter"}
-          </button>
+          <div class="row"><span class="muted">★ ${(Number(m.rating)||4.5).toFixed(1)}</span><strong>${m.price_mru} MRU</strong></div>
+          <button class="primary" ${m.sold_out?"disabled":""} onclick="addToCart('${m.id}')">${m.sold_out?"Rupture":"Ajouter"}</button>
         </article>
-      `).join("") || `<div class="muted">Aucun article trouvé.</div>`;
+      `).join("") || `<div class="muted">Aucun article.</div>`;
     }
 
     window.addToCart = (id) => {
       const item = state.menu.find(m => String(m.id) === String(id));
       if (!item || item.sold_out) return;
       if (state.cart.length && state.cart[0].restaurant !== item.restaurant) {
-        const ok = confirm(`Votre panier contient déjà des articles de ${state.cart[0].restaurant}. Vider pour commander chez ${item.restaurant} ?`);
-        if (!ok) return;
+        if (!confirm(`Vider le panier (${state.cart[0].restaurant}) pour commander chez ${item.restaurant} ?`)) return;
         state.cart = [];
       }
-      const existing = state.cart.find(i => i.id === item.id);
-      if (existing) existing.qty += 1;
+      const ex = state.cart.find(i => i.id === item.id);
+      if (ex) ex.qty += 1;
       else state.cart.push({ id: item.id, name: item.name, price_mru: item.price_mru, restaurant: item.restaurant, qty: 1 });
       saveCart();
       toast(`Ajouté : ${item.name}`);
@@ -357,55 +490,38 @@
       renderMenu();
     }));
 
-    // CART & CHECKOUT
     function renderCart() {
       const box = document.getElementById("cartItems");
-      if (!state.cart.length) {
-        box.innerHTML = `<div class="muted">Panier vide.</div>`;
-      } else {
-        box.innerHTML = `<div><strong>Restaurant : ${state.cart[0].restaurant}</strong></div>` + state.cart.map((i, idx) => `
-          <div class="row">
-            <span>${i.qty} × ${i.name} (${i.price_mru} MRU)</span>
-            <div class="row">
-              <button onclick="changeQty(${idx}, -1)">-</button>
-              <button onclick="changeQty(${idx}, 1)">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
+      if (!state.cart.length) box.innerHTML = `<div class="muted">Panier vide.</div>`;
+      else box.innerHTML = `<strong>Restaurant : ${state.cart[0].restaurant}</strong>` + state.cart.map((i, idx) => `
+        <div class="row"><span>${i.qty} × ${i.name} (${i.price_mru} MRU)</span><div class="row"><button onclick="changeQty(${idx},-1)">-</button><button onclick="changeQty(${idx},1)">+</button></div></div>
+      `).join("");
       const sub = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
       document.getElementById("subtotalEl").textContent = sub;
       document.getElementById("totalEl").textContent = sub + (state.cart.length ? DELIVERY_FEE : 0);
     }
 
-    window.changeQty = (idx, delta) => {
-      state.cart[idx].qty += delta;
+    window.changeQty = (idx, d) => {
+      state.cart[idx].qty += d;
       if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      saveCart();
-      renderCart();
+      saveCart(); renderCart();
     };
 
     document.getElementById("gpsBtn").addEventListener("click", () => {
-      if (!navigator.geolocation) return toast("GPS non supporté");
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          document.getElementById("custLat").value = pos.coords.latitude.toFixed(6);
-          document.getElementById("custLng").value = pos.coords.longitude.toFixed(6);
-          toast("Position GPS capturée");
-        },
-        () => toast("Impossible de récupérer le GPS")
-      );
+      navigator.geolocation?.getCurrentPosition(p => {
+        document.getElementById("custLat").value = p.coords.latitude.toFixed(6);
+        document.getElementById("custLng").value = p.coords.longitude.toFixed(6);
+        toast("GPS capturé");
+      }, () => toast("GPS indisponible"));
     });
 
-    function buildWhatsAppUrl(order) {
+    function buildWhatsAppUrl(o) {
       const lines = [
-        `Nouvelle commande DuneBite.MR (${order.code})`,
-        `Restaurant: ${order.restaurant}`,
-        `Client: ${order.customer_name} (${order.customer_phone})`,
-        `Quartier: ${order.quarter}`,
-        order.lat && order.lng ? `GPS: https://maps.google.com/?q=${order.lat},${order.lng}` : null,
-        `Paiement: ${order.payment_method}${order.payment_ref ? " / Réf: " + order.payment_ref : ""}`,
-        `Total: ${order.total_mru} MRU`
+        `Commande DuneBite.MR (${o.code}) - ${o.restaurant}`,
+        `Client: ${o.customer_name} (${o.customer_phone}) - ${o.quarter}`,
+        o.lat && o.lng ? `GPS: https://maps.google.com/?q=${o.lat},${o.lng}` : null,
+        `Paiement: ${o.payment_method}${o.payment_ref ? " / " + o.payment_ref : ""}`,
+        `Total: ${o.total_mru} MRU`
       ].filter(Boolean).join("\n");
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`;
     }
@@ -417,248 +533,229 @@
       const quarter = document.getElementById("custQuarter").value.trim();
       const payment_method = document.getElementById("payMethod").value;
       const payment_ref = document.getElementById("payRef").value.trim();
-      if (!customer_name || !customer_phone || !quarter) return toast("Champs client obligatoires");
-      if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet obligatoire");
-
-      const subtotal = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
+      if (!customer_name || !customer_phone || !quarter) return toast("Champs requis");
+      if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet requise");
+      const sub = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
       const code = "MR-" + Math.floor(1000 + Math.random() * 9000);
       const payload = {
-        code,
-        restaurant: state.cart[0].restaurant,
-        items: state.cart,
-        subtotal_mru: subtotal,
-        delivery_fee_mru: DELIVERY_FEE,
-        total_mru: subtotal + DELIVERY_FEE,
-        customer_name,
-        customer_phone,
-        quarter,
+        code, restaurant: state.cart[0].restaurant, items: state.cart,
+        subtotal_mru: sub, delivery_fee_mru: DELIVERY_FEE, total_mru: sub + DELIVERY_FEE,
+        customer_name, customer_phone, quarter,
         lat: Number(document.getElementById("custLat").value) || null,
         lng: Number(document.getElementById("custLng").value) || null,
-        payment_method,
-        payment_ref: payment_method === "cash" ? null : payment_ref,
-        status: "pending"
+        payment_method, payment_ref: payment_method === "cash" ? null : payment_ref, status: "pending"
       };
-
       const { error } = await sb.from("orders").insert(payload);
-      if (error) {
-        return toast(error.code === "23505" ? "Référence wallet déjà utilisée !" : "Erreur commande");
-      }
-
-      const waUrl = buildWhatsAppUrl(payload);
-      localStorage.setItem("dunebite_wa_" + code, waUrl);
+      if (error) return toast(error.code === "23505" ? "Référence wallet déjà utilisée" : "Erreur commande");
+      const wa = buildWhatsAppUrl(payload);
+      localStorage.setItem("dunebite_wa_" + code, wa);
       state.trackCode = code;
       localStorage.setItem("dunebite_track_code", code);
-      state.cart = [];
-      saveCart();
-      renderCart();
-      window.open(waUrl, "_blank", "noopener");
-      switchTab("track");
+      state.cart = []; saveCart(); renderCart();
+      window.open(wa, "_blank", "noopener");
+      state.clientView = "track"; renderClientSubView();
     });
 
-    // SUIVI
     async function fetchTrackedOrder(silent = false) {
       const code = (document.getElementById("trackCodeInput").value || state.trackCode || "").trim().toUpperCase();
       if (!code) return;
-      state.trackCode = code;
-      localStorage.setItem("dunebite_track_code", code);
-
-      const { data, error } = await sb.from("orders").select("*").eq("code", code).maybeSingle();
-      if (error || !data) {
-        if (!silent) toast("Commande introuvable");
-        return;
-      }
+      state.trackCode = code; localStorage.setItem("dunebite_track_code", code);
+      const { data } = await sb.from("orders").select("*").eq("code", code).maybeSingle();
+      if (!data) { if (!silent) toast("Introuvable"); return; }
       const alertBox = document.getElementById("trackAlert");
       if (data.status === "cancelled" || data.status === "unreachable") {
-        alertBox.textContent = `Alerte (${data.status}) : ${data.status_reason || "Contactez le support WhatsApp."}`;
+        alertBox.textContent = `Alerte ${data.status} : ${data.status_reason || "Support WhatsApp requis."}`;
         alertBox.classList.remove("hidden");
-      } else {
-        alertBox.classList.add("hidden");
-      }
+      } else alertBox.classList.add("hidden");
       document.getElementById("trackCard").innerHTML = `
         <div class="row"><strong>${data.code}</strong><span class="pill">${data.status}</span></div>
-        <div>${data.restaurant} — ${data.total_mru} MRU (${data.payment_method})</div>
-        <div class="muted">Quartier : ${data.quarter}</div>
+        <div>${data.restaurant} • ${data.total_mru} MRU • ${data.payment_method}</div>
+        <div class="muted">${data.quarter}</div>
       `;
-      const wa = localStorage.getItem("dunebite_wa_" + code) || buildWhatsAppUrl(data);
-      document.getElementById("reopenWaLink").href = wa;
+      document.getElementById("reopenWaLink").href = localStorage.getItem("dunebite_wa_" + code) || buildWhatsAppUrl(data);
     }
 
     document.getElementById("trackBtn").addEventListener("click", () => fetchTrackedOrder(false));
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
-      if (!state.trackCode) return;
-      navigator.clipboard?.writeText(state.trackCode);
-      toast("Code copié");
+      if (state.trackCode) { navigator.clipboard?.writeText(state.trackCode); toast("Code copié"); }
     });
-
     clearInterval(state.trackTimer);
-    state.trackTimer = setInterval(() => {
-      if (state.tab === "track" && state.trackCode) fetchTrackedOrder(true);
-    }, 10000);
+    state.trackTimer = setInterval(() => { if (state.role === "client" && state.clientView === "track" && state.trackCode) fetchTrackedOrder(true); }, 10000);
 
-    // OPS
-    async function initOps() {
-      const { data: { session } } = await sb.auth.getSession();
-      const logged = Boolean(session);
-      document.getElementById("opsLoginCard").classList.toggle("hidden", logged);
-      document.getElementById("opsPanel").classList.toggle("hidden", !logged);
-      if (logged) {
-        await loadOrders();
-        renderOpsMenu();
-      }
-    }
-
-    document.getElementById("opsLoginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("opsEmail").value.trim();
-      const password = document.getElementById("opsPassword").value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return toast("Connexion refusée");
-      initOps();
-    });
-
-    document.getElementById("opsLogoutBtn").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      initOps();
-    });
-
-    document.querySelectorAll("[data-opstab]").forEach(btn => btn.addEventListener("click", () => {
-      const t = btn.dataset.opstab;
-      document.querySelectorAll("[data-opstab]").forEach(b => b.classList.toggle("active", b === btn));
-      ["orders", "dashboard", "menu"].forEach(k => document.getElementById("ops-" + k).classList.toggle("hidden", k !== t));
-      if (t === "dashboard") renderDashboard();
-      if (t === "menu") renderOpsMenu();
-    }));
-
+    // DONNÉES STAFF & MAJ STATUT
     async function loadOrders() {
       const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-      if (error) return toast("Erreur chargement commandes");
+      if (error) return toast("Erreur commandes");
       state.orders = data || [];
-      renderOrders();
     }
 
-    function renderOrders() {
-      const f = document.getElementById("opsStatusFilter").value;
-      const list = state.orders.filter(o => f === "all" || o.status === f);
-      const deliveredCa = state.orders.filter(o => o.status === "delivered").reduce((s, o) => s + Number(o.total_mru || 0), 0);
-      document.getElementById("opsKpis").innerHTML = `
-        <div class="kpi"><span class="muted">Commandes</span><strong>${state.orders.length}</strong></div>
-        <div class="kpi"><span class="muted">CA livré</span><strong>${deliveredCa} MRU</strong></div>
+    window.setStatus = async (id, status) => {
+      let status_reason = null;
+      if (status === "cancelled" || status === "unreachable") {
+        status_reason = prompt("Motif :") || null;
+      }
+      const { error } = await sb.from("orders").update({ status, status_reason }).eq("id", id);
+      if (error) return toast("Erreur MAJ");
+      toast(`Statut : ${status}`);
+      await loadOrders();
+      if (state.role === "restaurant") renderRestaurantKds();
+      if (state.role === "courier") renderCourierView();
+      if (state.role === "admin") { renderAdminDashboard(); renderAdminOrders(); }
+    };
+
+    // RESTAURANT
+    const restoSel = document.getElementById("restoKdsSelect");
+    restoSel.innerHTML = RESTOS.map(r => `<option value="${r}">${r}</option>`).join("");
+    restoSel.addEventListener("change", () => { state.kdsResto = restoSel.value; renderRestaurantKds(); renderRestaurantMenu(); });
+    document.getElementById("restoRefreshBtn").addEventListener("click", async () => { await loadOrders(); renderRestaurantKds(); });
+
+    function renderRestaurantKds() {
+      const orders = state.orders.filter(o => o.restaurant === state.kdsResto);
+      const ticket = (o, nextLabel, nextStatus) => `
+        <div class="kds-ticket">
+          <div class="row"><strong>${o.code}</strong><span class="pill">${o.total_mru} MRU</span></div>
+          <div class="muted">${o.quarter} • ${o.payment_method}</div>
+          <div style="margin:6px 0;font-size:.88rem;">${(o.items||[]).map(i=>`${i.qty}× ${i.name}`).join(", ")}</div>
+          <button class="primary" onclick="setStatus('${o.id}','${nextStatus}')">${nextLabel}</button>
+        </div>
       `;
-      document.getElementById("ordersTbody").innerHTML = list.map(o => `
-        <tr>
-          <td><strong>${o.code}</strong></td>
-          <td>${o.customer_name}<br><span class="muted">${o.customer_phone}</span></td>
-          <td>${o.total_mru} MRU</td>
-          <td>${o.payment_method}<br><span class="muted">${o.payment_ref || "-"}</span></td>
-          <td>
-            <select onchange="updateOrderStatus('${o.id}', this.value)">
-              ${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}
-            </select>
-          </td>
-          <td>
-            <a href="tel:${o.customer_phone}"><button>Appeler</button></a>
-            ${o.lat && o.lng ? `<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button>GPS</button></a>` : ""}
-            <button onclick="copySummary('${o.code}')">Copier résumé</button>
-          </td>
-        </tr>
+      document.getElementById("kdsPending").innerHTML = orders.filter(o => o.status === "pending").map(o => ticket(o, "Lancer cuisson", "preparing")).join("") || `<div class="muted">Vide</div>`;
+      document.getElementById("kdsPreparing").innerHTML = orders.filter(o => o.status === "preparing").map(o => ticket(o, "Prête → Livreur", "delivering")).join("") || `<div class="muted">Vide</div>`;
+      document.getElementById("kdsReady").innerHTML = orders.filter(o => o.status === "delivering").map(o => `<div class="kds-ticket"><strong>${o.code}</strong><div class="muted">En livraison</div></div>`).join("") || `<div class="muted">Vide</div>`;
+    }
+
+    function renderRestaurantMenu() {
+      const items = state.menu.filter(m => m.restaurant === state.kdsResto);
+      document.getElementById("restoMenuGrid").innerHTML = items.map(m => `
+        <div class="card">
+          <strong>${m.name}</strong>
+          <div class="muted">${m.price_mru} MRU</div>
+          <button onclick="toggleSoldOut('${m.id}',${!m.sold_out})">${m.sold_out ? "Réactiver" : "Mettre en rupture"}</button>
+        </div>
       `).join("");
     }
 
-    window.updateOrderStatus = async (id, status) => {
-      let reason = null;
-      if (status === "cancelled" || status === "unreachable") {
-        reason = prompt("Motif (optionnel mais recommandé) :") || null;
-      }
-      const { error } = await sb.from("orders").update({ status, status_reason: reason }).eq("id", id);
-      if (error) return toast("Erreur MAJ statut");
-      toast("Statut mis à jour");
-      loadOrders();
-    };
+    // LIVREUR
+    document.getElementById("courierRefreshBtn").addEventListener("click", async () => { await loadOrders(); renderCourierView(); });
+    function renderCourierView() {
+      const jobs = state.orders.filter(o => ["preparing","delivering"].includes(o.status));
+      document.getElementById("courierList").innerHTML = jobs.map(o => `
+        <div class="card courier-card">
+          <div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div>
+          <div>${o.restaurant} → <strong>${o.quarter}</strong></div>
+          <div class="muted">${o.customer_name} • ${o.total_mru} MRU (${o.payment_method})</div>
+          <div class="row courier-actions">
+            <a href="tel:${o.customer_phone}"><button>Appeler</button></a>
+            ${o.lat && o.lng ? `<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button>GPS</button></a>` : ""}
+            <button onclick="copySummary('${o.code}')">Résumé</button>
+          </div>
+          <div class="row courier-actions">
+            ${o.status === "preparing" ? `<button class="primary" onclick="setStatus('${o.id}','delivering')">Pris en charge</button>` : `<button class="ok" onclick="setStatus('${o.id}','delivered')">Livré</button>`}
+            <button class="danger" onclick="setStatus('${o.id}','unreachable')">Injoignable</button>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Aucune course active.</div>`;
+    }
 
     window.copySummary = (code) => {
       const o = state.orders.find(x => x.code === code);
       if (!o) return;
-      navigator.clipboard?.writeText(`${o.code} | ${o.restaurant} | ${o.customer_name} | ${o.total_mru} MRU | ${o.status}`);
+      navigator.clipboard?.writeText(`${o.code} | ${o.restaurant} | ${o.quarter} | ${o.customer_phone} | ${o.total_mru} MRU`);
       toast("Résumé copié");
     };
 
-    document.getElementById("opsStatusFilter").addEventListener("change", renderOrders);
-    document.getElementById("refreshOrdersBtn").addEventListener("click", loadOrders);
+    // ADMIN
+    document.querySelectorAll("[data-atab]").forEach(b => b.addEventListener("click", () => {
+      const t = b.dataset.atab;
+      document.querySelectorAll("[data-atab]").forEach(x => x.classList.toggle("primary", x === b));
+      ["dashboard","orders","menu"].forEach(k => document.getElementById("admin-" + k).classList.toggle("hidden", k !== t));
+      if (t === "dashboard") renderAdminDashboard();
+      if (t === "orders") renderAdminOrders();
+      if (t === "menu") renderAdminMenu();
+    }));
 
-    function renderDashboard() {
+    function renderAdminDashboard() {
       const period = document.getElementById("dashPeriod").value;
       const now = Date.now();
-      const filtered = state.orders.filter(o => {
+      const rows = state.orders.filter(o => {
         const t = new Date(o.created_at).getTime();
         if (period === "today") return new Date(o.created_at).toDateString() === new Date().toDateString();
         if (period === "7d") return now - t <= 7 * 86400e3;
         return true;
       });
-      const delivered = filtered.filter(o => o.status === "delivered");
-      const active = filtered.filter(o => ["pending","preparing","delivering"].includes(o.status));
-      const caDelivered = delivered.reduce((s, o) => s + Number(o.total_mru || 0), 0);
-      const caActive = active.reduce((s, o) => s + Number(o.total_mru || 0), 0);
-      const avg = filtered.length ? Math.round(filtered.reduce((s, o) => s + Number(o.total_mru || 0), 0) / filtered.length) : 0;
-
+      const caDelivered = rows.filter(o => o.status === "delivered").reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      const caActive = rows.filter(o => ["pending","preparing","delivering"].includes(o.status)).reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      const avg = rows.length ? Math.round(rows.reduce((s, o) => s + Number(o.total_mru || 0), 0) / rows.length) : 0;
       document.getElementById("dashKpis").innerHTML = `
         <div class="kpi"><span class="muted">CA livré</span><strong>${caDelivered} MRU</strong></div>
         <div class="kpi"><span class="muted">CA en cours</span><strong>${caActive} MRU</strong></div>
         <div class="kpi"><span class="muted">Panier moyen</span><strong>${avg} MRU</strong></div>
       `;
-
-      const byPay = {};
-      const byQuarter = {};
-      filtered.forEach(o => {
-        byPay[o.payment_method] = (byPay[o.payment_method] || 0) + 1;
-        byQuarter[o.quarter || "N/A"] = (byQuarter[o.quarter || "N/A"] || 0) + 1;
-      });
+      const pay = {}, qtr = {};
+      rows.forEach(o => { pay[o.payment_method] = (pay[o.payment_method]||0)+1; qtr[o.quarter||"N/A"] = (qtr[o.quarter||"N/A"]||0)+1; });
       document.getElementById("dashBreakdowns").innerHTML = `
-        <div class="card"><strong>Paiements</strong>${Object.entries(byPay).map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
-        <div class="card"><strong>Quartiers</strong>${Object.entries(byQuarter).map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
+        <div class="card"><strong>Paiements</strong>${Object.entries(pay).map(([k,v])=>`<div class="row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
+        <div class="card"><strong>Quartiers</strong>${Object.entries(qtr).map(([k,v])=>`<div class="row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
       `;
     }
-
-    document.getElementById("dashPeriod").addEventListener("change", renderDashboard);
+    document.getElementById("dashPeriod").addEventListener("change", renderAdminDashboard);
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const rows = [["code","restaurant","customer_name","quarter","payment_method","total_mru","status","created_at"]];
-      state.orders.forEach(o => rows.push([o.code,o.restaurant,o.customer_name,o.quarter,o.payment_method,o.total_mru,o.status,o.created_at]));
-      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const rows = [["code","restaurant","customer_name","quarter","payment_method","total_mru","status","status_reason"]];
+      state.orders.forEach(o => rows.push([o.code,o.restaurant,o.customer_name,o.quarter,o.payment_method,o.total_mru,o.status,o.status_reason||""]));
+      const csv = rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "dunebite-orders.csv";
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "dunebite-admin.csv";
       a.click();
     });
 
-    function renderOpsMenu() {
-      const sel = document.getElementById("newItemResto");
-      sel.innerHTML = RESTOS.map(r => `<option value="${r}">${r}</option>`).join("");
-      document.getElementById("opsMenuList").innerHTML = state.menu.map(m => `
+    function renderAdminOrders() {
+      const f = document.getElementById("adminStatusFilter").value;
+      const list = state.orders.filter(o => f === "all" || o.status === f);
+      document.getElementById("adminKpis").innerHTML = `<div class="kpi"><span class="muted">Commandes</span><strong>${state.orders.length}</strong></div>`;
+      document.getElementById("adminOrdersTbody").innerHTML = list.map(o => `
+        <tr>
+          <td><strong>${o.code}</strong></td>
+          <td>${o.restaurant}</td>
+          <td>${o.customer_name}<br><span class="muted">${o.customer_phone}</span></td>
+          <td>${o.total_mru} MRU</td>
+          <td>${o.payment_method} (${o.payment_ref || "-"})</td>
+          <td>
+            <select onchange="setStatus('${o.id}',this.value)">
+              ${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button onclick="copySummary('${o.code}')">Copier</button></td>
+        </tr>
+      `).join("");
+    }
+    document.getElementById("adminStatusFilter").addEventListener("change", renderAdminOrders);
+    document.getElementById("adminRefreshBtn").addEventListener("click", async () => { await loadOrders(); renderAdminOrders(); });
+
+    function renderAdminMenu() {
+      document.getElementById("newItemResto").innerHTML = RESTOS.map(r => `<option value="${r}">${r}</option>`).join("");
+      document.getElementById("adminMenuList").innerHTML = state.menu.map(m => `
         <div class="card">
           <strong>${m.name}</strong>
           <div class="muted">${m.restaurant} • ${m.price_mru} MRU</div>
           <div class="row">
-            <button onclick="toggleSoldOut('${m.id}', ${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button>
-            <button onclick="editPrice('${m.id}', ${m.price_mru})">Prix</button>
+            <button onclick="toggleSoldOut('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button>
+            <button onclick="editPrice('${m.id}',${m.price_mru})">Prix</button>
           </div>
         </div>
       `).join("");
     }
 
     window.toggleSoldOut = async (id, sold_out) => {
-      const { error } = await sb.from("menu_items").update({ sold_out }).eq("id", id);
-      if (error) return toast("Erreur MAJ menu");
+      await sb.from("menu_items").update({ sold_out }).eq("id", id);
       loadMenu();
     };
-
-    window.editPrice = async (id, current) => {
-      const val = prompt("Nouveau prix (MRU) :", current);
-      const price_mru = Number(val);
-      if (!price_mru || price_mru <= 0) return;
-      const { error } = await sb.from("menu_items").update({ price_mru }).eq("id", id);
-      if (error) return toast("Erreur prix");
+    window.editPrice = async (id, cur) => {
+      const p = Number(prompt("Prix MRU :", cur));
+      if (!p || p <= 0) return;
+      await sb.from("menu_items").update({ price_mru: p }).eq("id", id);
       loadMenu();
     };
-
     document.getElementById("addItemBtn").addEventListener("click", async () => {
       const payload = {
         restaurant: document.getElementById("newItemResto").value,
@@ -669,17 +766,16 @@
         description: document.getElementById("newItemDesc").value.trim() || null,
         sold_out: false
       };
-      if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
-      const { error } = await sb.from("menu_items").insert(payload);
-      if (error) return toast("Erreur ajout");
-      toast("Plat ajouté");
-      loadMenu();
+      if (!payload.name || !payload.price_mru) return toast("Nom/prix requis");
+      await sb.from("menu_items").insert(payload);
+      toast("Ajouté"); loadMenu();
     });
 
     // Init
     saveCart();
     renderRestoFilters();
     loadMenu();
+    setRole(state.role);
   </script>
 </body>
 </html>
