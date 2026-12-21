@@ -86,28 +86,46 @@
     }
     .resto-card {
       cursor: pointer;
-      transition: border-color 0.15s ease;
+      overflow: hidden;
+      padding: 0;
     }
+    .resto-banner {
+      width: 100%;
+      height: 136px;
+      object-fit: cover;
+      display: block;
+      background: #e5e7eb;
+    }
+    .resto-body { padding: 12px 14px; }
+    .stars { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; font-weight: 700; }
+    .rate-row { display: flex; gap: 4px; align-items: center; margin-top: 8px; }
+    .star-btn {
+      border: 0;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 2px;
+      color: #d1d5db;
+    }
+    .star-btn.on { color: var(--accent); }
     .dish {
       display: flex;
       gap: 12px;
-      align-items: center;
+      align-items: flex-start;
     }
-    .thumb {
-      width: 64px;
-      height: 64px;
+    .dish-img {
+      width: 76px;
+      height: 76px;
       border-radius: 12px;
+      object-fit: cover;
       background: #f3f4f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
       flex-shrink: 0;
     }
     .dish-info { flex: 1; min-width: 0; }
-    .resto { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .title { font-size: 15px; font-weight: 700; margin: 2px 0; }
-    .price { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .title { font-size: 15px; font-weight: 700; margin: 0; }
+    .desc { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.35; }
+    .price { font-size: 14px; font-weight: 800; color: var(--accent); white-space: nowrap; }
     .qty-ctrl {
       display: flex;
       align-items: center;
@@ -235,8 +253,7 @@
       margin-bottom: 10px;
       display: none;
     }
-    .ops-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .ops-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ops-actions, .ops-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .track-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .subtabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -261,19 +278,30 @@
     <section id="view-explore" class="view active">
       <div id="restoListWrap">
         <input id="restoSearch" placeholder="🔍 Rechercher un restaurant ou quartier..." style="margin-top:0; margin-bottom:10px;" />
-        <div class="section-title">Restaurants disponibles</div>
+        <div class="section-title">Restaurants à Nouakchott</div>
         <div id="restoCards"></div>
       </div>
 
       <div id="restoMenuWrap" style="display:none;">
-        <div class="card row">
-          <div>
-            <strong id="activeRestoName">Restaurant</strong>
-            <div class="muted" id="activeRestoMeta">Quartier</div>
+        <div class="card">
+          <div class="row">
+            <div>
+              <strong id="activeRestoName">Restaurant</strong>
+              <div class="muted" id="activeRestoMeta">Quartier</div>
+              <div id="activeRestoStars" class="stars" style="margin-top:4px;"></div>
+            </div>
+            <button type="button" class="btn small alt" id="backRestosBtn">← Restaurants</button>
           </div>
-          <button type="button" class="btn small alt" id="backRestosBtn">← Restaurants</button>
+          <div class="rate-row">
+            <span class="muted">Noter :</span>
+            <span id="ratingButtons"></span>
+          </div>
         </div>
-        <div class="chips" id="catChips"></div>
+        <div class="chips" id="sectionChips">
+          <button type="button" class="chip active" data-sec="all">Tout</button>
+          <button type="button" class="chip" data-sec="food">🍽️ Nourriture</button>
+          <button type="button" class="chip" data-sec="drink">🥤 Boissons</button>
+        </div>
         <div id="menuList"></div>
       </div>
     </section>
@@ -442,25 +470,23 @@
             <strong>Ajouter un plat / restaurant</strong>
             <div class="grid-2">
               <label>Restaurant
-                <input id="newDishResto" placeholder="Ex. Dar El Waha" />
+                <input id="newDishResto" placeholder="Ex. Al Fantasia" />
               </label>
               <label>Quartier
                 <select id="newDishDistrict">
                   <option>Tevragh-Zeina</option>
+                  <option>Route de Nouadhibou</option>
                   <option>Ksar</option>
                   <option>Sebkha</option>
                   <option>Teyarett</option>
                   <option>Arafat</option>
-                  <option>Toujounine</option>
                 </select>
               </label>
             </div>
             <div class="grid-2">
-              <label>Catégorie
+              <label>Type
                 <select id="newDishCat">
-                  <option>Plats locaux</option>
-                  <option>Grillades</option>
-                  <option>Fast-food</option>
+                  <option>Nourriture</option>
                   <option>Boissons</option>
                 </select>
               </label>
@@ -470,12 +496,18 @@
             </div>
             <div class="grid-2">
               <label>Nom du plat
-                <input id="newDishName" placeholder="Ex. Méchoui" />
+                <input id="newDishName" placeholder="Ex. Pastilla" />
               </label>
               <label>Prix (MRU)
-                <input id="newDishPrice" type="number" placeholder="350" />
+                <input id="newDishPrice" type="number" placeholder="400" />
               </label>
             </div>
+            <label>Description courte
+              <input id="newDishDesc" placeholder="Ingrédients, portion, accompagnement..." />
+            </label>
+            <label>URL image (optionnel)
+              <input id="newDishImg" placeholder="https://..." />
+            </label>
             <button type="button" class="btn" id="addDishBtn" style="margin-top:12px; width:100%;">Ajouter au menu</button>
           </div>
           <div id="opsMenuList"></div>
@@ -508,6 +540,7 @@
     const DELIVERY_FEE = 100;
     const TRACK_POLL_MS = 10000;
     const WALLET_METHODS = ['Bankily', 'Masrivi', 'Sedad'];
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80';
 
     const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK';
@@ -533,11 +566,23 @@
       { key: 'cancelled', label: 'Annulée' }
     ];
 
+    const SEED_DISHES = [
+      { id: 's1', cat: 'Nourriture', resto: 'Al Fantasia', district: 'Tevragh-Zeina', name: 'Assiette du pêcheur', description: 'Sole, crevettes et calamars grillés selon arrivage.', price: 550, available: true, rating: 4.6, rating_count: 48, image_url: 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=900&q=80' },
+      { id: 's2', cat: 'Nourriture', resto: 'Al Fantasia', district: 'Tevragh-Zeina', name: 'Pastilla au poulet', description: 'Feuilletage croustillant, épices douces et amandes.', price: 400, available: true, rating: 4.6, rating_count: 48, image_url: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80' },
+      { id: 's3', cat: 'Boissons', resto: 'Al Fantasia', district: 'Tevragh-Zeina', name: 'Jus d’orange frais', description: 'Pressé minute, servi bien frais.', price: 100, available: true, rating: 4.6, rating_count: 48, image_url: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=900&q=80' },
+      { id: 's4', cat: 'Nourriture', resto: 'Les Océanides', district: 'Route de Nouadhibou', name: 'Gambas sautées à l’ail', description: 'Gambas grillées, persil, citron vert et riz.', price: 480, available: true, rating: 4.8, rating_count: 34, image_url: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=900&q=80' },
+      { id: 's5', cat: 'Boissons', resto: 'Les Océanides', district: 'Route de Nouadhibou', name: 'Bissap glacé', description: 'Fleurs d’hibiscus infusées, note citronnée.', price: 90, available: true, rating: 4.8, rating_count: 34, image_url: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=80' },
+      { id: 's6', cat: 'Nourriture', resto: 'O’Délice', district: 'Tevragh-Zeina', name: 'Tacos poulet grillé', description: 'Galette garnie, sauce maison et frites dorées.', price: 260, available: true, rating: 4.4, rating_count: 62, image_url: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80' },
+      { id: 's7', cat: 'Boissons', resto: 'O’Délice', district: 'Tevragh-Zeina', name: 'Soda glacé', description: 'Canette fraîche au choix.', price: 70, available: true, rating: 4.4, rating_count: 62, image_url: 'https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=900&q=80' },
+      { id: 's8', cat: 'Nourriture', resto: 'San Francisco', district: 'Tevragh-Zeina', name: 'Club sandwich poulet', description: 'Pain toasté, poulet, œuf, crudités et frites.', price: 270, available: true, rating: 4.5, rating_count: 29, image_url: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80' },
+      { id: 's9', cat: 'Boissons', resto: 'San Francisco', district: 'Tevragh-Zeina', name: 'Jus de mangue pressé', description: 'Purée de mangue fraîche, sans additif.', price: 110, available: true, rating: 4.5, rating_count: 29, image_url: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=80' }
+    ];
+
     let DISHES = [];
     let OPS_ORDERS = [];
     let DASH_ORDERS = [];
     let activeResto = null;
-    let activeCat = 'Tous';
+    let activeSection = 'all';
     let restoSearchQuery = '';
     let activeOpsStatus = 'all';
     let activeFinPeriod = 'all';
@@ -546,9 +591,31 @@
     let activeOpsSub = 'orders';
     const cart = {};
 
+    function getUserRatings() {
+      try { return JSON.parse(localStorage.getItem('dunebite_ratings') || '{}'); }
+      catch { return {}; }
+    }
+    function setUserRating(resto, score) {
+      const map = getUserRatings();
+      map[resto] = score;
+      localStorage.setItem('dunebite_ratings', JSON.stringify(map));
+    }
+    function renderStarsText(score) {
+      const rounded = Math.round(score);
+      return '★'.repeat(rounded) + '☆'.repeat(Math.max(0, 5 - rounded));
+    }
+
     document.getElementById('restoSearch').addEventListener('input', (e) => {
       restoSearchQuery = e.target.value.trim().toLowerCase();
       renderExplore();
+    });
+
+    document.querySelectorAll('#sectionChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSection = btn.dataset.sec;
+        document.querySelectorAll('#sectionChips .chip').forEach(b => b.classList.toggle('active', b === btn));
+        renderExplore();
+      });
     });
 
     function togglePaymentRefField() {
@@ -614,22 +681,10 @@
       const password = document.getElementById('opsPassword').value;
       const err = document.getElementById('opsAuthError');
       err.style.display = 'none';
-      if (!sb) {
-        err.textContent = 'Supabase non configuré.';
-        err.style.display = 'block';
-        return;
-      }
-      if (!email || !password) {
-        err.textContent = 'Email et mot de passe requis.';
-        err.style.display = 'block';
-        return;
-      }
+      if (!sb) { err.textContent = 'Supabase non configuré.'; err.style.display = 'block'; return; }
+      if (!email || !password) { err.textContent = 'Email et mot de passe requis.'; err.style.display = 'block'; return; }
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        err.textContent = 'Connexion refusée : ' + error.message;
-        err.style.display = 'block';
-        return;
-      }
+      if (error) { err.textContent = 'Connexion refusée : ' + error.message; err.style.display = 'block'; return; }
       document.getElementById('opsPassword').value = '';
       updateOpsGate();
     });
@@ -643,51 +698,64 @@
       stopTrackPolling();
       document.getElementById('trackAutoStatus').textContent = 'Auto: 10s';
       trackTimer = setInterval(() => {
-        if (document.getElementById('view-track').classList.contains('active')) {
-          loadTrackedOrder();
-        }
+        if (document.getElementById('view-track').classList.contains('active')) loadTrackedOrder();
       }, TRACK_POLL_MS);
     }
 
     function stopTrackPolling() {
-      if (trackTimer) {
-        clearInterval(trackTimer);
-        trackTimer = null;
-      }
+      if (trackTimer) { clearInterval(trackTimer); trackTimer = null; }
       document.getElementById('trackAutoStatus').textContent = 'Auto: off';
     }
 
     async function loadDishes() {
       const wrap = document.getElementById('restoCards');
       wrap.innerHTML = '<div class="card muted">Chargement des restaurants...</div>';
-      if (!sb) {
-        wrap.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
-        return;
+      if (sb) {
+        const { data, error } = await sb
+          .from('dishes')
+          .select('*')
+          .eq('available', true)
+          .order('resto', { ascending: true });
+        if (!error && data && data.length) {
+          DISHES = data;
+          renderExplore();
+          updateBadge();
+          return;
+        }
       }
-      const { data, error } = await sb
-        .from('dishes')
-        .select('id, cat, emoji, resto, district, name, price, available')
-        .eq('available', true)
-        .order('resto', { ascending: true });
-      if (error) {
-        wrap.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`;
-        return;
-      }
-      DISHES = data || [];
+      DISHES = SEED_DISHES;
       renderExplore();
       updateBadge();
     }
 
+    function isDrink(cat) {
+      return /boisson|jus|thé|café|soda|drink/i.test(cat || '');
+    }
+
     function getRestaurants() {
+      const userRatings = getUserRatings();
       const map = new Map();
       DISHES.forEach(d => {
         const key = d.resto || 'Restaurant';
         if (!map.has(key)) {
-          map.set(key, { name: key, district: d.district || 'Nouakchott', count: 0, emojis: [] });
+          const baseAvg = Number(d.rating) || 4.5;
+          const baseCount = Number(d.rating_count) || 12;
+          const myScore = userRatings[key];
+          const avg = myScore ? ((baseAvg * baseCount + myScore) / (baseCount + 1)) : baseAvg;
+          const count = myScore ? baseCount + 1 : baseCount;
+          map.set(key, {
+            name: key,
+            district: d.district || 'Nouakchott',
+            count: 0,
+            avg: Number(avg.toFixed(1)),
+            ratingCount: count,
+            myScore: myScore || 0,
+            image: d.image_url || FALLBACK_IMG
+          });
         }
         const entry = map.get(key);
         entry.count += 1;
-        if (entry.emojis.length < 3 && !entry.emojis.includes(d.emoji)) entry.emojis.push(d.emoji);
+        if (!entry.image && d.image_url) entry.image = d.image_url;
       });
       return Array.from(map.values());
     }
@@ -695,10 +763,7 @@
     function renderExplore() {
       const allRestos = getRestaurants();
       const restos = restoSearchQuery
-        ? allRestos.filter(r =>
-            r.name.toLowerCase().includes(restoSearchQuery) ||
-            r.district.toLowerCase().includes(restoSearchQuery)
-          )
+        ? allRestos.filter(r => r.name.toLowerCase().includes(restoSearchQuery) || r.district.toLowerCase().includes(restoSearchQuery))
         : allRestos;
 
       const listWrap = document.getElementById('restoListWrap');
@@ -715,17 +780,15 @@
           const inCart = DISHES.filter(d => d.resto === r.name && cart[d.id] > 0).reduce((a, d) => a + cart[d.id], 0);
           return `
             <div class="card resto-card" onclick="openResto('${r.name.replace(/'/g, "\\'")}')">
-              <div class="row">
-                <div class="row" style="gap:12px;">
-                  <div class="thumb">${r.emojis.join('') || '🍽️'}</div>
-                  <div>
-                    <div class="title">${r.name}</div>
-                    <div class="muted">${r.district} • ${r.count} plats</div>
-                  </div>
+              <img class="resto-banner" src="${r.image || FALLBACK_IMG}" alt="${r.name}" onerror="this.src='${FALLBACK_IMG}'" />
+              <div class="resto-body">
+                <div class="row">
+                  <strong>${r.name}</strong>
+                  ${inCart > 0 ? `<span class="pill">${inCart} au panier</span>` : `<span class="muted">${r.count} plats</span>`}
                 </div>
-                <div class="row" style="gap:6px;">
-                  ${inCart > 0 ? `<span class="pill">${inCart} au panier</span>` : ''}
-                  <span class="muted">→</span>
+                <div class="row" style="margin-top:4px;">
+                  <span class="muted">${r.district}</span>
+                  <span class="stars">${renderStarsText(r.avg)} ${r.avg}/5 <span class="muted">(${r.ratingCount})</span></span>
                 </div>
               </div>
             </div>
@@ -738,42 +801,73 @@
       menuWrap.style.display = 'block';
       const restoInfo = allRestos.find(r => r.name === activeResto);
       document.getElementById('activeRestoName').textContent = activeResto;
-      document.getElementById('activeRestoMeta').textContent = restoInfo ? `${restoInfo.district} • ${restoInfo.count} plats` : 'Nouakchott';
+      document.getElementById('activeRestoMeta').textContent = restoInfo ? `${restoInfo.district} • ${restoInfo.count} références` : 'Nouakchott';
+      document.getElementById('activeRestoStars').textContent = restoInfo
+        ? `${renderStarsText(restoInfo.avg)} ${restoInfo.avg}/5 (${restoInfo.ratingCount} avis)`
+        : '';
 
-      const restoDishes = DISHES.filter(d => d.resto === activeResto);
-      const cats = ['Tous', ...new Set(restoDishes.map(d => d.cat))];
-      if (!cats.includes(activeCat)) activeCat = 'Tous';
-
-      document.getElementById('catChips').innerHTML = cats.map(c =>
-        `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      const currentUserScore = restoInfo?.myScore || 0;
+      document.getElementById('ratingButtons').innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<button type="button" class="star-btn ${n <= currentUserScore ? 'on' : ''}" onclick="rateResto(${n})">★</button>`
       ).join('');
 
-      const filtered = activeCat === 'Tous' ? restoDishes : restoDishes.filter(d => d.cat === activeCat);
+      const restoDishes = DISHES.filter(d => d.resto === activeResto);
+      const filtered = restoDishes.filter(d => {
+        if (activeSection === 'drink') return isDrink(d.cat);
+        if (activeSection === 'food') return !isDrink(d.cat);
+        return true;
+      });
+
       if (!filtered.length) {
-        document.getElementById('menuList').innerHTML = '<div class="empty card">Aucun plat dans cette catégorie.</div>';
+        document.getElementById('menuList').innerHTML = '<div class="empty card">Aucun article dans cette rubrique.</div>';
         return;
       }
-      document.getElementById('menuList').innerHTML = filtered.map(d => {
+
+      const renderDishCard = d => {
         const qty = cart[d.id] || 0;
         return `
           <div class="card dish">
-            <div class="thumb">${d.emoji}</div>
+            <img class="dish-img" src="${d.image_url || FALLBACK_IMG}" alt="${d.name}" onerror="this.src='${FALLBACK_IMG}'" />
             <div class="dish-info">
-              <div class="resto">${d.cat}</div>
-              <div class="title">${d.name}</div>
-              <div class="price">${d.price} MRU</div>
+              <div class="dish-top">
+                <p class="title">${d.name}</p>
+                <span class="price">${d.price} MRU</span>
+              </div>
+              <p class="desc">${d.description || 'Préparé sur commande.'}</p>
+              <div class="row">
+                <span class="muted">${d.cat}</span>
+                <div class="qty-ctrl">
+                  ${qty > 0 ? `<button class="btn small alt" onclick="chg('${d.id}',-1)">-</button><strong>${qty}</strong>` : ''}
+                  <button class="btn small" onclick="chg('${d.id}',1)">+</button>
+                </div>
+              </div>
             </div>
-            <div class="qty-ctrl">
-              ${qty > 0 ? `<button class="btn small alt" onclick="chg('${d.id}',-1)">-</button><strong>${qty}</strong>` : ''}
-              <button class="btn small" onclick="chg('${d.id}',1)">+</button>
-            </div>
-          </div>`;
-      }).join('');
+          </div>
+        `;
+      };
+
+      if (activeSection === 'all') {
+        const food = filtered.filter(d => !isDrink(d.cat));
+        const drinks = filtered.filter(d => isDrink(d.cat));
+        document.getElementById('menuList').innerHTML = [
+          food.length ? `<div class="section-title">Nourriture</div>` + food.map(renderDishCard).join('') : '',
+          drinks.length ? `<div class="section-title">Boissons</div>` + drinks.map(renderDishCard).join('') : ''
+        ].join('');
+      } else {
+        document.getElementById('menuList').innerHTML = filtered.map(renderDishCard).join('');
+      }
     }
 
     window.openResto = name => {
       activeResto = name;
-      activeCat = 'Tous';
+      activeSection = 'all';
+      document.querySelectorAll('#sectionChips .chip').forEach(b => b.classList.toggle('active', b.dataset.sec === 'all'));
+      renderExplore();
+    };
+
+    window.rateResto = score => {
+      if (!activeResto) return;
+      setUserRating(activeResto, score);
       renderExplore();
     };
 
@@ -782,29 +876,17 @@
       renderExplore();
     });
 
-    window.setCat = c => {
-      activeCat = c;
-      renderExplore();
-    };
-
     function switchTab(tab) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${tab}`).classList.add('active');
-      if (tab === 'track') {
-        loadTrackedOrder();
-        startTrackPolling();
-      } else {
-        stopTrackPolling();
-      }
+      if (tab === 'track') { loadTrackedOrder(); startTrackPolling(); } else { stopTrackPolling(); }
       if (tab === 'explore') loadDishes();
       if (tab === 'cart') { renderCart(); togglePaymentRefField(); }
       if (tab === 'ops') updateOpsGate();
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
     function getCartResto() {
       const firstId = Object.keys(cart).find(id => cart[id] > 0);
@@ -874,19 +956,14 @@
 
     document.getElementById('gpsBtn').addEventListener('click', () => {
       const status = document.getElementById('gpsStatus');
-      if (!navigator.geolocation) {
-        status.textContent = 'GPS non disponible sur ce navigateur.';
-        return;
-      }
+      if (!navigator.geolocation) { status.textContent = 'GPS non disponible sur ce navigateur.'; return; }
       status.textContent = 'Recherche de votre position...';
       navigator.geolocation.getCurrentPosition(
         pos => {
           gpsCoords = `${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
           status.textContent = `Position capturée : ${gpsCoords}`;
         },
-        () => {
-          status.textContent = 'Autorisez la localisation ou utilisez uniquement le repère.';
-        }
+        () => { status.textContent = 'Autorisez la localisation ou utilisez uniquement le repère.'; }
       );
     });
 
@@ -900,19 +977,11 @@
 
       if (!selected.length) return alert('Ajoutez au moins un plat.');
       if (landmark.length < 4) return alert('Indiquez un point de repère.');
-      if (isWallet && paymentRef.length < 4) {
-        return alert('Indiquez la référence de transaction (Bankily / Masrivi / Sedad).');
-      }
+      if (isWallet && paymentRef.length < 4) return alert('Indiquez la référence de transaction (Bankily / Masrivi / Sedad).');
 
       if (sb && isWallet) {
-        const { data: dupes, error: checkErr } = await sb
-          .from('orders')
-          .select('id')
-          .eq('payment_ref', paymentRef)
-          .limit(1);
-        if (!checkErr && dupes && dupes.length > 0) {
-          return alert('Cette référence de transaction a déjà été utilisée.');
-        }
+        const { data: dupes, error: checkErr } = await sb.from('orders').select('id').eq('payment_ref', paymentRef).limit(1);
+        if (!checkErr && dupes && dupes.length > 0) return alert('Cette référence de transaction a déjà été utilisée.');
       }
 
       const code = 'MR-' + Math.floor(1000 + Math.random() * 9000);
@@ -946,22 +1015,17 @@
           const { error } = await sb.from('orders').insert(payload);
           if (error) {
             const isDup = error.code === '23505' || /duplicate|unique/i.test(error.message || '');
-            if (isDup) {
-              return alert('Doublon détecté : cette référence de transaction est déjà enregistrée.');
-            }
-            console.error('Supabase insert error:', error);
+            if (isDup) return alert('Doublon détecté : cette référence de transaction est déjà enregistrée.');
             alert('Erreur Supabase : ' + error.message);
             return;
           }
-        } catch (e) {
-          console.error('Network error:', e);
+        } catch {
           return alert('Erreur réseau lors de l’enregistrement.');
         }
       }
 
       localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines, status: 'pending' }));
       document.getElementById('trackInput').value = code;
-
       clearCart();
       document.getElementById('landmark').value = '';
       document.getElementById('paymentRef').value = '';
@@ -970,29 +1034,21 @@
 
       const waUrl = `https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(lines)}`;
       const opened = window.open(waUrl, '_blank');
-      if (!opened) {
-        window.location.href = waUrl;
-      }
+      if (!opened) window.location.href = waUrl;
       switchTab('track');
     });
 
     document.getElementById('copyCodeBtn').addEventListener('click', async () => {
       const code = document.getElementById('trackInput').value.trim().toUpperCase();
       if (!code) return alert('Aucun code à copier.');
-      try {
-        await navigator.clipboard.writeText(code);
-        alert('Code copié : ' + code);
-      } catch {
-        alert('Code : ' + code);
-      }
+      try { await navigator.clipboard.writeText(code); alert('Code copié : ' + code); } catch { alert('Code : ' + code); }
     });
 
     document.getElementById('reopenWaBtn').addEventListener('click', () => {
       const raw = localStorage.getItem('dunebite_last_order');
       if (!raw) return alert('Aucune commande récente.');
       const data = JSON.parse(raw);
-      const waUrl = `https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(data.lines)}`;
-      window.open(waUrl, '_blank');
+      window.open(`https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(data.lines)}`, '_blank');
     });
 
     function renderTrackSteps(status) {
@@ -1025,15 +1081,8 @@
         return;
       }
       document.getElementById('trackInput').value = code;
-
       if (sb) {
-        const { data, error } = await sb
-          .from('orders')
-          .select('code, status, district, total_mru')
-          .eq('code', code)
-          .order('created_at', { ascending: false })
-          .limit(1);
-
+        const { data, error } = await sb.from('orders').select('code, status, district, total_mru').eq('code', code).order('created_at', { ascending: false }).limit(1);
         if (!error && data && data.length) {
           const row = data[0];
           const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1042,7 +1091,6 @@
           return;
         }
       }
-
       document.getElementById('trackCode').textContent = `Commande ${code} (aperçu local).`;
       renderTrackSteps(localOrder?.status || 'pending');
     }
@@ -1056,12 +1104,7 @@
         `<button class="chip ${f.key === activeOpsStatus ? 'active' : ''}" onclick="setOpsStatus('${f.key}')">${f.label}</button>`
       ).join('');
     }
-
-    window.setOpsStatus = key => {
-      activeOpsStatus = key;
-      renderOpsStatusChips();
-      renderOpsOrders();
-    };
+    window.setOpsStatus = key => { activeOpsStatus = key; renderOpsStatusChips(); renderOpsOrders(); };
 
     function extractGpsUrl(summary) {
       if (!summary) return null;
@@ -1071,19 +1114,12 @@
 
     function renderOpsOrders() {
       const list = document.getElementById('opsList');
-      const filtered = activeOpsStatus === 'all'
-        ? OPS_ORDERS
-        : OPS_ORDERS.filter(o => o.status === activeOpsStatus);
-
+      const filtered = activeOpsStatus === 'all' ? OPS_ORDERS : OPS_ORDERS.filter(o => o.status === activeOpsStatus);
       const activeCount = OPS_ORDERS.filter(o => !['delivered', 'cancelled', 'unreachable'].includes(o.status)).length;
       const volumeMru = filtered.reduce((acc, o) => acc + (Number(o.total_mru) || 0), 0);
       document.getElementById('kpiActive').textContent = String(activeCount);
       document.getElementById('kpiVolume').textContent = `${volumeMru} MRU`;
-
-      if (!filtered.length) {
-        list.innerHTML = '<div class="card muted">Aucune commande pour ce filtre.</div>';
-        return;
-      }
+      if (!filtered.length) { list.innerHTML = '<div class="card muted">Aucune commande pour ce filtre.</div>'; return; }
 
       list.innerHTML = filtered.map(o => {
         const gpsUrl = extractGpsUrl(o.summary);
@@ -1102,12 +1138,8 @@
               <button type="button" class="btn small alt" onclick="copyOrderSummary('${o.id}')">Copier résumé</button>
             </div>
             <div class="ops-actions">
-              ${STATUS_FLOW.map(s => `
-                <button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
-              `).join('')}
-              ${EXCEPTION_STATUSES.map(s => `
-                <button class="btn small ${o.status === s.key ? '' : 'danger'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>
-              `).join('')}
+              ${STATUS_FLOW.map(s => `<button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>`).join('')}
+              ${EXCEPTION_STATUSES.map(s => `<button class="btn small ${o.status === s.key ? '' : 'danger'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>`).join('')}
             </div>
           </div>
         `;
@@ -1118,37 +1150,22 @@
       const order = OPS_ORDERS.find(o => String(o.id) === String(id));
       if (!order) return;
       const text = order.summary || `${order.code} • ${order.district} • ${order.landmark} • ${order.total_mru} MRU`;
-      try {
-        await navigator.clipboard.writeText(text);
-        alert('Résumé copié.');
-      } catch {
-        alert(text);
-      }
+      try { await navigator.clipboard.writeText(text); alert('Résumé copié.'); } catch { alert(text); }
     };
 
     async function fetchOpsOrders(limit = 25) {
       if (!sb) return null;
-      const { data, error } = await sb
-        .from('orders')
-        .select('id, code, district, landmark, phone, payment_method, payment_ref, total_mru, summary, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(limit);
+      const { data, error } = await sb.from('orders').select('id, code, district, landmark, phone, payment_method, payment_ref, total_mru, summary, status, created_at').order('created_at', { ascending: false }).limit(limit);
       if (error) return { error };
       return { data: data || [] };
     }
 
     async function loadOpsOrders() {
       const list = document.getElementById('opsList');
-      if (!sb) {
-        list.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
-        return;
-      }
+      if (!sb) { list.innerHTML = '<div class="card muted">Supabase non configuré.</div>'; return; }
       list.innerHTML = '<div class="card muted">Chargement...</div>';
       const res = await fetchOpsOrders(25);
-      if (!res || res.error) {
-        list.innerHTML = `<div class="card muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`;
-        return;
-      }
+      if (!res || res.error) { list.innerHTML = `<div class="card muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`; return; }
       OPS_ORDERS = res.data;
       renderOpsStatusChips();
       renderOpsOrders();
@@ -1158,8 +1175,7 @@
       if (activeFinPeriod === 'all') return DASH_ORDERS;
       const now = Date.now();
       if (activeFinPeriod === 'today') {
-        const start = new Date();
-        start.setHours(0, 0, 0, 0);
+        const start = new Date(); start.setHours(0, 0, 0, 0);
         return DASH_ORDERS.filter(o => o.created_at && new Date(o.created_at).getTime() >= start.getTime());
       }
       if (activeFinPeriod === '7d') {
@@ -1171,74 +1187,47 @@
 
     function renderBreakdown(containerId, rows, fillClass = '') {
       const el = document.getElementById(containerId);
-      if (!rows.length) {
-        el.innerHTML = '<div class="muted" style="margin-top:8px;">Aucune donnée.</div>';
-        return;
-      }
+      if (!rows.length) { el.innerHTML = '<div class="muted" style="margin-top:8px;">Aucune donnée.</div>'; return; }
       const maxVal = Math.max(...rows.map(r => r.amount), 1);
-      el.innerHTML = rows.map(r => {
-        const pct = Math.round((r.amount / maxVal) * 100);
-        return `
-          <div class="bar-row">
-            <div class="row">
-              <strong>${r.label}</strong>
-              <span class="muted">${r.count} cmd • <strong>${r.amount} MRU</strong></span>
-            </div>
-            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${pct}%;"></div></div>
-          </div>
-        `;
-      }).join('');
+      el.innerHTML = rows.map(r => `
+        <div class="bar-row">
+          <div class="row"><strong>${r.label}</strong><span class="muted">${r.count} cmd • <strong>${r.amount} MRU</strong></span></div>
+          <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${Math.round((r.amount / maxVal) * 100)}%;"></div></div>
+        </div>
+      `).join('');
     }
 
     function renderDashboardStats() {
       const orders = getFilteredDashOrders();
       const labelMap = { all: 'Toutes les commandes récentes (max 50)', today: 'Commandes du jour', '7d': '7 derniers jours' };
       document.getElementById('finPeriodLabel').textContent = `${labelMap[activeFinPeriod]} • ${orders.length} cmd`;
-
       const delivered = orders.filter(o => o.status === 'delivered');
       const pipeline = orders.filter(o => !['delivered', 'cancelled', 'unreachable'].includes(o.status));
       const nonCancelled = orders.filter(o => o.status !== 'cancelled');
-
       const deliveredSum = delivered.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
       const pipelineSum = pipeline.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
       const totalSum = nonCancelled.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
-      const avg = nonCancelled.length ? Math.round(totalSum / nonCancelled.length) : 0;
-      const deliveryEst = nonCancelled.length * DELIVERY_FEE;
-
       document.getElementById('finDelivered').textContent = `${deliveredSum} MRU`;
       document.getElementById('finPipeline').textContent = `${pipelineSum} MRU`;
-      document.getElementById('finAvg').textContent = `${avg} MRU`;
-      document.getElementById('finDelivery').textContent = `${deliveryEst} MRU`;
+      document.getElementById('finAvg').textContent = `${nonCancelled.length ? Math.round(totalSum / nonCancelled.length) : 0} MRU`;
+      document.getElementById('finDelivery').textContent = `${nonCancelled.length * DELIVERY_FEE} MRU`;
 
-      const byPay = {};
-      const byDist = {};
+      const byPay = {}, byDist = {};
       nonCancelled.forEach(o => {
-        const pay = o.payment_method || 'Non précisé';
-        const dist = o.district || 'Autre';
-        const amt = Number(o.total_mru) || 0;
+        const pay = o.payment_method || 'Non précisé', dist = o.district || 'Autre', amt = Number(o.total_mru) || 0;
         if (!byPay[pay]) byPay[pay] = { label: pay, count: 0, amount: 0 };
-        byPay[pay].count += 1;
-        byPay[pay].amount += amt;
-
+        byPay[pay].count += 1; byPay[pay].amount += amt;
         if (!byDist[dist]) byDist[dist] = { label: dist, count: 0, amount: 0 };
-        byDist[dist].count += 1;
-        byDist[dist].amount += amt;
+        byDist[dist].count += 1; byDist[dist].amount += amt;
       });
-
-      const payRows = Object.values(byPay).sort((a, b) => b.amount - a.amount);
-      const distRows = Object.values(byDist).sort((a, b) => b.amount - a.amount);
-
-      renderBreakdown('finPayments', payRows, 'ok');
-      renderBreakdown('finDistricts', distRows, '');
+      renderBreakdown('finPayments', Object.values(byPay).sort((a, b) => b.amount - a.amount), 'ok');
+      renderBreakdown('finDistricts', Object.values(byDist).sort((a, b) => b.amount - a.amount), '');
     }
 
     async function loadOpsDashboard() {
       if (!sb) return;
       const res = await fetchOpsOrders(50);
-      if (!res || res.error) {
-        document.getElementById('finPayments').innerHTML = `<div class="muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`;
-        return;
-      }
+      if (!res || res.error) { document.getElementById('finPayments').innerHTML = `<div class="muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`; return; }
       DASH_ORDERS = res.data;
       renderDashboardStats();
     }
@@ -1248,13 +1237,9 @@
       if (!orders.length) return alert('Aucune commande à exporter.');
       const header = ['code', 'created_at', 'district', 'landmark', 'payment_method', 'payment_ref', 'total_mru', 'status'];
       const rows = orders.map(o => header.map(k => `"${String(o[k] ?? '').replace(/"/g, '""')}"`).join(','));
-      const csv = [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `dunebite-orders-${activeFinPeriod}.csv`;
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `dunebite-orders-${activeFinPeriod}.csv`; a.click();
       URL.revokeObjectURL(url);
     });
 
@@ -1272,24 +1257,16 @@
       const emoji = (document.getElementById('newDishEmoji').value || '🍽️').trim();
       const name = document.getElementById('newDishName').value.trim();
       const price = parseInt(document.getElementById('newDishPrice').value, 10);
+      const description = document.getElementById('newDishDesc').value.trim() || 'Préparé sur commande.';
+      const image_url = document.getElementById('newDishImg').value.trim() || FALLBACK_IMG;
+      if (!resto || !name || !price || price <= 0) return alert('Renseignez le restaurant, le nom du plat et un prix valide.');
 
-      if (!resto || !name || !price || price <= 0) {
-        return alert('Renseignez le restaurant, le nom du plat et un prix valide.');
-      }
-
-      const { error } = await sb.from('dishes').insert({
-        resto,
-        district,
-        cat,
-        emoji,
-        name,
-        price,
-        available: true
-      });
+      const { error } = await sb.from('dishes').insert({ resto, district, cat, emoji, name, price, description, image_url, available: true });
       if (error) return alert('Erreur ajout plat : ' + error.message);
-
       document.getElementById('newDishName').value = '';
       document.getElementById('newDishPrice').value = '';
+      document.getElementById('newDishDesc').value = '';
+      document.getElementById('newDishImg').value = '';
       alert('Plat ajouté.');
       loadOpsDishes();
       loadDishes();
@@ -1299,28 +1276,13 @@
       const list = document.getElementById('opsMenuList');
       if (!sb) return;
       list.innerHTML = '<div class="card muted">Chargement du menu...</div>';
-
-      const { data, error } = await sb
-        .from('dishes')
-        .select('id, emoji, resto, district, name, price, available')
-        .order('resto', { ascending: true });
-
-      if (error) {
-        list.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`;
-        return;
-      }
-      if (!data || !data.length) {
-        list.innerHTML = '<div class="card muted">Aucun plat.</div>';
-        return;
-      }
-
+      const { data, error } = await sb.from('dishes').select('*').order('resto', { ascending: true });
+      if (error) { list.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`; return; }
+      if (!data || !data.length) { list.innerHTML = '<div class="card muted">Aucun plat.</div>'; return; }
       list.innerHTML = data.map(d => `
         <div class="card">
           <div class="row">
-            <div>
-              <strong>${d.emoji} ${d.name}</strong>
-              <div class="muted">${d.resto} • ${d.district || 'Nouakchott'}</div>
-            </div>
+            <div><strong>${d.emoji || '🍽️'} ${d.name}</strong><div class="muted">${d.resto} • ${d.district || 'Nouakchott'} • ${d.cat}</div></div>
             <span class="status-tag ${d.available ? 'delivered' : 'off'}">${d.available ? 'Dispo' : 'Épuisé'}</span>
           </div>
           <div class="row" style="margin-top:10px;">
