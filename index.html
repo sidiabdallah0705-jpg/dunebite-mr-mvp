@@ -7,6 +7,8 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#111827" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -119,8 +121,10 @@
       padding: 10px 16px; border-radius: 999px; font-weight: 700; max-width: 92vw; text-align: center;
     }
 
+    #trackMap { height: 210px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+
     @media print {
-      header.app-bar, nav.bottom-nav, #toast, #offlineBanner, #installBanner, button, input { display: none !important; }
+      header.app-bar, nav.bottom-nav, #toast, #offlineBanner, #installBanner, button, input, #trackMap { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
       .card { border: 1px solid #000; box-shadow: none; }
     }
@@ -176,7 +180,6 @@
         </div>
       </section>
 
-      <!-- CLIENT -->
       <section id="screen-client" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="client-explore" style="display:flex;flex-direction:column;gap:10px;">
           <input id="restoSearchInput" placeholder="Rechercher un restaurant ou quartier..." />
@@ -268,7 +271,6 @@
           </div>
         </div>
 
-        <!-- COMMANDES (Suivi direct + Historique fusionnés) -->
         <div id="client-orders" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <div id="activeOrderCard" class="card hidden">
             <div class="row">
@@ -281,6 +283,7 @@
               <div class="step-box" data-step="delivering">En route</div>
               <div class="step-box" data-step="delivered">Livrée</div>
             </div>
+            <div id="trackMap"></div>
             <div id="trackAlert" class="alert hidden"></div>
             <div id="trackBox" class="muted"></div>
             <div class="row">
@@ -315,7 +318,6 @@
         </div>
       </section>
 
-      <!-- LIVREUR -->
       <section id="screen-courier" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="courier-jobs" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card">
@@ -348,7 +350,6 @@
         </div>
       </section>
 
-      <!-- RESTAURANT -->
       <section id="screen-restaurant" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div class="card">
           <div class="row">
@@ -405,7 +406,6 @@
         </div>
       </section>
 
-      <!-- ADMIN -->
       <section id="screen-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="admin-dash" style="display:flex;flex-direction:column;gap:12px;">
           <div class="card">
@@ -578,6 +578,30 @@
       if (order.status === "delivering") return "10–15 min";
       if (order.status === "preparing") return "20–30 min";
       return `${base} min`;
+    }
+
+    function renderTrackMap(order) {
+      const el = $("trackMap");
+      if (!el || !window.L || !order) return;
+      const resto = RESTOS_META.find(r => r.name === order.restaurant);
+      const points = [];
+      if (resto?.lat && resto?.lng) points.push([resto.lat, resto.lng]);
+      if (order.courier_lat && order.courier_lng) points.push([order.courier_lat, order.courier_lng]);
+      if (order.lat && order.lng) points.push([order.lat, order.lng]);
+      if (!points.length) { el.classList.add("hidden"); return; }
+      el.classList.remove("hidden");
+
+      if (!window._dbMap) {
+        window._dbMap = L.map("trackMap").setView(points[0], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(window._dbMap);
+        window._dbLayer = L.layerGroup().addTo(window._dbMap);
+      }
+      window._dbLayer.clearLayers();
+      if (resto?.lat && resto?.lng) L.marker([resto.lat, resto.lng]).addTo(window._dbLayer).bindPopup(resto.name);
+      if (order.courier_lat && order.courier_lng) L.marker([order.courier_lat, order.courier_lng]).addTo(window._dbLayer).bindPopup("Livreur");
+      if (order.lat && order.lng) L.marker([order.lat, order.lng]).addTo(window._dbLayer).bindPopup("Client");
+      if (points.length > 1) window._dbMap.fitBounds(points, { padding: [24, 24] });
+      setTimeout(() => window._dbMap?.invalidateSize(), 120);
     }
 
     function playAlertBeep() {
@@ -845,6 +869,7 @@
         $("activeOrderTitle").textContent = `${active.restaurant} • ${active.code}`;
         $("activeOrderEta").textContent = `ETA ${estimateEta(active)}`;
         renderStepper(active.status);
+        renderTrackMap(active);
         const al = $("trackAlert");
         if (["cancelled", "unreachable"].includes(active.status)) { al.textContent = `${active.status} : ${active.status_reason || "Support"}`; al.classList.remove("hidden"); } else al.classList.add("hidden");
         $("trackBox").innerHTML = `<strong>${fmtItems(active.items)}</strong><br>Total : <strong>${active.total_mru} MRU</strong> • Statut : ${active.status}${active.courier_email ? `<br><span class="pill ok">Livreur en route : ${active.courier_email}</span>` : ""}`;
@@ -905,7 +930,6 @@
       state.clientView = "orders"; buildBottomNav("client"); renderClient(); toast(`Commande ${code} validée`);
     });
 
-    // LIVREUR
     async function pingCourierGps(silent = false) {
       if (!navigator.geolocation || !state.user) return;
       navigator.geolocation.getCurrentPosition(async (p) => {
@@ -963,7 +987,6 @@
     }
     $("courierRefresh").addEventListener("click", async () => { await loadOrders(); renderCourier(); });
 
-    // RESTAURANT
     function renderRestaurant() {
       const sel = $("kdsRestoSelect");
       const opts = state.lockedRestaurant ? [state.lockedRestaurant] : RESTOS;
@@ -1040,7 +1063,6 @@
       await loadMenu(); toast("Plat ajouté"); renderRestaurant();
     });
 
-    // ADMIN & SHARED ACTIONS
     window.assignCourier = async (id, courier_email) => { await sb.from("orders").update({ courier_email: courier_email || null }).eq("id", id); toast("Assignation mise à jour"); await loadOrders(); renderAdmin(); };
     window.togglePaymentVerified = async (id, val) => { await sb.from("orders").update({ payment_verified: val }).eq("id", id); toast(val ? "Paiement validé" : "Non vérifié"); await loadOrders(); renderAdmin(); };
     window.setOrderStatus = async (id, status) => { const status_reason = ["cancelled", "unreachable"].includes(status) ? (prompt("Motif :") || null) : null; await sb.from("orders").update({ status, status_reason }).eq("id", id); toast(`Statut : ${status}`); await loadOrders(); if (state.role==="restaurant") renderRestaurant(); if (state.role==="courier") renderCourier(); if (state.role==="admin") { buildBottomNav("admin"); renderAdmin(); } };
