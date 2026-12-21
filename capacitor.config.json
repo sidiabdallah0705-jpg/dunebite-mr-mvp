@@ -1,0 +1,13 @@
+{
+  "appId": "mr.dunebite.app",
+  "appName": "DuneBite.MR",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#f6f2ea"
+  }
+}
