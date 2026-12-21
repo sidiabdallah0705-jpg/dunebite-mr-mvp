@@ -83,6 +83,14 @@
       margin-bottom: 12px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
+    .resto-card {
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .resto-card.active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
     .dish {
       display: flex;
       gap: 12px;
@@ -224,6 +232,7 @@
     .bar-track { height: 8px; background: #f3f4f6; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
     .bar-fill.ok { background: var(--ok); }
+    .section-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 8px; }
   </style>
 </head>
 <body>
@@ -233,10 +242,24 @@
       <div class="pill">Nouakchott</div>
     </header>
 
-    <!-- VUE 1 : EXPLORER -->
+    <!-- VUE 1 : EXPLORER (MULTI-RESTAURANTS) -->
     <section id="view-explore" class="view active">
-      <div class="chips" id="catChips"></div>
-      <div id="menuList"></div>
+      <div id="restoListWrap">
+        <div class="section-title">Restaurants disponibles</div>
+        <div id="restoCards"></div>
+      </div>
+
+      <div id="restoMenuWrap" style="display:none;">
+        <div class="card row">
+          <div>
+            <strong id="activeRestoName">Restaurant</strong>
+            <div class="muted" id="activeRestoMeta">Quartier</div>
+          </div>
+          <button type="button" class="btn small alt" id="backRestosBtn">← Restaurants</button>
+        </div>
+        <div class="chips" id="catChips"></div>
+        <div id="menuList"></div>
+      </div>
     </section>
 
     <!-- VUE 2 : PANIER & CHECKOUT -->
@@ -441,6 +464,7 @@
     const CATEGORIES = ['Tous', 'Plats locaux', 'Grillades', 'Fast-food', 'Boissons'];
     let DISHES = [];
     let OPS_ORDERS = [];
+    let activeResto = null;
     let activeCat = 'Tous';
     let activeOpsStatus = 'all';
     let gpsCoords = null;
@@ -547,24 +571,132 @@
     }
 
     async function loadDishes() {
-      const list = document.getElementById('menuList');
-      list.innerHTML = '<div class="card muted">Chargement du menu...</div>';
+      const wrap = document.getElementById('restoCards');
+      wrap.innerHTML = '<div class="card muted">Chargement des restaurants...</div>';
       if (!sb) {
-        list.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
+        wrap.innerHTML = '<div class="card muted">Supabase non configuré.</div>';
         return;
       }
       const { data, error } = await sb
         .from('dishes')
-        .select('id, cat, emoji, resto, name, price, available')
+        .select('id, cat, emoji, resto, district, name, price, available')
         .eq('available', true)
         .order('resto', { ascending: true });
       if (error) {
-        list.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`;
+        wrap.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`;
         return;
       }
       DISHES = data || [];
-      renderMenu();
+      renderExplore();
+      updateBadge();
     }
+
+    function getRestaurants() {
+      const map = new Map();
+      DISHES.forEach(d => {
+        const key = d.resto || 'Restaurant';
+        if (!map.has(key)) {
+          map.set(key, {
+            name: key,
+            district: d.district || 'Nouakchott',
+            count: 0,
+            emojis: []
+          });
+        }
+        const entry = map.get(key);
+        entry.count += 1;
+        if (entry.emojis.length < 3 && !entry.emojis.includes(d.emoji)) entry.emojis.push(d.emoji);
+      });
+      return Array.from(map.values());
+    }
+
+    function renderExplore() {
+      const restos = getRestaurants();
+      const listWrap = document.getElementById('restoListWrap');
+      const menuWrap = document.getElementById('restoMenuWrap');
+
+      if (!activeResto) {
+        listWrap.style.display = 'block';
+        menuWrap.style.display = 'none';
+        if (!restos.length) {
+          document.getElementById('restoCards').innerHTML = '<div class="empty card">Aucun restaurant disponible.</div>';
+          return;
+        }
+        document.getElementById('restoCards').innerHTML = restos.map(r => {
+          const inCart = DISHES.filter(d => d.resto === r.name && cart[d.id] > 0).reduce((a, d) => a + cart[d.id], 0);
+          return `
+            <div class="card resto-card" onclick="openResto('${r.name.replace(/'/g, "\\'")}')">
+              <div class="row">
+                <div class="row" style="gap:12px;">
+                  <div class="thumb">${r.emojis.join('') || '🍽️'}</div>
+                  <div>
+                    <div class="title">${r.name}</div>
+                    <div class="muted">${r.district} • ${r.count} plats</div>
+                  </div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  ${inCart > 0 ? `<span class="pill">${inCart} au panier</span>` : ''}
+                  <span class="muted">→</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      listWrap.style.display = 'none';
+      menuWrap.style.display = 'block';
+      const restoInfo = restos.find(r => r.name === activeResto);
+      document.getElementById('activeRestoName').textContent = activeResto;
+      document.getElementById('activeRestoMeta').textContent = restoInfo ? `${restoInfo.district} • ${restoInfo.count} plats` : 'Nouakchott';
+
+      const restoDishes = DISHES.filter(d => d.resto === activeResto);
+      const cats = ['Tous', ...new Set(restoDishes.map(d => d.cat))];
+      if (!cats.includes(activeCat)) activeCat = 'Tous';
+
+      document.getElementById('catChips').innerHTML = cats.map(c =>
+        `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+
+      const filtered = activeCat === 'Tous' ? restoDishes : restoDishes.filter(d => d.cat === activeCat);
+      if (!filtered.length) {
+        document.getElementById('menuList').innerHTML = '<div class="empty card">Aucun plat dans cette catégorie.</div>';
+        return;
+      }
+      document.getElementById('menuList').innerHTML = filtered.map(d => {
+        const qty = cart[d.id] || 0;
+        return `
+          <div class="card dish">
+            <div class="thumb">${d.emoji}</div>
+            <div class="dish-info">
+              <div class="resto">${d.cat}</div>
+              <div class="title">${d.name}</div>
+              <div class="price">${d.price} MRU</div>
+            </div>
+            <div class="qty-ctrl">
+              ${qty > 0 ? `<button class="btn small alt" onclick="chg('${d.id}',-1)">-</button><strong>${qty}</strong>` : ''}
+              <button class="btn small" onclick="chg('${d.id}',1)">+</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.openResto = name => {
+      activeResto = name;
+      activeCat = 'Tous';
+      renderExplore();
+    };
+
+    document.getElementById('backRestosBtn').addEventListener('click', () => {
+      activeResto = null;
+      renderExplore();
+    });
+
+    window.setCat = c => {
+      activeCat = c;
+      renderExplore();
+    };
 
     function switchTab(tab) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -585,50 +717,17 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    function renderCats() {
-      const el = document.getElementById('catChips');
-      el.innerHTML = CATEGORIES.map(c =>
-        `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
-      ).join('');
-    }
-    window.setCat = c => { activeCat = c; renderCats(); renderMenu(); };
-
-    function renderMenu() {
-      const list = document.getElementById('menuList');
-      const filtered = activeCat === 'Tous' ? DISHES : DISHES.filter(d => d.cat === activeCat);
-      if (!filtered.length) {
-        list.innerHTML = '<div class="empty card">Aucun plat disponible dans cette catégorie.</div>';
-        updateBadge();
-        return;
-      }
-      list.innerHTML = filtered.map(d => {
-        const qty = cart[d.id] || 0;
-        return `
-          <div class="card dish">
-            <div class="thumb">${d.emoji}</div>
-            <div class="dish-info">
-              <div class="resto">${d.resto}</div>
-              <div class="title">${d.name}</div>
-              <div class="price">${d.price} MRU</div>
-            </div>
-            <div class="qty-ctrl">
-              ${qty > 0 ? `<button class="btn small alt" onclick="chg('${d.id}',-1)">-</button><strong>${qty}</strong>` : ''}
-              <button class="btn small" onclick="chg('${d.id}',1)">+</button>
-            </div>
-          </div>`;
-      }).join('');
-      updateBadge();
-    }
-
     window.chg = (id, delta) => {
       cart[id] = Math.max(0, (cart[id] || 0) + delta);
-      renderMenu();
+      updateBadge();
+      renderExplore();
       renderCart();
     };
 
     function clearCart() {
       Object.keys(cart).forEach(k => delete cart[k]);
-      renderMenu();
+      updateBadge();
+      renderExplore();
       renderCart();
     }
 
@@ -644,7 +743,7 @@
       const formEl = document.getElementById('checkoutForm');
       const selected = DISHES.filter(d => cart[d.id] > 0);
       if (!selected.length) {
-        itemsEl.innerHTML = '<div class="empty card">Votre panier est vide.<br/>Ajoutez un plat depuis Explorer.</div>';
+        itemsEl.innerHTML = '<div class="empty card">Votre panier est vide.<br/>Choisissez un restaurant dans Explorer.</div>';
         formEl.style.display = 'none';
         return;
       }
@@ -653,7 +752,7 @@
         <div class="card row">
           <div>
             <strong>${d.name}</strong>
-            <div class="muted">${d.price} MRU × ${cart[d.id]}</div>
+            <div class="muted">${d.resto} • ${d.price} MRU × ${cart[d.id]}</div>
           </div>
           <div class="qty-ctrl">
             <button class="btn small alt" onclick="chg('${d.id}',-1)">-</button>
@@ -716,7 +815,7 @@
       const totalMru = sub + DELIVERY_FEE;
       const lines = [
         `Nouvelle commande DuneBite MR (${code})`,
-        ...selected.map(d => `- ${cart[d.id]}x ${d.name} (${d.price} MRU)`),
+        ...selected.map(d => `- ${cart[d.id]}x ${d.name} [${d.resto}] (${d.price} MRU)`),
         `Total: ${totalMru} MRU (dont ${DELIVERY_FEE} livraison)`,
         `Quartier: ${document.getElementById('district').value}`,
         `Repère: ${landmark}`,
@@ -1040,7 +1139,6 @@
       else loadOpsOrders();
     });
 
-    renderCats();
     loadDishes();
     renderTrackSteps('pending');
   </script>
