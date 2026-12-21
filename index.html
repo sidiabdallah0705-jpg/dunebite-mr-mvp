@@ -2,1323 +2,684 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#111827" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DuneBite MR" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuneBite.MR — Nouakchott</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <title>DuneBite MR</title>
   <style>
     :root {
-      --bg: #f7f5f0;
-      --card: #ffffff;
-      --ink: #111827;
-      --muted: #6b7280;
-      --accent: #d97706;
-      --accent-soft: #fef3c7;
-      --line: #e5e7eb;
-      --ok: #059669;
-      --err: #dc2626;
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f2430;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --border: #2b3140;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      color: var(--ink);
-    }
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding: 16px 16px 92px;
+      color: var(--text);
     }
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15,17,21,.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand { font-weight: 800; letter-spacing: .3px; }
     .brand span { color: var(--accent); }
-    .pill {
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--accent-soft);
-      color: #92400e;
-      padding: 5px 10px;
-      border-radius: 999px;
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, input, select, textarea {
+      font: inherit; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
     }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--ink);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    button.success { background: var(--accent-2); color: #08130e; border-color: var(--accent-2); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.active { outline: 2px solid var(--accent); }
+    main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 80px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .resto-card {
-      cursor: pointer;
-      overflow: hidden;
-      padding: 0;
+    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+    .pill { font-size: .78rem; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+    .alert {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--danger);
+      background: rgba(239,68,68,.14); margin-bottom: 14px;
     }
-    .resto-banner {
-      width: 100%;
-      height: 136px;
-      object-fit: cover;
-      display: block;
-      background: #e5e7eb;
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi strong { display: block; font-size: 1.25rem; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; z-index: 50;
+      background: var(--surface-2); border: 1px solid var(--accent);
+      padding: 10px 14px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
     }
-    .resto-body { padding: 12px 14px; }
-    .stars { color: var(--accent); font-size: 13px; letter-spacing: 0.04em; font-weight: 700; }
-    .rate-row { display: flex; gap: 4px; align-items: center; margin-top: 8px; }
-    .star-btn {
-      border: 0;
-      background: transparent;
-      font-size: 18px;
-      cursor: pointer;
-      padding: 0 2px;
-      color: #d1d5db;
-    }
-    .star-btn.on { color: var(--accent); }
-    .dish {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-    .dish-img {
-      width: 76px;
-      height: 76px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: #f3f4f6;
-      flex-shrink: 0;
-    }
-    .dish-info { flex: 1; min-width: 0; }
-    .dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .title { font-size: 15px; font-weight: 700; margin: 0; }
-    .desc { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.35; }
-    .price { font-size: 14px; font-weight: 800; color: var(--accent); white-space: nowrap; }
-    .qty-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      background: var(--ink);
-      color: #fff;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .btn.small { padding: 6px 11px; border-radius: 10px; font-size: 12px; }
-    .btn.alt { background: #f3f4f6; color: var(--ink); }
-    .btn.danger { background: #fee2e2; color: #991b1b; }
-    .btn.accent { background: var(--accent); color: #fff; width: 100%; padding: 13px; font-size: 15px; }
-    .btn.outline { background: #fff; color: var(--ink); border: 1px solid #d1d5db; width: 100%; }
-    label { display: block; font-size: 12px; font-weight: 700; margin-top: 12px; color: #374151; }
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 12px;
-      margin-top: 6px;
-      font-size: 14px;
-      background: #fff;
-      font-family: inherit;
-    }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .gps-status { font-size: 12px; color: var(--ok); margin-top: 6px; font-weight: 600; }
-    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
-    .view { display: none; }
-    .view.active { display: block; }
-    .nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--line);
-      display: flex;
-      justify-content: center;
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      z-index: 20;
-    }
-    .nav-inner {
-      width: 100%;
-      max-width: 520px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-    }
-    .nav-btn {
-      background: transparent;
-      border: 0;
-      padding: 6px 4px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      position: relative;
-    }
-    .nav-btn.active { color: var(--ink); background: #f3f4f6; }
-    .nav-icon { font-size: 18px; }
-    .badge {
-      position: absolute;
-      top: 2px;
-      right: 18%;
-      background: var(--accent);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      min-width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-    }
-    .badge.show { display: flex; }
-    .step {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid #f3f4f6;
-      font-size: 14px;
-    }
-    .step:last-child { border-bottom: 0; }
-    .dot { width: 10px; height: 10px; border-radius: 999px; background: #d1d5db; flex-shrink: 0; }
-    .dot.done { background: var(--ok); }
-    .dot.now { background: var(--accent); }
-    .status-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
-      text-transform: uppercase;
-    }
-    .status-tag.delivered { background: #d1fae5; color: #065f46; }
-    .status-tag.off, .status-tag.cancelled, .status-tag.unreachable { background: #fee2e2; color: #991b1b; }
-    .alert-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 10px;
-      display: none;
-    }
-    .ops-actions, .ops-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .track-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
-    .bar-row { margin-top: 10px; }
-    .bar-track { height: 8px; background: #f3f4f6; border-radius: 999px; overflow: hidden; margin-top: 4px; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-    .bar-fill.ok { background: var(--ok); }
-    .section-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 8px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">DuneBite<span>.</span>MR</div>
-      <div class="pill">Nouakchott</div>
-    </header>
+  <header>
+    <div class="brand">DuneBite<span>.MR</span> <span class="muted">Nouakchott</span></div>
+    <nav>
+      <button data-tab="explore" class="active">Explorer</button>
+      <button data-tab="cart">Panier (<span id="cartCount">0</span>)</button>
+      <button data-tab="track">Suivi</button>
+      <button data-tab="ops">Ops</button>
+    </nav>
+  </header>
 
-    <!-- VUE 1 : EXPLORER -->
-    <section id="view-explore" class="view active">
-      <div id="restoListWrap">
-        <input id="restoSearch" placeholder="🔍 Rechercher un restaurant ou quartier..." style="margin-top:0; margin-bottom:10px;" />
-        <div class="section-title">Restaurants à Nouakchott</div>
-        <div id="restoCards"></div>
+  <main>
+    <!-- EXPLORER -->
+    <section id="tab-explore">
+      <div class="row" style="margin-bottom:12px;">
+        <div class="row" id="restoFilters"></div>
+        <input id="searchInput" placeholder="Rechercher un plat ou boisson..." />
       </div>
-
-      <div id="restoMenuWrap" style="display:none;">
-        <div class="card">
-          <div class="row">
-            <div>
-              <strong id="activeRestoName">Restaurant</strong>
-              <div class="muted" id="activeRestoMeta">Quartier</div>
-              <div id="activeRestoStars" class="stars" style="margin-top:4px;"></div>
-            </div>
-            <button type="button" class="btn small alt" id="backRestosBtn">← Restaurants</button>
-          </div>
-          <div class="rate-row">
-            <span class="muted">Noter :</span>
-            <span id="ratingButtons"></span>
-          </div>
-        </div>
-        <div class="chips" id="sectionChips">
-          <button type="button" class="chip active" data-sec="all">Tout</button>
-          <button type="button" class="chip" data-sec="food">🍽️ Nourriture</button>
-          <button type="button" class="chip" data-sec="drink">🥤 Boissons</button>
-        </div>
-        <div id="menuList"></div>
-      </div>
-    </section>
-
-    <!-- VUE 2 : PANIER & CHECKOUT -->
-    <section id="view-cart" class="view">
-      <div id="cartItems"></div>
-      <div class="card" id="checkoutForm" style="display:none;">
-        <strong>Livraison & Paiement</strong>
-        <label>Quartier
-          <select id="district">
-            <option>Tevragh-Zeina</option>
-            <option>Ksar</option>
-            <option>Sebkha</option>
-            <option>Teyarett</option>
-            <option>Arafat</option>
-            <option>Toujounine</option>
-          </select>
-        </label>
-        <label>Point de repère (obligatoire)
-          <input id="landmark" placeholder="Ex. Près de la mosquée, portail bleu" />
-        </label>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn outline" id="gpsBtn">📍 Utiliser ma position GPS</button>
-          <div id="gpsStatus" class="gps-status"></div>
-        </div>
-        <label>Téléphone client (+222...)
-          <input id="phone" placeholder="+22236000000" />
-        </label>
-        <label>Mode de paiement
-          <select id="payment">
-            <option value="Espèces (MRU)">Espèces à la livraison (MRU)</option>
-            <option value="Bankily">Bankily</option>
-            <option value="Masrivi">Masrivi</option>
-            <option value="Sedad">Sedad</option>
-          </select>
-        </label>
-        <div id="paymentRefWrap" style="display:none;">
-          <label>Référence de transaction (obligatoire)
-            <input id="paymentRef" placeholder="Ex. BNK-998877" />
-          </label>
-        </div>
-        <div class="card" style="background:#f9fafb; margin:14px 0;">
-          <div class="row"><span class="muted">Sous-total</span><strong id="subTotal">0 MRU</strong></div>
-          <div class="row" style="margin-top:4px;"><span class="muted">Livraison</span><strong>100 MRU</strong></div>
-          <div class="row" style="margin-top:8px; padding-top:8px; border-top:1px solid #e5e7eb;">
-            <strong>Total</strong><strong id="grandTotal" style="color:var(--accent);">0 MRU</strong>
-          </div>
-        </div>
-        <button type="button" class="btn accent" id="orderBtn">Commander via WhatsApp</button>
-      </div>
-    </section>
-
-    <!-- VUE 3 : SUIVI -->
-    <section id="view-track" class="view">
-      <div class="card">
+      <div class="row" style="margin-bottom:14px;">
         <div class="row">
-          <strong>Suivi de commande</strong>
-          <span class="muted" id="trackAutoStatus">Auto: off</span>
+          <button data-cat="all" class="active">Tout</button>
+          <button data-cat="food">Nourriture</button>
+          <button data-cat="drink">Boissons</button>
         </div>
-        <div class="row" style="margin-top:8px;">
-          <input id="trackInput" placeholder="Code ex. MR-4821" style="margin-top:0;" />
-          <button type="button" class="btn small" id="trackBtn">Chercher</button>
-        </div>
-        <p class="muted" id="trackCode" style="margin:10px 0 8px;">Aucune commande récente sur cet appareil.</p>
-        <div id="trackAlert" class="alert-box"></div>
-        <div id="trackSteps"></div>
-        <div class="track-actions">
-          <button type="button" class="btn small alt" id="copyCodeBtn">Copier le code</button>
-          <button type="button" class="btn small alt" id="reopenWaBtn">Réouvrir WhatsApp</button>
-        </div>
+        <span class="muted">Livraison : 100 MRU • Mono-restaurant</span>
       </div>
+      <div id="menuGrid" class="grid"></div>
     </section>
 
-    <!-- VUE 4 : OPS (Supabase Auth) -->
-    <section id="view-ops" class="view">
-      <div class="card" id="opsLoginCard">
-        <strong>Connexion Admin Ops</strong>
-        <p class="muted" style="margin:6px 0 4px;">Connectez-vous avec votre compte Supabase pour gérer les commandes, le menu et le dashboard.</p>
-        <label>Email
-          <input id="opsEmail" type="email" autocomplete="username" placeholder="admin@dunebite.mr" />
-        </label>
-        <label>Mot de passe
-          <input id="opsPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
-        </label>
-        <button type="button" class="btn accent" id="opsLoginBtn" style="margin-top:12px;">Se connecter</button>
-        <p class="muted" id="opsAuthError" style="color:#dc2626; margin:8px 0 0; display:none;"></p>
-      </div>
-
-      <div id="opsContent" style="display:none;">
-        <div class="card row">
+    <!-- PANIER & CHECKOUT -->
+    <section id="tab-cart" class="hidden">
+      <h2>Panier & Checkout</h2>
+      <div id="cartItems" class="card"></div>
+      <div class="card" style="margin-top:12px;">
+        <div class="row">
+          <input id="custName" placeholder="Nom complet" required />
+          <input id="custPhone" placeholder="Téléphone (ex: 22XXXXXX)" required />
+          <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" required />
+        </div>
+        <div class="row">
+          <input id="custLat" placeholder="Latitude GPS" readonly />
+          <input id="custLng" placeholder="Longitude GPS" readonly />
+          <button id="gpsBtn" type="button">Capturer GPS</button>
+        </div>
+        <div class="row">
+          <select id="payMethod">
+            <option value="cash">Espèces (MRU)</option>
+            <option value="bankily">Bankily</option>
+            <option value="masrivi">Masrivi</option>
+            <option value="sedad">Sedad</option>
+          </select>
+          <input id="payRef" placeholder="Référence wallet (obligatoire si wallet)" />
+        </div>
+        <div class="row">
           <div>
-            <strong>Admin Ops</strong>
-            <div class="muted" id="opsUserEmail">Admin connecté</div>
+            <div class="muted">Sous-total : <span id="subtotalEl">0</span> MRU + Livraison : 100 MRU</div>
+            <strong>Total : <span id="totalEl">100</span> MRU</strong>
           </div>
-          <div class="row" style="gap:6px;">
-            <button type="button" class="btn small alt" id="refreshOpsBtn">Actualiser</button>
-            <button type="button" class="btn small alt" id="opsLogoutBtn">Déconnexion</button>
-          </div>
-        </div>
-        <div class="subtabs">
-          <button type="button" class="chip active" id="subOrdersBtn">Commandes</button>
-          <button type="button" class="chip" id="subDashboardBtn">Dashboard</button>
-          <button type="button" class="chip" id="subMenuBtn">Gérer le menu</button>
-        </div>
-
-        <div id="opsOrdersWrap">
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="muted">Actives</div>
-              <div class="kpi-val" id="kpiActive">0</div>
-            </div>
-            <div class="kpi">
-              <div class="muted">Volume affiché</div>
-              <div class="kpi-val" id="kpiVolume">0 MRU</div>
-            </div>
-          </div>
-          <div class="chips" id="opsStatusChips"></div>
-          <div id="opsList"></div>
-        </div>
-
-        <div id="opsDashboardWrap" style="display:none;">
-          <div class="row" style="margin-bottom:10px;">
-            <div class="chips" style="margin-bottom:0; padding-bottom:0;" id="finPeriodChips">
-              <button type="button" class="chip active" data-period="all">Tout</button>
-              <button type="button" class="chip" data-period="today">Aujourd’hui</button>
-              <button type="button" class="chip" data-period="7d">7 jours</button>
-            </div>
-            <button type="button" class="btn small alt" id="exportCsvBtn">Exporter CSV</button>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="muted">CA livré (encaissé)</div>
-              <div class="kpi-val" id="finDelivered" style="color:var(--ok);">0 MRU</div>
-            </div>
-            <div class="kpi">
-              <div class="muted">CA en cours</div>
-              <div class="kpi-val" id="finPipeline" style="color:var(--accent);">0 MRU</div>
-            </div>
-            <div class="kpi">
-              <div class="muted">Panier moyen</div>
-              <div class="kpi-val" id="finAvg">0 MRU</div>
-            </div>
-            <div class="kpi">
-              <div class="muted">Livraison estimée</div>
-              <div class="kpi-val" id="finDelivery">0 MRU</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <strong>Répartition par paiement</strong>
-            <div class="muted" id="finPeriodLabel" style="margin-top:2px;">Toutes les commandes récentes</div>
-            <div id="finPayments"></div>
-          </div>
-
-          <div class="card">
-            <strong>Top quartiers</strong>
-            <div class="muted" style="margin-top:2px;">Volume MRU par zone de livraison</div>
-            <div id="finDistricts"></div>
-          </div>
-        </div>
-
-        <div id="opsMenuWrap" style="display:none;">
-          <div class="card">
-            <strong>Ajouter un plat / restaurant</strong>
-            <div class="grid-2">
-              <label>Restaurant
-                <input id="newDishResto" placeholder="Ex. Al Fantasia" />
-              </label>
-              <label>Quartier
-                <select id="newDishDistrict">
-                  <option>Tevragh-Zeina</option>
-                  <option>Route de Nouadhibou</option>
-                  <option>Ksar</option>
-                  <option>Sebkha</option>
-                  <option>Teyarett</option>
-                  <option>Arafat</option>
-                </select>
-              </label>
-            </div>
-            <div class="grid-2">
-              <label>Type
-                <select id="newDishCat">
-                  <option>Nourriture</option>
-                  <option>Boissons</option>
-                </select>
-              </label>
-              <label>Emoji
-                <input id="newDishEmoji" value="🍽️" maxlength="4" />
-              </label>
-            </div>
-            <div class="grid-2">
-              <label>Nom du plat
-                <input id="newDishName" placeholder="Ex. Pastilla" />
-              </label>
-              <label>Prix (MRU)
-                <input id="newDishPrice" type="number" placeholder="400" />
-              </label>
-            </div>
-            <label>Description courte
-              <input id="newDishDesc" placeholder="Ingrédients, portion, accompagnement..." />
-            </label>
-            <label>URL image (optionnel)
-              <input id="newDishImg" placeholder="https://..." />
-            </label>
-            <button type="button" class="btn" id="addDishBtn" style="margin-top:12px; width:100%;">Ajouter au menu</button>
-          </div>
-          <div id="opsMenuList"></div>
+          <button id="submitOrderBtn" class="primary">Commander & WhatsApp</button>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- BARRE DE NAVIGATION -->
-  <nav class="nav">
-    <div class="nav-inner">
-      <button class="nav-btn active" data-tab="explore">
-        <span class="nav-icon">🍽️</span><span>Explorer</span>
-      </button>
-      <button class="nav-btn" data-tab="cart">
-        <span class="badge" id="cartBadge">0</span>
-        <span class="nav-icon">🛒</span><span>Panier</span>
-      </button>
-      <button class="nav-btn" data-tab="track">
-        <span class="nav-icon">🛵</span><span>Suivi</span>
-      </button>
-      <button class="nav-btn" data-tab="ops">
-        <span class="nav-icon">⚙️</span><span>Ops</span>
-      </button>
-    </div>
-  </nav>
+    <!-- SUIVI -->
+    <section id="tab-track" class="hidden">
+      <h2>Suivi de commande</h2>
+      <div class="row" style="margin-bottom:12px;">
+        <input id="trackCodeInput" placeholder="Code MR-XXXX" />
+        <button id="trackBtn" class="primary">Suivre</button>
+        <button id="copyCodeBtn" type="button">Copier le code</button>
+        <a id="reopenWaLink" target="_blank" rel="noopener"><button type="button" class="success">Réouvrir WhatsApp</button></a>
+      </div>
+      <div id="trackAlert" class="alert hidden"></div>
+      <div id="trackCard" class="card muted">Entrez un code MR-XXXX pour suivre votre commande.</div>
+    </section>
+
+    <!-- OPS -->
+    <section id="tab-ops" class="hidden">
+      <div id="opsLoginCard" class="card" style="max-width:420px;">
+        <h3>Connexion Ops</h3>
+        <input id="opsEmail" type="email" placeholder="Email" />
+        <input id="opsPassword" type="password" placeholder="Mot de passe" />
+        <button id="opsLoginBtn" class="primary">Se connecter</button>
+      </div>
+
+      <div id="opsPanel" class="hidden">
+        <div class="row" style="margin-bottom:12px;">
+          <div class="row">
+            <button data-opstab="orders" class="active">Commandes</button>
+            <button data-opstab="dashboard">Dashboard</button>
+            <button data-opstab="menu">Gérer le menu</button>
+          </div>
+          <button id="opsLogoutBtn" class="danger">Déconnexion</button>
+        </div>
+
+        <div id="ops-orders">
+          <div class="kpis" id="opsKpis"></div>
+          <div class="row" style="margin-bottom:10px;">
+            <select id="opsStatusFilter">
+              <option value="all">Tous statuts</option>
+              <option value="pending">pending</option>
+              <option value="preparing">preparing</option>
+              <option value="delivering">delivering</option>
+              <option value="delivered">delivered</option>
+              <option value="unreachable">unreachable</option>
+              <option value="cancelled">cancelled</option>
+            </select>
+            <button id="refreshOrdersBtn">Actualiser</button>
+          </div>
+          <div class="card" style="overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Client</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="ordersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="ops-dashboard" class="hidden">
+          <div class="row">
+            <select id="dashPeriod">
+              <option value="all">Tout</option>
+              <option value="today">Aujourd’hui</option>
+              <option value="7d">7j</option>
+            </select>
+            <button id="exportCsvBtn" class="primary">Export CSV</button>
+          </div>
+          <div class="kpis" id="dashKpis"></div>
+          <div class="grid" id="dashBreakdowns"></div>
+        </div>
+
+        <div id="ops-menu" class="hidden">
+          <div class="card" style="margin-bottom:12px;">
+            <h3>Ajouter un plat / boisson</h3>
+            <div class="row">
+              <select id="newItemResto"></select>
+              <select id="newItemCat">
+                <option value="food">Nourriture</option>
+                <option value="drink">Boissons</option>
+              </select>
+              <input id="newItemName" placeholder="Nom" />
+              <input id="newItemPrice" type="number" placeholder="Prix MRU" />
+              <input id="newItemImg" placeholder="URL photo" />
+              <textarea id="newItemDesc" placeholder="Description"></textarea>
+              <button id="addItemBtn" class="primary">Ajouter</button>
+            </div>
+          </div>
+          <div id="opsMenuList" class="grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script>
-    const OPS_PHONE = '330641132443';
+    // Garde tes constantes Supabase existantes dans ton fichier de prod
+    const SUPABASE_URL = window.DUNEBITE_SUPABASE_URL || "VOTRE_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = window.DUNEBITE_SUPABASE_ANON_KEY || "VOTRE_SUPABASE_ANON_KEY";
+    const WHATSAPP_NUMBER = "330641132443";
     const DELIVERY_FEE = 100;
-    const TRACK_POLL_MS = 10000;
-    const WALLET_METHODS = ['Bankily', 'Masrivi', 'Sedad'];
-    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80';
 
-    const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_AebLMgPLSh2bi20JhtTDlA_0L1qDaoK';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let sb = null;
-    try {
-      if (window.supabase && SUPABASE_URL.startsWith('https://')) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (e) {
-      console.error('Supabase init error:', e);
-    }
-
-    const STATUS_FLOW = [
-      { key: 'pending', label: 'En attente de confirmation Ops' },
-      { key: 'accepted', label: 'Acceptée par le restaurant' },
-      { key: 'preparing', label: 'En préparation' },
-      { key: 'delivering', label: 'Livreur en route' },
-      { key: 'delivered', label: 'Livrée' }
-    ];
-    const EXCEPTION_STATUSES = [
-      { key: 'unreachable', label: 'Injoignable' },
-      { key: 'cancelled', label: 'Annulée' }
+    const RESTOS = [
+      "Al Fantasia",
+      "Les Océanides",
+      "O’Délice",
+      "San Francisco"
     ];
 
-    const SEED_DISHES = [
-      { id: 's1', cat: 'Nourriture', resto: 'Al Fantasia', district: 'Tevragh-Zeina', name: 'Assiette du pêcheur', description: 'Sole, crevettes et calamars grillés selon arrivage.', price: 550, available: true, rating: 4.6, rating_count: 48, image_url: 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=900&q=80' },
-      { id: 's2', cat: 'Nourriture', resto: 'Al Fantasia', district: 'Tevragh-Zeina', name: 'Pastilla au poulet', description: 'Feuilletage croustillant, épices douces et amandes.', price: 400, available: true, rating: 4.6, rating_count: 48, image_url: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=80' },
-      { id: 's3', cat: 'Boissons', resto: 'Al Fantasia', district: 'Tevragh-Zeina', name: 'Jus d’orange frais', description: 'Pressé minute, servi bien frais.', price: 100, available: true, rating: 4.6, rating_count: 48, image_url: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=900&q=80' },
-      { id: 's4', cat: 'Nourriture', resto: 'Les Océanides', district: 'Route de Nouadhibou', name: 'Gambas sautées à l’ail', description: 'Gambas grillées, persil, citron vert et riz.', price: 480, available: true, rating: 4.8, rating_count: 34, image_url: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=900&q=80' },
-      { id: 's5', cat: 'Boissons', resto: 'Les Océanides', district: 'Route de Nouadhibou', name: 'Bissap glacé', description: 'Fleurs d’hibiscus infusées, note citronnée.', price: 90, available: true, rating: 4.8, rating_count: 34, image_url: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=80' },
-      { id: 's6', cat: 'Nourriture', resto: 'O’Délice', district: 'Tevragh-Zeina', name: 'Tacos poulet grillé', description: 'Galette garnie, sauce maison et frites dorées.', price: 260, available: true, rating: 4.4, rating_count: 62, image_url: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80' },
-      { id: 's7', cat: 'Boissons', resto: 'O’Délice', district: 'Tevragh-Zeina', name: 'Soda glacé', description: 'Canette fraîche au choix.', price: 70, available: true, rating: 4.4, rating_count: 62, image_url: 'https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=900&q=80' },
-      { id: 's8', cat: 'Nourriture', resto: 'San Francisco', district: 'Tevragh-Zeina', name: 'Club sandwich poulet', description: 'Pain toasté, poulet, œuf, crudités et frites.', price: 270, available: true, rating: 4.5, rating_count: 29, image_url: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80' },
-      { id: 's9', cat: 'Boissons', resto: 'San Francisco', district: 'Tevragh-Zeina', name: 'Jus de mangue pressé', description: 'Purée de mangue fraîche, sans additif.', price: 110, available: true, rating: 4.5, rating_count: 29, image_url: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=900&q=80' }
-    ];
-
-    let DISHES = [];
-    let OPS_ORDERS = [];
-    let DASH_ORDERS = [];
-    let activeResto = null;
-    let activeSection = 'all';
-    let restoSearchQuery = '';
-    let activeOpsStatus = 'all';
-    let activeFinPeriod = 'all';
-    let gpsCoords = null;
-    let trackTimer = null;
-    let activeOpsSub = 'orders';
-    const cart = {};
-
-    function getUserRatings() {
-      try { return JSON.parse(localStorage.getItem('dunebite_ratings') || '{}'); }
-      catch { return {}; }
-    }
-    function setUserRating(resto, score) {
-      const map = getUserRatings();
-      map[resto] = score;
-      localStorage.setItem('dunebite_ratings', JSON.stringify(map));
-    }
-    function renderStarsText(score) {
-      const rounded = Math.round(score);
-      return '★'.repeat(rounded) + '☆'.repeat(Math.max(0, 5 - rounded));
-    }
-
-    document.getElementById('restoSearch').addEventListener('input', (e) => {
-      restoSearchQuery = e.target.value.trim().toLowerCase();
-      renderExplore();
-    });
-
-    document.querySelectorAll('#sectionChips .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeSection = btn.dataset.sec;
-        document.querySelectorAll('#sectionChips .chip').forEach(b => b.classList.toggle('active', b === btn));
-        renderExplore();
-      });
-    });
-
-    function togglePaymentRefField() {
-      const method = document.getElementById('payment').value;
-      const wrap = document.getElementById('paymentRefWrap');
-      const isWallet = WALLET_METHODS.includes(method);
-      wrap.style.display = isWallet ? 'block' : 'none';
-      if (!isWallet) document.getElementById('paymentRef').value = '';
-    }
-    document.getElementById('payment').addEventListener('change', togglePaymentRefField);
-
-    function setOpsSubtab(sub) {
-      activeOpsSub = sub;
-      document.getElementById('subOrdersBtn').classList.toggle('active', sub === 'orders');
-      document.getElementById('subDashboardBtn').classList.toggle('active', sub === 'dashboard');
-      document.getElementById('subMenuBtn').classList.toggle('active', sub === 'menu');
-
-      document.getElementById('opsOrdersWrap').style.display = sub === 'orders' ? 'block' : 'none';
-      document.getElementById('opsDashboardWrap').style.display = sub === 'dashboard' ? 'block' : 'none';
-      document.getElementById('opsMenuWrap').style.display = sub === 'menu' ? 'block' : 'none';
-
-      if (sub === 'menu') loadOpsDishes();
-      else if (sub === 'dashboard') loadOpsDashboard();
-      else loadOpsOrders();
-    }
-
-    document.getElementById('subOrdersBtn').addEventListener('click', () => setOpsSubtab('orders'));
-    document.getElementById('subDashboardBtn').addEventListener('click', () => setOpsSubtab('dashboard'));
-    document.getElementById('subMenuBtn').addEventListener('click', () => setOpsSubtab('menu'));
-
-    document.querySelectorAll('#finPeriodChips .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeFinPeriod = btn.dataset.period;
-        document.querySelectorAll('#finPeriodChips .chip').forEach(b => b.classList.toggle('active', b === btn));
-        renderDashboardStats();
-      });
-    });
-
-    async function updateOpsGate() {
-      const loginCard = document.getElementById('opsLoginCard');
-      const content = document.getElementById('opsContent');
-      const emailEl = document.getElementById('opsUserEmail');
-      if (!sb) {
-        loginCard.style.display = 'block';
-        content.style.display = 'none';
-        return;
-      }
-      const { data } = await sb.auth.getSession();
-      const session = data?.session || null;
-      if (session) {
-        loginCard.style.display = 'none';
-        content.style.display = 'block';
-        emailEl.textContent = session.user?.email || 'Admin connecté';
-        setOpsSubtab(activeOpsSub);
-      } else {
-        loginCard.style.display = 'block';
-        content.style.display = 'none';
-      }
-    }
-
-    document.getElementById('opsLoginBtn').addEventListener('click', async () => {
-      const email = document.getElementById('opsEmail').value.trim();
-      const password = document.getElementById('opsPassword').value;
-      const err = document.getElementById('opsAuthError');
-      err.style.display = 'none';
-      if (!sb) { err.textContent = 'Supabase non configuré.'; err.style.display = 'block'; return; }
-      if (!email || !password) { err.textContent = 'Email et mot de passe requis.'; err.style.display = 'block'; return; }
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { err.textContent = 'Connexion refusée : ' + error.message; err.style.display = 'block'; return; }
-      document.getElementById('opsPassword').value = '';
-      updateOpsGate();
-    });
-
-    document.getElementById('opsLogoutBtn').addEventListener('click', async () => {
-      if (sb) await sb.auth.signOut();
-      updateOpsGate();
-    });
-
-    function startTrackPolling() {
-      stopTrackPolling();
-      document.getElementById('trackAutoStatus').textContent = 'Auto: 10s';
-      trackTimer = setInterval(() => {
-        if (document.getElementById('view-track').classList.contains('active')) loadTrackedOrder();
-      }, TRACK_POLL_MS);
-    }
-
-    function stopTrackPolling() {
-      if (trackTimer) { clearInterval(trackTimer); trackTimer = null; }
-      document.getElementById('trackAutoStatus').textContent = 'Auto: off';
-    }
-
-    async function loadDishes() {
-      const wrap = document.getElementById('restoCards');
-      wrap.innerHTML = '<div class="card muted">Chargement des restaurants...</div>';
-      if (sb) {
-        const { data, error } = await sb
-          .from('dishes')
-          .select('*')
-          .eq('available', true)
-          .order('resto', { ascending: true });
-        if (!error && data && data.length) {
-          DISHES = data;
-          renderExplore();
-          updateBadge();
-          return;
-        }
-      }
-      DISHES = SEED_DISHES;
-      renderExplore();
-      updateBadge();
-    }
-
-    function isDrink(cat) {
-      return /boisson|jus|thé|café|soda|drink/i.test(cat || '');
-    }
-
-    function getRestaurants() {
-      const userRatings = getUserRatings();
-      const map = new Map();
-      DISHES.forEach(d => {
-        const key = d.resto || 'Restaurant';
-        if (!map.has(key)) {
-          const baseAvg = Number(d.rating) || 4.5;
-          const baseCount = Number(d.rating_count) || 12;
-          const myScore = userRatings[key];
-          const avg = myScore ? ((baseAvg * baseCount + myScore) / (baseCount + 1)) : baseAvg;
-          const count = myScore ? baseCount + 1 : baseCount;
-          map.set(key, {
-            name: key,
-            district: d.district || 'Nouakchott',
-            count: 0,
-            avg: Number(avg.toFixed(1)),
-            ratingCount: count,
-            myScore: myScore || 0,
-            image: d.image_url || FALLBACK_IMG
-          });
-        }
-        const entry = map.get(key);
-        entry.count += 1;
-        if (!entry.image && d.image_url) entry.image = d.image_url;
-      });
-      return Array.from(map.values());
-    }
-
-    function renderExplore() {
-      const allRestos = getRestaurants();
-      const restos = restoSearchQuery
-        ? allRestos.filter(r => r.name.toLowerCase().includes(restoSearchQuery) || r.district.toLowerCase().includes(restoSearchQuery))
-        : allRestos;
-
-      const listWrap = document.getElementById('restoListWrap');
-      const menuWrap = document.getElementById('restoMenuWrap');
-
-      if (!activeResto) {
-        listWrap.style.display = 'block';
-        menuWrap.style.display = 'none';
-        if (!restos.length) {
-          document.getElementById('restoCards').innerHTML = '<div class="empty card">Aucun restaurant trouvé.</div>';
-          return;
-        }
-        document.getElementById('restoCards').innerHTML = restos.map(r => {
-          const inCart = DISHES.filter(d => d.resto === r.name && cart[d.id] > 0).reduce((a, d) => a + cart[d.id], 0);
-          return `
-            <div class="card resto-card" onclick="openResto('${r.name.replace(/'/g, "\\'")}')">
-              <img class="resto-banner" src="${r.image || FALLBACK_IMG}" alt="${r.name}" onerror="this.src='${FALLBACK_IMG}'" />
-              <div class="resto-body">
-                <div class="row">
-                  <strong>${r.name}</strong>
-                  ${inCart > 0 ? `<span class="pill">${inCart} au panier</span>` : `<span class="muted">${r.count} plats</span>`}
-                </div>
-                <div class="row" style="margin-top:4px;">
-                  <span class="muted">${r.district}</span>
-                  <span class="stars">${renderStarsText(r.avg)} ${r.avg}/5 <span class="muted">(${r.ratingCount})</span></span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-        return;
-      }
-
-      listWrap.style.display = 'none';
-      menuWrap.style.display = 'block';
-      const restoInfo = allRestos.find(r => r.name === activeResto);
-      document.getElementById('activeRestoName').textContent = activeResto;
-      document.getElementById('activeRestoMeta').textContent = restoInfo ? `${restoInfo.district} • ${restoInfo.count} références` : 'Nouakchott';
-      document.getElementById('activeRestoStars').textContent = restoInfo
-        ? `${renderStarsText(restoInfo.avg)} ${restoInfo.avg}/5 (${restoInfo.ratingCount} avis)`
-        : '';
-
-      const currentUserScore = restoInfo?.myScore || 0;
-      document.getElementById('ratingButtons').innerHTML = [1, 2, 3, 4, 5].map(n =>
-        `<button type="button" class="star-btn ${n <= currentUserScore ? 'on' : ''}" onclick="rateResto(${n})">★</button>`
-      ).join('');
-
-      const restoDishes = DISHES.filter(d => d.resto === activeResto);
-      const filtered = restoDishes.filter(d => {
-        if (activeSection === 'drink') return isDrink(d.cat);
-        if (activeSection === 'food') return !isDrink(d.cat);
-        return true;
-      });
-
-      if (!filtered.length) {
-        document.getElementById('menuList').innerHTML = '<div class="empty card">Aucun article dans cette rubrique.</div>';
-        return;
-      }
-
-      const renderDishCard = d => {
-        const qty = cart[d.id] || 0;
-        return `
-          <div class="card dish">
-            <img class="dish-img" src="${d.image_url || FALLBACK_IMG}" alt="${d.name}" onerror="this.src='${FALLBACK_IMG}'" />
-            <div class="dish-info">
-              <div class="dish-top">
-                <p class="title">${d.name}</p>
-                <span class="price">${d.price} MRU</span>
-              </div>
-              <p class="desc">${d.description || 'Préparé sur commande.'}</p>
-              <div class="row">
-                <span class="muted">${d.cat}</span>
-                <div class="qty-ctrl">
-                  ${qty > 0 ? `<button class="btn small alt" onclick="chg('${d.id}',-1)">-</button><strong>${qty}</strong>` : ''}
-                  <button class="btn small" onclick="chg('${d.id}',1)">+</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      };
-
-      if (activeSection === 'all') {
-        const food = filtered.filter(d => !isDrink(d.cat));
-        const drinks = filtered.filter(d => isDrink(d.cat));
-        document.getElementById('menuList').innerHTML = [
-          food.length ? `<div class="section-title">Nourriture</div>` + food.map(renderDishCard).join('') : '',
-          drinks.length ? `<div class="section-title">Boissons</div>` + drinks.map(renderDishCard).join('') : ''
-        ].join('');
-      } else {
-        document.getElementById('menuList').innerHTML = filtered.map(renderDishCard).join('');
-      }
-    }
-
-    window.openResto = name => {
-      activeResto = name;
-      activeSection = 'all';
-      document.querySelectorAll('#sectionChips .chip').forEach(b => b.classList.toggle('active', b.dataset.sec === 'all'));
-      renderExplore();
+    const state = {
+      tab: "explore",
+      resto: "all",
+      cat: "all",
+      search: "",
+      menu: [],
+      cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
+      trackCode: localStorage.getItem("dunebite_track_code") || "",
+      trackTimer: null,
+      orders: []
     };
 
-    window.rateResto = score => {
-      if (!activeResto) return;
-      setUserRating(activeResto, score);
-      renderExplore();
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     };
 
-    document.getElementById('backRestosBtn').addEventListener('click', () => {
-      activeResto = null;
-      renderExplore();
-    });
+    const saveCart = () => {
+      localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
+      document.getElementById("cartCount").textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+    };
 
     function switchTab(tab) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById(`view-${tab}`).classList.add('active');
-      if (tab === 'track') { loadTrackedOrder(); startTrackPolling(); } else { stopTrackPolling(); }
-      if (tab === 'explore') loadDishes();
-      if (tab === 'cart') { renderCart(); togglePaymentRefField(); }
-      if (tab === 'ops') updateOpsGate();
-    }
-
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-
-    function getCartResto() {
-      const firstId = Object.keys(cart).find(id => cart[id] > 0);
-      if (!firstId) return null;
-      const dish = DISHES.find(d => String(d.id) === String(firstId));
-      return dish ? dish.resto : null;
-    }
-
-    window.chg = (id, delta) => {
-      const dish = DISHES.find(d => String(d.id) === String(id));
-      if (delta > 0 && dish) {
-        const currentResto = getCartResto();
-        if (currentResto && currentResto !== dish.resto) {
-          const ok = confirm(`Votre panier contient des plats de ${currentResto}. Remplacer par ${dish.resto} ?`);
-          if (!ok) return;
-          Object.keys(cart).forEach(k => delete cart[k]);
-        }
+      state.tab = tab;
+      document.querySelectorAll("header nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["explore", "cart", "track", "ops"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "cart") renderCart();
+      if (tab === "track" && state.trackCode) {
+        document.getElementById("trackCodeInput").value = state.trackCode;
+        fetchTrackedOrder(true);
       }
-      cart[id] = Math.max(0, (cart[id] || 0) + delta);
-      updateBadge();
-      renderExplore();
+      if (tab === "ops") initOps();
+    }
+
+    document.querySelectorAll("header nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // EXPLORER
+    function renderRestoFilters() {
+      const wrap = document.getElementById("restoFilters");
+      const all = ["all", ...RESTOS];
+      wrap.innerHTML = all.map(r => `<button data-resto="${r}" class="${state.resto === r ? "active" : ""}">${r === "all" ? "Tous" : r}</button>`).join("");
+      wrap.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+        state.resto = btn.dataset.resto;
+        renderRestoFilters();
+        renderMenu();
+      }));
+    }
+
+    async function loadMenu() {
+      const { data, error } = await sb.from("menu_items").select("*").order("id");
+      if (error) {
+        toast("Erreur chargement menu");
+        return;
+      }
+      state.menu = data || [];
+      renderMenu();
+      if (!document.getElementById("opsPanel").classList.contains("hidden")) renderOpsMenu();
+    }
+
+    function renderMenu() {
+      const q = state.search.trim().toLowerCase();
+      const items = state.menu.filter(m => {
+        if (state.resto !== "all" && m.restaurant !== state.resto) return false;
+        if (state.cat !== "all" && m.category !== state.cat) return false;
+        if (q && !`${m.name} ${m.description || ""} ${m.restaurant}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = items.map(m => `
+        <article class="card">
+          ${m.image_url ? `<img src="${m.image_url}" alt="${m.name}">` : ""}
+          <div class="row">
+            <span class="pill">${m.restaurant}</span>
+            <span class="pill">${m.category === "drink" ? "Boissons" : "Nourriture"}</span>
+          </div>
+          <strong>${m.name}</strong>
+          <div class="muted">${m.description || ""}</div>
+          <div class="row">
+            <span class="muted">★ ${(Number(m.rating) || 4.5).toFixed(1)}</span>
+            <strong>${m.price_mru} MRU</strong>
+          </div>
+          <button class="primary" ${m.sold_out ? "disabled" : ""} onclick="addToCart('${m.id}')">
+            ${m.sold_out ? "Rupture" : "Ajouter"}
+          </button>
+        </article>
+      `).join("") || `<div class="muted">Aucun article trouvé.</div>`;
+    }
+
+    window.addToCart = (id) => {
+      const item = state.menu.find(m => String(m.id) === String(id));
+      if (!item || item.sold_out) return;
+      if (state.cart.length && state.cart[0].restaurant !== item.restaurant) {
+        const ok = confirm(`Votre panier contient déjà des articles de ${state.cart[0].restaurant}. Vider pour commander chez ${item.restaurant} ?`);
+        if (!ok) return;
+        state.cart = [];
+      }
+      const existing = state.cart.find(i => i.id === item.id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: item.id, name: item.name, price_mru: item.price_mru, restaurant: item.restaurant, qty: 1 });
+      saveCart();
+      toast(`Ajouté : ${item.name}`);
+    };
+
+    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderMenu(); });
+    document.querySelectorAll("[data-cat]").forEach(btn => btn.addEventListener("click", () => {
+      state.cat = btn.dataset.cat;
+      document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("active", b === btn));
+      renderMenu();
+    }));
+
+    // CART & CHECKOUT
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      if (!state.cart.length) {
+        box.innerHTML = `<div class="muted">Panier vide.</div>`;
+      } else {
+        box.innerHTML = `<div><strong>Restaurant : ${state.cart[0].restaurant}</strong></div>` + state.cart.map((i, idx) => `
+          <div class="row">
+            <span>${i.qty} × ${i.name} (${i.price_mru} MRU)</span>
+            <div class="row">
+              <button onclick="changeQty(${idx}, -1)">-</button>
+              <button onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      const sub = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
+      document.getElementById("subtotalEl").textContent = sub;
+      document.getElementById("totalEl").textContent = sub + (state.cart.length ? DELIVERY_FEE : 0);
+    }
+
+    window.changeQty = (idx, delta) => {
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveCart();
       renderCart();
     };
 
-    function clearCart() {
-      Object.keys(cart).forEach(k => delete cart[k]);
-      updateBadge();
-      renderExplore();
-      renderCart();
-    }
-
-    function updateBadge() {
-      const totalQty = Object.values(cart).reduce((a, b) => a + b, 0);
-      const badge = document.getElementById('cartBadge');
-      badge.textContent = totalQty;
-      badge.classList.toggle('show', totalQty > 0);
-    }
-
-    function renderCart() {
-      const itemsEl = document.getElementById('cartItems');
-      const formEl = document.getElementById('checkoutForm');
-      const selected = DISHES.filter(d => cart[d.id] > 0);
-      if (!selected.length) {
-        itemsEl.innerHTML = '<div class="empty card">Votre panier est vide.<br/>Choisissez un restaurant dans Explorer.</div>';
-        formEl.style.display = 'none';
-        return;
-      }
-      formEl.style.display = 'block';
-      itemsEl.innerHTML = selected.map(d => `
-        <div class="card row">
-          <div>
-            <strong>${d.name}</strong>
-            <div class="muted">${d.resto} • ${d.price} MRU × ${cart[d.id]}</div>
-          </div>
-          <div class="qty-ctrl">
-            <button class="btn small alt" onclick="chg('${d.id}',-1)">-</button>
-            <strong>${cart[d.id]}</strong>
-            <button class="btn small" onclick="chg('${d.id}',1)">+</button>
-          </div>
-        </div>
-      `).join('');
-
-      const sub = selected.reduce((a, d) => a + d.price * cart[d.id], 0);
-      document.getElementById('subTotal').textContent = `${sub} MRU`;
-      document.getElementById('grandTotal').textContent = `${sub + DELIVERY_FEE} MRU`;
-    }
-
-    document.getElementById('gpsBtn').addEventListener('click', () => {
-      const status = document.getElementById('gpsStatus');
-      if (!navigator.geolocation) { status.textContent = 'GPS non disponible sur ce navigateur.'; return; }
-      status.textContent = 'Recherche de votre position...';
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return toast("GPS non supporté");
       navigator.geolocation.getCurrentPosition(
         pos => {
-          gpsCoords = `${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
-          status.textContent = `Position capturée : ${gpsCoords}`;
+          document.getElementById("custLat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("custLng").value = pos.coords.longitude.toFixed(6);
+          toast("Position GPS capturée");
         },
-        () => { status.textContent = 'Autorisez la localisation ou utilisez uniquement le repère.'; }
+        () => toast("Impossible de récupérer le GPS")
       );
     });
 
-    document.getElementById('orderBtn').addEventListener('click', async () => {
-      const selected = DISHES.filter(d => cart[d.id] > 0);
-      const landmark = document.getElementById('landmark').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const paymentMethod = document.getElementById('payment').value;
-      const isWallet = WALLET_METHODS.includes(paymentMethod);
-      const paymentRef = document.getElementById('paymentRef').value.trim().toUpperCase();
-
-      if (!selected.length) return alert('Ajoutez au moins un plat.');
-      if (landmark.length < 4) return alert('Indiquez un point de repère.');
-      if (isWallet && paymentRef.length < 4) return alert('Indiquez la référence de transaction (Bankily / Masrivi / Sedad).');
-
-      if (sb && isWallet) {
-        const { data: dupes, error: checkErr } = await sb.from('orders').select('id').eq('payment_ref', paymentRef).limit(1);
-        if (!checkErr && dupes && dupes.length > 0) return alert('Cette référence de transaction a déjà été utilisée.');
-      }
-
-      const code = 'MR-' + Math.floor(1000 + Math.random() * 9000);
-      const sub = selected.reduce((a, d) => a + d.price * cart[d.id], 0);
-      const totalMru = sub + DELIVERY_FEE;
+    function buildWhatsAppUrl(order) {
       const lines = [
-        `Nouvelle commande DuneBite MR (${code})`,
-        ...selected.map(d => `- ${cart[d.id]}x ${d.name} [${d.resto}] (${d.price} MRU)`),
-        `Total: ${totalMru} MRU (dont ${DELIVERY_FEE} livraison)`,
-        `Quartier: ${document.getElementById('district').value}`,
-        `Repère: ${landmark}`,
-        gpsCoords ? `GPS: https://maps.google.com/?q=${gpsCoords}` : 'GPS: non fourni',
-        `Client: ${phone || 'non précisé'}`,
-        `Paiement: ${paymentMethod}${isWallet ? ` (Réf: ${paymentRef})` : ''}`
-      ].join('\n');
+        `Nouvelle commande DuneBite.MR (${order.code})`,
+        `Restaurant: ${order.restaurant}`,
+        `Client: ${order.customer_name} (${order.customer_phone})`,
+        `Quartier: ${order.quarter}`,
+        order.lat && order.lng ? `GPS: https://maps.google.com/?q=${order.lat},${order.lng}` : null,
+        `Paiement: ${order.payment_method}${order.payment_ref ? " / Réf: " + order.payment_ref : ""}`,
+        `Total: ${order.total_mru} MRU`
+      ].filter(Boolean).join("\n");
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`;
+    }
 
+    document.getElementById("submitOrderBtn").addEventListener("click", async () => {
+      if (!state.cart.length) return toast("Panier vide");
+      const customer_name = document.getElementById("custName").value.trim();
+      const customer_phone = document.getElementById("custPhone").value.trim();
+      const quarter = document.getElementById("custQuarter").value.trim();
+      const payment_method = document.getElementById("payMethod").value;
+      const payment_ref = document.getElementById("payRef").value.trim();
+      if (!customer_name || !customer_phone || !quarter) return toast("Champs client obligatoires");
+      if (payment_method !== "cash" && !payment_ref) return toast("Référence wallet obligatoire");
+
+      const subtotal = state.cart.reduce((s, i) => s + i.price_mru * i.qty, 0);
+      const code = "MR-" + Math.floor(1000 + Math.random() * 9000);
       const payload = {
         code,
-        district: document.getElementById('district').value,
-        landmark,
-        phone: phone || null,
-        payment_method: paymentMethod,
-        payment_ref: isWallet ? paymentRef : null,
-        total_mru: totalMru,
-        summary: lines,
-        status: 'pending'
+        restaurant: state.cart[0].restaurant,
+        items: state.cart,
+        subtotal_mru: subtotal,
+        delivery_fee_mru: DELIVERY_FEE,
+        total_mru: subtotal + DELIVERY_FEE,
+        customer_name,
+        customer_phone,
+        quarter,
+        lat: Number(document.getElementById("custLat").value) || null,
+        lng: Number(document.getElementById("custLng").value) || null,
+        payment_method,
+        payment_ref: payment_method === "cash" ? null : payment_ref,
+        status: "pending"
       };
 
-      if (sb) {
-        try {
-          const { error } = await sb.from('orders').insert(payload);
-          if (error) {
-            const isDup = error.code === '23505' || /duplicate|unique/i.test(error.message || '');
-            if (isDup) return alert('Doublon détecté : cette référence de transaction est déjà enregistrée.');
-            alert('Erreur Supabase : ' + error.message);
-            return;
-          }
-        } catch {
-          return alert('Erreur réseau lors de l’enregistrement.');
-        }
+      const { error } = await sb.from("orders").insert(payload);
+      if (error) {
+        return toast(error.code === "23505" ? "Référence wallet déjà utilisée !" : "Erreur commande");
       }
 
-      localStorage.setItem('dunebite_last_order', JSON.stringify({ code, lines, status: 'pending' }));
-      document.getElementById('trackInput').value = code;
-      clearCart();
-      document.getElementById('landmark').value = '';
-      document.getElementById('paymentRef').value = '';
-      gpsCoords = null;
-      document.getElementById('gpsStatus').textContent = '';
-
-      const waUrl = `https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(lines)}`;
-      const opened = window.open(waUrl, '_blank');
-      if (!opened) window.location.href = waUrl;
-      switchTab('track');
+      const waUrl = buildWhatsAppUrl(payload);
+      localStorage.setItem("dunebite_wa_" + code, waUrl);
+      state.trackCode = code;
+      localStorage.setItem("dunebite_track_code", code);
+      state.cart = [];
+      saveCart();
+      renderCart();
+      window.open(waUrl, "_blank", "noopener");
+      switchTab("track");
     });
 
-    document.getElementById('copyCodeBtn').addEventListener('click', async () => {
-      const code = document.getElementById('trackInput').value.trim().toUpperCase();
-      if (!code) return alert('Aucun code à copier.');
-      try { await navigator.clipboard.writeText(code); alert('Code copié : ' + code); } catch { alert('Code : ' + code); }
-    });
+    // SUIVI
+    async function fetchTrackedOrder(silent = false) {
+      const code = (document.getElementById("trackCodeInput").value || state.trackCode || "").trim().toUpperCase();
+      if (!code) return;
+      state.trackCode = code;
+      localStorage.setItem("dunebite_track_code", code);
 
-    document.getElementById('reopenWaBtn').addEventListener('click', () => {
-      const raw = localStorage.getItem('dunebite_last_order');
-      if (!raw) return alert('Aucune commande récente.');
-      const data = JSON.parse(raw);
-      window.open(`https://wa.me/${OPS_PHONE}?text=${encodeURIComponent(data.lines)}`, '_blank');
-    });
-
-    function renderTrackSteps(status) {
-      const alertBox = document.getElementById('trackAlert');
-      if (status === 'cancelled') {
-        alertBox.textContent = 'Commande annulée. Contactez le support WhatsApp Ops si besoin.';
-        alertBox.style.display = 'block';
-      } else if (status === 'unreachable') {
-        alertBox.textContent = 'Client injoignable lors de la livraison. Merci de rappeler la ligne Ops.';
-        alertBox.style.display = 'block';
-      } else {
-        alertBox.style.display = 'none';
-      }
-
-      const idx = Math.max(0, STATUS_FLOW.findIndex(s => s.key === status));
-      document.getElementById('trackSteps').innerHTML = STATUS_FLOW.map((s, i) => {
-        const isDone = i < idx || (status === 'delivered' && i === idx);
-        const cls = isDone ? 'done' : (i === idx && !['cancelled', 'unreachable'].includes(status) ? 'now' : '');
-        return `<div class="step"><span class="dot ${cls}"></span><span>${s.label}</span></div>`;
-      }).join('');
-    }
-
-    async function loadTrackedOrder(customCode) {
-      const raw = localStorage.getItem('dunebite_last_order');
-      const localOrder = raw ? JSON.parse(raw) : null;
-      const code = (customCode || document.getElementById('trackInput').value || localOrder?.code || '').trim().toUpperCase();
-      if (!code) {
-        document.getElementById('trackCode').textContent = 'Aucune commande récente sur cet appareil.';
-        renderTrackSteps('pending');
+      const { data, error } = await sb.from("orders").select("*").eq("code", code).maybeSingle();
+      if (error || !data) {
+        if (!silent) toast("Commande introuvable");
         return;
       }
-      document.getElementById('trackInput').value = code;
-      if (sb) {
-        const { data, error } = await sb.from('orders').select('code, status, district, total_mru').eq('code', code).order('created_at', { ascending: false }).limit(1);
-        if (!error && data && data.length) {
-          const row = data[0];
-          const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          document.getElementById('trackCode').textContent = `Commande ${row.code} • ${row.district} • ${row.total_mru} MRU (maj ${heure})`;
-          renderTrackSteps(row.status);
-          return;
-        }
+      const alertBox = document.getElementById("trackAlert");
+      if (data.status === "cancelled" || data.status === "unreachable") {
+        alertBox.textContent = `Alerte (${data.status}) : ${data.status_reason || "Contactez le support WhatsApp."}`;
+        alertBox.classList.remove("hidden");
+      } else {
+        alertBox.classList.add("hidden");
       }
-      document.getElementById('trackCode').textContent = `Commande ${code} (aperçu local).`;
-      renderTrackSteps(localOrder?.status || 'pending');
+      document.getElementById("trackCard").innerHTML = `
+        <div class="row"><strong>${data.code}</strong><span class="pill">${data.status}</span></div>
+        <div>${data.restaurant} — ${data.total_mru} MRU (${data.payment_method})</div>
+        <div class="muted">Quartier : ${data.quarter}</div>
+      `;
+      const wa = localStorage.getItem("dunebite_wa_" + code) || buildWhatsAppUrl(data);
+      document.getElementById("reopenWaLink").href = wa;
     }
 
-    document.getElementById('trackBtn').addEventListener('click', () => loadTrackedOrder());
+    document.getElementById("trackBtn").addEventListener("click", () => fetchTrackedOrder(false));
+    document.getElementById("copyCodeBtn").addEventListener("click", () => {
+      if (!state.trackCode) return;
+      navigator.clipboard?.writeText(state.trackCode);
+      toast("Code copié");
+    });
 
-    function renderOpsStatusChips() {
-      const allStatuses = [...STATUS_FLOW, ...EXCEPTION_STATUSES];
-      const filters = [{ key: 'all', label: 'Toutes' }, ...allStatuses.map(s => ({ key: s.key, label: s.key }))];
-      document.getElementById('opsStatusChips').innerHTML = filters.map(f =>
-        `<button class="chip ${f.key === activeOpsStatus ? 'active' : ''}" onclick="setOpsStatus('${f.key}')">${f.label}</button>`
-      ).join('');
-    }
-    window.setOpsStatus = key => { activeOpsStatus = key; renderOpsStatusChips(); renderOpsOrders(); };
+    clearInterval(state.trackTimer);
+    state.trackTimer = setInterval(() => {
+      if (state.tab === "track" && state.trackCode) fetchTrackedOrder(true);
+    }, 10000);
 
-    function extractGpsUrl(summary) {
-      if (!summary) return null;
-      const m = summary.match(/https?:\/\/maps\.google\.com\/\?q=[^\s]+/);
-      return m ? m[0] : null;
-    }
-
-    function renderOpsOrders() {
-      const list = document.getElementById('opsList');
-      const filtered = activeOpsStatus === 'all' ? OPS_ORDERS : OPS_ORDERS.filter(o => o.status === activeOpsStatus);
-      const activeCount = OPS_ORDERS.filter(o => !['delivered', 'cancelled', 'unreachable'].includes(o.status)).length;
-      const volumeMru = filtered.reduce((acc, o) => acc + (Number(o.total_mru) || 0), 0);
-      document.getElementById('kpiActive').textContent = String(activeCount);
-      document.getElementById('kpiVolume').textContent = `${volumeMru} MRU`;
-      if (!filtered.length) { list.innerHTML = '<div class="card muted">Aucune commande pour ce filtre.</div>'; return; }
-
-      list.innerHTML = filtered.map(o => {
-        const gpsUrl = extractGpsUrl(o.summary);
-        const tagCls = o.status === 'delivered' ? 'delivered' : (['cancelled', 'unreachable'].includes(o.status) ? 'off' : '');
-        return `
-          <div class="card">
-            <div class="row">
-              <strong>${o.code}</strong>
-              <span class="status-tag ${tagCls}">${o.status}</span>
-            </div>
-            <div class="muted" style="margin-top:4px;">${o.district} — ${o.landmark} • <strong>${o.total_mru} MRU</strong></div>
-            <div class="muted" style="margin-top:2px;">Paiement : ${o.payment_method || '—'}${o.payment_ref ? ` • Réf : <strong>${o.payment_ref}</strong>` : ''}</div>
-            <div class="ops-tools">
-              ${o.phone ? `<a class="btn small alt" href="tel:${o.phone}">📞 Appeler</a>` : ''}
-              ${gpsUrl ? `<a class="btn small alt" href="${gpsUrl}" target="_blank" rel="noopener">📍 GPS</a>` : ''}
-              <button type="button" class="btn small alt" onclick="copyOrderSummary('${o.id}')">Copier résumé</button>
-            </div>
-            <div class="ops-actions">
-              ${STATUS_FLOW.map(s => `<button class="btn small ${o.status === s.key ? '' : 'alt'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>`).join('')}
-              ${EXCEPTION_STATUSES.map(s => `<button class="btn small ${o.status === s.key ? '' : 'danger'}" onclick="setOrderStatus('${o.id}','${s.key}')">${s.key}</button>`).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
+    // OPS
+    async function initOps() {
+      const { data: { session } } = await sb.auth.getSession();
+      const logged = Boolean(session);
+      document.getElementById("opsLoginCard").classList.toggle("hidden", logged);
+      document.getElementById("opsPanel").classList.toggle("hidden", !logged);
+      if (logged) {
+        await loadOrders();
+        renderOpsMenu();
+      }
     }
 
-    window.copyOrderSummary = async (id) => {
-      const order = OPS_ORDERS.find(o => String(o.id) === String(id));
-      if (!order) return;
-      const text = order.summary || `${order.code} • ${order.district} • ${order.landmark} • ${order.total_mru} MRU`;
-      try { await navigator.clipboard.writeText(text); alert('Résumé copié.'); } catch { alert(text); }
+    document.getElementById("opsLoginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("opsEmail").value.trim();
+      const password = document.getElementById("opsPassword").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return toast("Connexion refusée");
+      initOps();
+    });
+
+    document.getElementById("opsLogoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      initOps();
+    });
+
+    document.querySelectorAll("[data-opstab]").forEach(btn => btn.addEventListener("click", () => {
+      const t = btn.dataset.opstab;
+      document.querySelectorAll("[data-opstab]").forEach(b => b.classList.toggle("active", b === btn));
+      ["orders", "dashboard", "menu"].forEach(k => document.getElementById("ops-" + k).classList.toggle("hidden", k !== t));
+      if (t === "dashboard") renderDashboard();
+      if (t === "menu") renderOpsMenu();
+    }));
+
+    async function loadOrders() {
+      const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) return toast("Erreur chargement commandes");
+      state.orders = data || [];
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const f = document.getElementById("opsStatusFilter").value;
+      const list = state.orders.filter(o => f === "all" || o.status === f);
+      const deliveredCa = state.orders.filter(o => o.status === "delivered").reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      document.getElementById("opsKpis").innerHTML = `
+        <div class="kpi"><span class="muted">Commandes</span><strong>${state.orders.length}</strong></div>
+        <div class="kpi"><span class="muted">CA livré</span><strong>${deliveredCa} MRU</strong></div>
+      `;
+      document.getElementById("ordersTbody").innerHTML = list.map(o => `
+        <tr>
+          <td><strong>${o.code}</strong></td>
+          <td>${o.customer_name}<br><span class="muted">${o.customer_phone}</span></td>
+          <td>${o.total_mru} MRU</td>
+          <td>${o.payment_method}<br><span class="muted">${o.payment_ref || "-"}</span></td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)">
+              ${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <a href="tel:${o.customer_phone}"><button>Appeler</button></a>
+            ${o.lat && o.lng ? `<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button>GPS</button></a>` : ""}
+            <button onclick="copySummary('${o.code}')">Copier résumé</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.updateOrderStatus = async (id, status) => {
+      let reason = null;
+      if (status === "cancelled" || status === "unreachable") {
+        reason = prompt("Motif (optionnel mais recommandé) :") || null;
+      }
+      const { error } = await sb.from("orders").update({ status, status_reason: reason }).eq("id", id);
+      if (error) return toast("Erreur MAJ statut");
+      toast("Statut mis à jour");
+      loadOrders();
     };
 
-    async function fetchOpsOrders(limit = 25) {
-      if (!sb) return null;
-      const { data, error } = await sb.from('orders').select('id, code, district, landmark, phone, payment_method, payment_ref, total_mru, summary, status, created_at').order('created_at', { ascending: false }).limit(limit);
-      if (error) return { error };
-      return { data: data || [] };
-    }
+    window.copySummary = (code) => {
+      const o = state.orders.find(x => x.code === code);
+      if (!o) return;
+      navigator.clipboard?.writeText(`${o.code} | ${o.restaurant} | ${o.customer_name} | ${o.total_mru} MRU | ${o.status}`);
+      toast("Résumé copié");
+    };
 
-    async function loadOpsOrders() {
-      const list = document.getElementById('opsList');
-      if (!sb) { list.innerHTML = '<div class="card muted">Supabase non configuré.</div>'; return; }
-      list.innerHTML = '<div class="card muted">Chargement...</div>';
-      const res = await fetchOpsOrders(25);
-      if (!res || res.error) { list.innerHTML = `<div class="card muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`; return; }
-      OPS_ORDERS = res.data;
-      renderOpsStatusChips();
-      renderOpsOrders();
-    }
+    document.getElementById("opsStatusFilter").addEventListener("change", renderOrders);
+    document.getElementById("refreshOrdersBtn").addEventListener("click", loadOrders);
 
-    function getFilteredDashOrders() {
-      if (activeFinPeriod === 'all') return DASH_ORDERS;
+    function renderDashboard() {
+      const period = document.getElementById("dashPeriod").value;
       const now = Date.now();
-      if (activeFinPeriod === 'today') {
-        const start = new Date(); start.setHours(0, 0, 0, 0);
-        return DASH_ORDERS.filter(o => o.created_at && new Date(o.created_at).getTime() >= start.getTime());
-      }
-      if (activeFinPeriod === '7d') {
-        const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
-        return DASH_ORDERS.filter(o => o.created_at && new Date(o.created_at).getTime() >= sevenDaysAgo);
-      }
-      return DASH_ORDERS;
-    }
-
-    function renderBreakdown(containerId, rows, fillClass = '') {
-      const el = document.getElementById(containerId);
-      if (!rows.length) { el.innerHTML = '<div class="muted" style="margin-top:8px;">Aucune donnée.</div>'; return; }
-      const maxVal = Math.max(...rows.map(r => r.amount), 1);
-      el.innerHTML = rows.map(r => `
-        <div class="bar-row">
-          <div class="row"><strong>${r.label}</strong><span class="muted">${r.count} cmd • <strong>${r.amount} MRU</strong></span></div>
-          <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${Math.round((r.amount / maxVal) * 100)}%;"></div></div>
-        </div>
-      `).join('');
-    }
-
-    function renderDashboardStats() {
-      const orders = getFilteredDashOrders();
-      const labelMap = { all: 'Toutes les commandes récentes (max 50)', today: 'Commandes du jour', '7d': '7 derniers jours' };
-      document.getElementById('finPeriodLabel').textContent = `${labelMap[activeFinPeriod]} • ${orders.length} cmd`;
-      const delivered = orders.filter(o => o.status === 'delivered');
-      const pipeline = orders.filter(o => !['delivered', 'cancelled', 'unreachable'].includes(o.status));
-      const nonCancelled = orders.filter(o => o.status !== 'cancelled');
-      const deliveredSum = delivered.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
-      const pipelineSum = pipeline.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
-      const totalSum = nonCancelled.reduce((a, o) => a + (Number(o.total_mru) || 0), 0);
-      document.getElementById('finDelivered').textContent = `${deliveredSum} MRU`;
-      document.getElementById('finPipeline').textContent = `${pipelineSum} MRU`;
-      document.getElementById('finAvg').textContent = `${nonCancelled.length ? Math.round(totalSum / nonCancelled.length) : 0} MRU`;
-      document.getElementById('finDelivery').textContent = `${nonCancelled.length * DELIVERY_FEE} MRU`;
-
-      const byPay = {}, byDist = {};
-      nonCancelled.forEach(o => {
-        const pay = o.payment_method || 'Non précisé', dist = o.district || 'Autre', amt = Number(o.total_mru) || 0;
-        if (!byPay[pay]) byPay[pay] = { label: pay, count: 0, amount: 0 };
-        byPay[pay].count += 1; byPay[pay].amount += amt;
-        if (!byDist[dist]) byDist[dist] = { label: dist, count: 0, amount: 0 };
-        byDist[dist].count += 1; byDist[dist].amount += amt;
+      const filtered = state.orders.filter(o => {
+        const t = new Date(o.created_at).getTime();
+        if (period === "today") return new Date(o.created_at).toDateString() === new Date().toDateString();
+        if (period === "7d") return now - t <= 7 * 86400e3;
+        return true;
       });
-      renderBreakdown('finPayments', Object.values(byPay).sort((a, b) => b.amount - a.amount), 'ok');
-      renderBreakdown('finDistricts', Object.values(byDist).sort((a, b) => b.amount - a.amount), '');
+      const delivered = filtered.filter(o => o.status === "delivered");
+      const active = filtered.filter(o => ["pending","preparing","delivering"].includes(o.status));
+      const caDelivered = delivered.reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      const caActive = active.reduce((s, o) => s + Number(o.total_mru || 0), 0);
+      const avg = filtered.length ? Math.round(filtered.reduce((s, o) => s + Number(o.total_mru || 0), 0) / filtered.length) : 0;
+
+      document.getElementById("dashKpis").innerHTML = `
+        <div class="kpi"><span class="muted">CA livré</span><strong>${caDelivered} MRU</strong></div>
+        <div class="kpi"><span class="muted">CA en cours</span><strong>${caActive} MRU</strong></div>
+        <div class="kpi"><span class="muted">Panier moyen</span><strong>${avg} MRU</strong></div>
+      `;
+
+      const byPay = {};
+      const byQuarter = {};
+      filtered.forEach(o => {
+        byPay[o.payment_method] = (byPay[o.payment_method] || 0) + 1;
+        byQuarter[o.quarter || "N/A"] = (byQuarter[o.quarter || "N/A"] || 0) + 1;
+      });
+      document.getElementById("dashBreakdowns").innerHTML = `
+        <div class="card"><strong>Paiements</strong>${Object.entries(byPay).map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
+        <div class="card"><strong>Quartiers</strong>${Object.entries(byQuarter).map(([k,v]) => `<div class="row"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
+      `;
     }
 
-    async function loadOpsDashboard() {
-      if (!sb) return;
-      const res = await fetchOpsOrders(50);
-      if (!res || res.error) { document.getElementById('finPayments').innerHTML = `<div class="muted">Erreur : ${res?.error?.message || 'Supabase'}</div>`; return; }
-      DASH_ORDERS = res.data;
-      renderDashboardStats();
-    }
-
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const orders = getFilteredDashOrders();
-      if (!orders.length) return alert('Aucune commande à exporter.');
-      const header = ['code', 'created_at', 'district', 'landmark', 'payment_method', 'payment_ref', 'total_mru', 'status'];
-      const rows = orders.map(o => header.map(k => `"${String(o[k] ?? '').replace(/"/g, '""')}"`).join(','));
-      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `dunebite-orders-${activeFinPeriod}.csv`; a.click();
-      URL.revokeObjectURL(url);
+    document.getElementById("dashPeriod").addEventListener("change", renderDashboard);
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["code","restaurant","customer_name","quarter","payment_method","total_mru","status","created_at"]];
+      state.orders.forEach(o => rows.push([o.code,o.restaurant,o.customer_name,o.quarter,o.payment_method,o.total_mru,o.status,o.created_at]));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dunebite-orders.csv";
+      a.click();
     });
 
-    window.setOrderStatus = async (id, status) => {
-      if (!sb) return;
-      const { error } = await sb.from('orders').update({ status }).eq('id', id);
-      if (error) return alert('Erreur mise à jour : ' + error.message);
-      loadOpsOrders();
-    };
-
-    document.getElementById('addDishBtn').addEventListener('click', async () => {
-      const resto = document.getElementById('newDishResto').value.trim();
-      const district = document.getElementById('newDishDistrict').value;
-      const cat = document.getElementById('newDishCat').value;
-      const emoji = (document.getElementById('newDishEmoji').value || '🍽️').trim();
-      const name = document.getElementById('newDishName').value.trim();
-      const price = parseInt(document.getElementById('newDishPrice').value, 10);
-      const description = document.getElementById('newDishDesc').value.trim() || 'Préparé sur commande.';
-      const image_url = document.getElementById('newDishImg').value.trim() || FALLBACK_IMG;
-      if (!resto || !name || !price || price <= 0) return alert('Renseignez le restaurant, le nom du plat et un prix valide.');
-
-      const { error } = await sb.from('dishes').insert({ resto, district, cat, emoji, name, price, description, image_url, available: true });
-      if (error) return alert('Erreur ajout plat : ' + error.message);
-      document.getElementById('newDishName').value = '';
-      document.getElementById('newDishPrice').value = '';
-      document.getElementById('newDishDesc').value = '';
-      document.getElementById('newDishImg').value = '';
-      alert('Plat ajouté.');
-      loadOpsDishes();
-      loadDishes();
-    });
-
-    async function loadOpsDishes() {
-      const list = document.getElementById('opsMenuList');
-      if (!sb) return;
-      list.innerHTML = '<div class="card muted">Chargement du menu...</div>';
-      const { data, error } = await sb.from('dishes').select('*').order('resto', { ascending: true });
-      if (error) { list.innerHTML = `<div class="card muted">Erreur menu : ${error.message}</div>`; return; }
-      if (!data || !data.length) { list.innerHTML = '<div class="card muted">Aucun plat.</div>'; return; }
-      list.innerHTML = data.map(d => `
+    function renderOpsMenu() {
+      const sel = document.getElementById("newItemResto");
+      sel.innerHTML = RESTOS.map(r => `<option value="${r}">${r}</option>`).join("");
+      document.getElementById("opsMenuList").innerHTML = state.menu.map(m => `
         <div class="card">
+          <strong>${m.name}</strong>
+          <div class="muted">${m.restaurant} • ${m.price_mru} MRU</div>
           <div class="row">
-            <div><strong>${d.emoji || '🍽️'} ${d.name}</strong><div class="muted">${d.resto} • ${d.district || 'Nouakchott'} • ${d.cat}</div></div>
-            <span class="status-tag ${d.available ? 'delivered' : 'off'}">${d.available ? 'Dispo' : 'Épuisé'}</span>
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <input type="number" id="price-${d.id}" value="${d.price}" style="margin-top:0; width:110px;" />
-            <div class="row" style="gap:6px;">
-              <button type="button" class="btn small alt" onclick="saveDishPrice('${d.id}')">Prix MRU</button>
-              <button type="button" class="btn small ${d.available ? 'alt' : ''}" onclick="toggleDish('${d.id}', ${!d.available})">${d.available ? 'Rupture' : 'Activer'}</button>
-            </div>
+            <button onclick="toggleSoldOut('${m.id}', ${!m.sold_out})">${m.sold_out ? "Activer" : "Rupture"}</button>
+            <button onclick="editPrice('${m.id}', ${m.price_mru})">Prix</button>
           </div>
         </div>
-      `).join('');
+      `).join("");
     }
 
-    window.toggleDish = async (id, nextVal) => {
-      const { error } = await sb.from('dishes').update({ available: nextVal }).eq('id', id);
-      if (error) return alert('Erreur : ' + error.message);
-      loadOpsDishes();
+    window.toggleSoldOut = async (id, sold_out) => {
+      const { error } = await sb.from("menu_items").update({ sold_out }).eq("id", id);
+      if (error) return toast("Erreur MAJ menu");
+      loadMenu();
     };
 
-    window.saveDishPrice = async (id) => {
-      const val = parseInt(document.getElementById(`price-${id}`).value, 10);
-      if (!val || val <= 0) return alert('Prix invalide.');
-      const { error } = await sb.from('dishes').update({ price: val }).eq('id', id);
-      if (error) return alert('Erreur : ' + error.message);
-      alert('Prix mis à jour : ' + val + ' MRU');
-      loadOpsDishes();
+    window.editPrice = async (id, current) => {
+      const val = prompt("Nouveau prix (MRU) :", current);
+      const price_mru = Number(val);
+      if (!price_mru || price_mru <= 0) return;
+      const { error } = await sb.from("menu_items").update({ price_mru }).eq("id", id);
+      if (error) return toast("Erreur prix");
+      loadMenu();
     };
 
-    document.getElementById('refreshOpsBtn').addEventListener('click', () => {
-      if (activeOpsSub === 'menu') loadOpsDishes();
-      else if (activeOpsSub === 'dashboard') loadOpsDashboard();
-      else loadOpsOrders();
+    document.getElementById("addItemBtn").addEventListener("click", async () => {
+      const payload = {
+        restaurant: document.getElementById("newItemResto").value,
+        category: document.getElementById("newItemCat").value,
+        name: document.getElementById("newItemName").value.trim(),
+        price_mru: Number(document.getElementById("newItemPrice").value),
+        image_url: document.getElementById("newItemImg").value.trim() || null,
+        description: document.getElementById("newItemDesc").value.trim() || null,
+        sold_out: false
+      };
+      if (!payload.name || !payload.price_mru) return toast("Nom et prix requis");
+      const { error } = await sb.from("menu_items").insert(payload);
+      if (error) return toast("Erreur ajout");
+      toast("Plat ajouté");
+      loadMenu();
     });
 
-    loadDishes();
-    renderTrackSteps('pending');
+    // Init
+    saveCart();
+    renderRestoFilters();
+    loadMenu();
   </script>
 </body>
 </html>
