@@ -1,0 +1,18 @@
+{
+  "name": "dunebite-mr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DuneBite.MR — Application de livraison de repas à Nouakchott",
+  "scripts": {
+    "cap:add:ios": "npx cap add ios",
+    "cap:sync": "npx cap sync ios",
+    "cap:open:ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/ios": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
