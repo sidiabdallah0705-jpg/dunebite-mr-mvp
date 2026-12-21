@@ -50,6 +50,8 @@
     .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: .88rem; }
     .pill { font-size: .74rem; padding: 3px 9px; border-radius: 999px; background: var(--soft); border: 1px solid var(--border); font-weight: 700; }
+    .pill.ok { background: rgba(5,150,105,.16); border-color: var(--ok); color: var(--ok); }
+    .pill.warn { background: rgba(217,119,6,.16); border-color: var(--accent); color: var(--accent); }
     .alert { padding: 12px; border-radius: 14px; font-size: .88rem; font-weight: 600; background: rgba(220,38,38,.14); border: 1px solid var(--danger); }
 
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -129,6 +131,13 @@
     </header>
 
     <main>
+      <div id="installBanner" class="card hidden" style="padding:10px 12px;">
+        <div class="row">
+          <span class="muted" style="font-size:.82rem;">Installer <strong>DuneBite.MR</strong> : Safari → <em>Partager</em> → <em>Sur l’écran d’accueil</em>.</span>
+          <button id="dismissInstallBtn" type="button" class="sm">OK</button>
+        </div>
+      </div>
+
       <section id="screen-auth" class="card">
         <h2 style="margin:0;">DuneBite.MR</h2>
         <div class="muted" id="authStatusText">Connectez-vous ou créez un compte client en quelques secondes.</div>
@@ -156,6 +165,10 @@
       <section id="screen-client" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="client-explore" style="display:flex;flex-direction:column;gap:10px;">
           <input id="restoSearchInput" placeholder="Rechercher un restaurant ou quartier..." />
+          <div class="chips" id="exploreFilterChips">
+            <button type="button" class="chip active" data-ef="all">Tous</button>
+            <button type="button" class="chip" data-ef="fav">★ Favoris</button>
+          </div>
           <div id="restoList" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
 
@@ -171,8 +184,9 @@
             <div class="resto-banner-body">
               <div class="row">
                 <button id="backToExploreBtn" type="button" class="sm">← Restaurants</button>
-                <div id="activeRestoMeta" class="muted"></div>
+                <button id="toggleFavBtn" type="button" class="sm">♡ Favori</button>
               </div>
+              <div id="activeRestoMeta" class="muted"></div>
             </div>
           </div>
           <input id="dishSearchInput" placeholder="Rechercher dans le menu..." />
@@ -192,7 +206,15 @@
             <strong>Checkout • Livraison 100 MRU</strong>
             <input id="custName" placeholder="Nom complet" />
             <input id="custPhone" placeholder="Téléphone (ex: 22XXXXXX)" />
-            <input id="custQuarter" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
+            <input id="custQuarter" list="quarterSuggestions" placeholder="Quartier (Tevragh Zeina, Ksar...)" />
+            <datalist id="quarterSuggestions">
+              <option value="Tevragh Zeina"></option>
+              <option value="Ksar"></option>
+              <option value="Corniche"></option>
+              <option value="Arafat"></option>
+              <option value="Sebkha"></option>
+              <option value="Teyarett"></option>
+            </datalist>
             <div class="row">
               <input id="custLat" placeholder="Lat GPS" readonly style="flex:1;" />
               <input id="custLng" placeholder="Lng GPS" readonly style="flex:1;" />
@@ -369,10 +391,10 @@
     );
 
     const RESTOS_META = [
-      { name: "Al Fantasia", zone: "Tevragh Zeina", rating: "4.8", tag: "Grillades & Saharien", banner: `${STORAGE_BANNERS_BASE}/al-fantasia.jpg` },
-      { name: "Les Océanides", zone: "Corniche", rating: "4.7", tag: "Poissons & Fruits de mer", banner: `${STORAGE_BANNERS_BASE}/les-oceanides.jpg` },
-      { name: "O’Délice", zone: "Ksar", rating: "4.6", tag: "Street-food & Pitas", banner: `${STORAGE_BANNERS_BASE}/o-delice.jpg` },
-      { name: "San Francisco", zone: "Tevragh Zeina", rating: "4.7", tag: "Burgers & Tacos", banner: `${STORAGE_BANNERS_BASE}/san-francisco.jpg` }
+      { name: "Al Fantasia", zone: "Tevragh Zeina", rating: "4.8", tag: "Grillades & Saharien", banner: `${STORAGE_BANNERS_BASE}/al-fantasia.jpg`, lat: 18.0985, lng: -15.9952 },
+      { name: "Les Océanides", zone: "Corniche", rating: "4.7", tag: "Poissons & Fruits de mer", banner: `${STORAGE_BANNERS_BASE}/les-oceanides.jpg`, lat: 18.1060, lng: -16.0120 },
+      { name: "O’Délice", zone: "Ksar", rating: "4.6", tag: "Street-food & Pitas", banner: `${STORAGE_BANNERS_BASE}/o-delice.jpg`, lat: 18.0840, lng: -15.9680 },
+      { name: "San Francisco", zone: "Tevragh Zeina", rating: "4.7", tag: "Burgers & Tacos", banner: `${STORAGE_BANNERS_BASE}/san-francisco.jpg`, lat: 18.1020, lng: -15.9890 }
     ];
     const RESTOS = RESTOS_META.map(r => r.name);
     const SUB_LABELS = { starter: "Entrées", food: "Nourriture", drink: "Boissons", dessert: "Desserts" };
@@ -398,8 +420,9 @@
 
     const state = {
       user: null, role: "auth", lockedRestaurant: null, clientView: "explore", activeResto: null,
-      adminTab: "dash", courierFilter: "mine", adminRestoFilter: "all",
+      adminTab: "dash", courierFilter: "mine", adminRestoFilter: "all", exploreFilter: "all",
       restoSearch: "", dishSearch: "", adminOrderSearch: "", sub: "all",
+      favs: JSON.parse(localStorage.getItem("dunebite_favs") || "[]"),
       menu: [...SEED_MENU], orders: [], lastOrderIds: new Set(),
       cart: JSON.parse(localStorage.getItem("dunebite_cart") || "[]"),
       trackCode: localStorage.getItem("dunebite_track") || "", trackedOrder: null, selectedRating: 5,
@@ -409,7 +432,23 @@
     const $ = (id) => document.getElementById(id);
     const toast = (msg) => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2800); };
     const saveCart = () => localStorage.setItem("dunebite_cart", JSON.stringify(state.cart));
+    const saveFavs = () => localStorage.setItem("dunebite_favs", JSON.stringify(state.favs));
     const fmtItems = (items) => (items || []).map(i => `${i.qty}× ${i.name}`).join(", ") || "—";
+
+    function estimateEta(order) {
+      const base = Number(order.eta_minutes || 35);
+      const meta = RESTOS_META.find(r => r.name === order.restaurant);
+      if (meta && order.lat && order.lng) {
+        const dKm = Math.hypot(meta.lat - order.lat, meta.lng - order.lng) * 111;
+        const distMin = Math.max(5, Math.round(dKm * 4));
+        if (order.status === "delivering") return `${Math.max(4, distMin)} min`;
+        if (order.status === "preparing") return `${distMin + 12} min`;
+      }
+      if (order.status === "delivered") return "Livré";
+      if (order.status === "delivering") return "10–15 min";
+      if (order.status === "preparing") return "20–30 min";
+      return `${base} min`;
+    }
 
     function playAlertBeep() {
       try {
@@ -522,6 +561,10 @@
 
     $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); state.lockedRestaurant = null; await routeBySession(); });
 
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (!isStandalone && !localStorage.getItem("dunebite_install_dismissed")) $("installBanner").classList.remove("hidden");
+    $("dismissInstallBtn").addEventListener("click", () => { localStorage.setItem("dunebite_install_dismissed", "1"); $("installBanner").classList.add("hidden"); });
+
     function renderStepper(status) {
       const el = $("trackStepper");
       if (["cancelled", "unreachable"].includes(status)) { el.classList.add("hidden"); return; }
@@ -535,13 +578,16 @@
       ["explore", "resto", "cart", "track", "history"].forEach(v => $("client-" + v).classList.toggle("hidden", state.clientView !== v));
       if (state.clientView === "explore") {
         const q = state.restoSearch.trim().toLowerCase();
-        const restos = RESTOS_META.filter(r => !q || `${r.name} ${r.zone} ${r.tag}`.toLowerCase().includes(q));
+        const restos = RESTOS_META.filter(r => {
+          if (state.exploreFilter === "fav" && !state.favs.includes(r.name)) return false;
+          return !q || `${r.name} ${r.zone} ${r.tag}`.toLowerCase().includes(q);
+        });
         $("restoList").innerHTML = restos.map(r => `
           <div class="card resto-banner-card" onclick="openResto('${r.name.replace(/'/g,"\\'")}')">
             <div class="banner-wrap">
               <img class="resto-banner" src="${r.banner}" alt="${r.name}" onerror="this.onerror=null;this.src='${FALLBACK_BANNER}'">
               <div class="banner-caption">
-                <strong>${r.name}</strong>
+                <strong>${state.favs.includes(r.name) ? "★ " : ""}${r.name}</strong>
                 <span class="pill" style="color:#111;">★ ${r.rating}</span>
               </div>
             </div>
@@ -550,7 +596,7 @@
               <div class="row"><span class="muted">Menu & subdivisions</span><button type="button" class="primary sm">Voir le menu</button></div>
             </div>
           </div>
-        `).join("");
+        `).join("") || `<div class="card muted">Aucun restaurant trouvé.</div>`;
       }
       if (state.clientView === "resto" && state.activeResto) {
         const meta = RESTOS_META.find(r => r.name === state.activeResto) || RESTOS_META[0];
@@ -559,6 +605,8 @@
         $("activeRestoRating").textContent = `★ ${meta.rating}`;
         $("activeRestoName").textContent = meta.name;
         $("activeRestoMeta").textContent = `${meta.tag} • ${meta.zone}`;
+        const isFav = state.favs.includes(meta.name);
+        $("toggleFavBtn").textContent = isFav ? "★ Favori" : "♡ Favori";
         const q = state.dishSearch.trim().toLowerCase();
         const items = state.menu.filter(m => m.restaurant === meta.name && (state.sub === "all" || (m.category || "food") === state.sub) && (!q || `${m.name} ${m.description || ""}`.toLowerCase().includes(q)));
         const subs = state.sub === "all" ? ["starter", "food", "drink", "dessert"] : [state.sub];
@@ -593,6 +641,18 @@
       if (state.clientView === "history") renderClientHistory();
     }
 
+    $("exploreFilterChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      state.exploreFilter = b.dataset.ef;
+      $("exploreFilterChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x===b));
+      renderClient();
+    }));
+    $("toggleFavBtn").addEventListener("click", () => {
+      if (!state.activeResto) return;
+      const i = state.favs.indexOf(state.activeResto);
+      if (i >= 0) state.favs.splice(i, 1); else state.favs.push(state.activeResto);
+      saveFavs(); renderClient();
+    });
+
     function renderRateStars() { $("rateStars").innerHTML = [1,2,3,4,5].map(n => `<button type="button" class="star-btn ${n<=state.selectedRating?'active':''}" onclick="setRateStar(${n})">★</button>`).join(""); }
     window.setRateStar = (n) => { state.selectedRating = n; renderRateStars(); };
     $("submitRateBtn").addEventListener("click", async () => {
@@ -626,22 +686,23 @@
       if(!customer_name||!customer_phone||!quarter) return toast("Champs requis");
       if(payment_method!=="cash"&&!payment_ref) return toast("Référence wallet requise");
       const sub=state.cart.reduce((s,i)=>s+i.price_mru*i.qty,0), code="MR-"+Math.floor(1000+Math.random()*9000);
-      const payload={code,user_id:state.user?.id||null,restaurant:state.cart[0].restaurant,items:state.cart,subtotal_mru:sub,delivery_fee_mru:DELIVERY_FEE,total_mru:sub+DELIVERY_FEE,customer_name,customer_phone,quarter,lat:Number($("custLat").value)||null,lng:Number($("custLng").value)||null,payment_method,payment_ref:payment_method==="cash"?null:payment_ref,status:"pending"};
+      const payload={code,user_id:state.user?.id||null,restaurant:state.cart[0].restaurant,items:state.cart,subtotal_mru:sub,delivery_fee_mru:DELIVERY_FEE,total_mru:sub+DELIVERY_FEE,customer_name,customer_phone,quarter,lat:Number($("custLat").value)||null,lng:Number($("custLng").value)||null,payment_method,payment_ref:payment_method==="cash"?null:payment_ref,payment_verified:payment_method==="cash",status:"pending"};
       const {error}=await sb.from("orders").insert(payload);
       if(error) return toast(error.code==="23505"?"Référence déjà utilisée":"Erreur : "+error.message);
       const url=waUrl(payload); localStorage.setItem("dunebite_wa_"+code,url); state.trackCode=code; localStorage.setItem("dunebite_track",code); state.cart=[]; saveCart(); state.clientView="track"; buildBottomNav("client"); window.open(url,"_blank","noopener"); renderClient();
     });
-    async function fetchTrack(silent=false){ const code=($("trackCode").value||state.trackCode||"").trim().toUpperCase(); if(!code) return; state.trackCode=code; localStorage.setItem("dunebite_track",code); const {data}=await sb.from("orders").select("*").eq("code",code).maybeSingle(); if(!data){if(!silent)toast("Introuvable");return;} state.trackedOrder=data; renderStepper(data.status); const al=$("trackAlert"); if(["cancelled","unreachable"].includes(data.status)){al.textContent=`${data.status} : ${data.status_reason||"Support WhatsApp"}`;al.classList.remove("hidden");}else al.classList.add("hidden"); $("trackBox").innerHTML=`<strong>${data.code}</strong> • ${data.status} • ${data.total_mru} MRU<br><span class="muted">${fmtItems(data.items)}</span>${data.rating?`<br><span class="pill">Votre note : ★ ${data.rating}/5</span>`:""}`; $("reopenWa").href=localStorage.getItem("dunebite_wa_"+code)||waUrl(data); const canRate=data.status==="delivered"&&!data.rating; $("trackRateCard").classList.toggle("hidden",!canRate); if(canRate) renderRateStars(); }
+    async function fetchTrack(silent=false){ const code=($("trackCode").value||state.trackCode||"").trim().toUpperCase(); if(!code) return; state.trackCode=code; localStorage.setItem("dunebite_track",code); const {data}=await sb.from("orders").select("*").eq("code",code).maybeSingle(); if(!data){if(!silent)toast("Introuvable");return;} state.trackedOrder=data; renderStepper(data.status); const al=$("trackAlert"); if(["cancelled","unreachable"].includes(data.status)){al.textContent=`${data.status} : ${data.status_reason||"Support WhatsApp"}`;al.classList.remove("hidden");}else al.classList.add("hidden"); $("trackBox").innerHTML=`<strong>${data.code}</strong> • ${data.status} • ETA <strong>${estimateEta(data)}</strong> • ${data.total_mru} MRU<br><span class="muted">${fmtItems(data.items)}</span>${data.rating?`<br><span class="pill">Votre note : ★ ${data.rating}/5</span>`:""}`; $("reopenWa").href=localStorage.getItem("dunebite_wa_"+code)||waUrl(data); const canRate=data.status==="delivered"&&!data.rating; $("trackRateCard").classList.toggle("hidden",!canRate); if(canRate) renderRateStars(); }
     $("trackBtn").addEventListener("click",()=>fetchTrack(false));
     $("copyCodeBtn").addEventListener("click",()=>{if(state.trackCode){navigator.clipboard?.writeText(state.trackCode);toast("Copié");}});
     clearInterval(state.trackTimer); state.trackTimer=setInterval(()=>{if(state.role==="client"&&state.clientView==="track"&&state.trackCode)fetchTrack(true);},10000);
     window.copyOrderSummary=(id)=>{const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;navigator.clipboard?.writeText(`${o.code} | ${o.restaurant} | ${fmtItems(o.items)} | ${o.customer_name||""} (${o.customer_phone||""}) | ${o.quarter||""} | ${o.total_mru} MRU | ${o.status}`);toast("Résumé copié");};
+    window.togglePaymentVerified=async(id,val)=>{const{error}=await sb.from("orders").update({payment_verified:val}).eq("id",id);if(error)return toast("Erreur paiement : "+error.message);toast(val?"Paiement validé":"Paiement non vérifié");await loadOrders();if(state.role==="admin")renderAdmin();};
     window.assignCourier=async(id,courier_email)=>{const{error}=await sb.from("orders").update({courier_email:courier_email||null}).eq("id",id);if(error)return toast("Erreur assignation : "+error.message);toast(courier_email?`Assigné à ${courier_email}`:"Assignation retirée");await loadOrders();if(state.role==="admin")renderAdmin();if(state.role==="courier")renderCourier();};
     window.setOrderStatus=async(id,status)=>{const status_reason=["cancelled","unreachable"].includes(status)?(prompt("Motif :")||null):null;await sb.from("orders").update({status,status_reason}).eq("id",id);toast(`Statut : ${status}`);await loadOrders();if(state.role==="restaurant")renderRestaurant();if(state.role==="courier")renderCourier();if(state.role==="admin")renderAdmin();};
     window.toggleSold=async(id,sold_out)=>{await sb.from("menu_items").update({sold_out}).eq("id",id);await loadMenu();if(state.role==="restaurant")renderRestaurant();if(state.role==="admin")renderAdmin();};
     window.editPrice=async(id,cur)=>{const p=Number(prompt("Prix MRU :",cur));if(!p||p<=0)return;await sb.from("menu_items").update({price_mru:p}).eq("id",id);await loadMenu();if(state.role==="restaurant")renderRestaurant();if(state.role==="admin")renderAdmin();};
     window.deleteMenuItem=async(id,name)=>{if(!confirm(`Supprimer "${name}" du menu ?`))return;const{error}=await sb.from("menu_items").delete().eq("id",id);if(error)return toast("Erreur suppression : "+error.message);toast("Plat supprimé");await loadMenu();if(state.role==="restaurant")renderRestaurant();if(state.role==="admin")renderAdmin();};
-    function renderRestaurant(){const sel=$("kdsRestoSelect");const opts=state.lockedRestaurant?[state.lockedRestaurant]:RESTOS;sel.innerHTML=opts.map(r=>`<option value="${r}">${r}</option>`).join("");sel.disabled=Boolean(state.lockedRestaurant);const r=sel.value;$("kdsRestoTitle").textContent=r;const orders=state.orders.filter(o=>o.restaurant===r&&["pending","preparing"].includes(o.status));$("kdsOrders").innerHTML=orders.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div class="muted">${fmtItems(o.items)}</div><div class="row"><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="primary sm" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">${o.status==="pending"?"Lancer préparation":"Prête pour livreur"}</button></div></div>`).join("")||`<div class="card muted">Aucune commande.</div>`;$("kdsMenu").innerHTML=state.menu.filter(m=>m.restaurant===r).map(m=>`<div class="row"><span>${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div>`).join("");}
+    function renderRestaurant(){const sel=$("kdsRestoSelect");const opts=state.lockedRestaurant?[state.lockedRestaurant]:RESTOS;sel.innerHTML=opts.map(r=>`<option value="${r}">${r}</option>`).join("");sel.disabled=Boolean(state.lockedRestaurant);const r=sel.value;$("kdsRestoTitle").textContent=r;const orders=state.orders.filter(o=>o.restaurant===r&&["pending","preparing"].includes(o.status));$("kdsOrders").innerHTML=orders.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'Wallet à vérifier'}</span></div><div class="muted">${fmtItems(o.items)}</div><div class="row"><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="primary sm" onclick="setOrderStatus('${o.id}','${o.status==='pending'?'preparing':'delivering'}')">${o.status==="pending"?"Lancer préparation":"Prête pour livreur"}</button></div></div>`).join("")||`<div class="card muted">Aucune commande.</div>`;$("kdsMenu").innerHTML=state.menu.filter(m=>m.restaurant===r).map(m=>`<div class="row"><span>${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div>`).join("");}
     $("kdsRestoSelect").addEventListener("change",renderRestaurant);
     function renderCourier(){
       const email=(state.user?.email||"").toLowerCase();
@@ -652,7 +713,7 @@
         if(state.courierFilter==="mine")return !o.courier_email||o.courier_email.toLowerCase()===email;
         return true;
       });
-      $("courierOrders").innerHTML=jobs.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status}</span></div><div>${o.restaurant} → <strong>${o.quarter}</strong> • ${o.total_mru} MRU</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.courier_email?` • Assigné : ${o.courier_email}`:""}</div><div class="row"><a href="tel:${o.customer_phone}"><button type="button" class="sm">Appeler</button></a>${o.lat&&o.lng?`<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button type="button" class="sm">GPS</button></a>`:""}<button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="sm ok" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button><button type="button" class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button></div></div>`).join("")||`<div class="card muted">Aucune course.</div>`;
+      $("courierOrders").innerHTML=jobs.map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill">${o.status} • ETA ${estimateEta(o)}</span></div><div>${o.restaurant} → <strong>${o.quarter}</strong> • ${o.total_mru} MRU</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.courier_email?` • Assigné : ${o.courier_email}`:""}</div><div class="row"><a href="tel:${o.customer_phone}"><button type="button" class="sm">Appeler</button></a>${o.lat&&o.lng?`<a target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}"><button type="button" class="sm">GPS</button></a>`:""}<button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><button type="button" class="sm ok" onclick="setOrderStatus('${o.id}','${o.status==='preparing'?'delivering':'delivered'}')">${o.status==='preparing'?'En route':'Livré'}</button><button type="button" class="sm danger" onclick="setOrderStatus('${o.id}','unreachable')">Injoignable</button></div></div>`).join("")||`<div class="card muted">Aucune course.</div>`;
     }
     $("courierMineBtn").addEventListener("click",()=>{state.courierFilter="mine";renderCourier();});
     $("courierAllBtn").addEventListener("click",()=>{state.courierFilter="all";renderCourier();});
@@ -672,7 +733,7 @@
       const rf=$("adminRestoFilter");
       rf.innerHTML=`<option value="all">Tous restaurants</option>`+RESTOS.map(r=>`<option value="${r}" ${state.adminRestoFilter===r?'selected':''}>${r}</option>`).join("");
       const f=$("adminStatusFilter").value,q=state.adminOrderSearch.trim().toLowerCase();
-      $("adminOrdersList").innerHTML=state.orders.filter(o=>(state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter)&&(f==="all"||o.status===f)&&(!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span>${o.restaurant} • ${o.total_mru} MRU</span></div><div class="muted">${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}${o.rating?` • ★ ${o.rating}/5`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.status_reason?` • Motif : ${o.status_reason}`:""}</div><div class="row"><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Livreur : non assigné</option>${COURIERS.map(c=>`<option value="${c}" ${(o.courier_email||"").toLowerCase()===c?'selected':''}>${c}</option>`).join("")}</select><select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div></div>`).join("");
+      $("adminOrdersList").innerHTML=state.orders.filter(o=>(state.adminRestoFilter==="all"||o.restaurant===state.adminRestoFilter)&&(f==="all"||o.status===f)&&(!q||`${o.code} ${o.customer_name||""} ${o.quarter||""} ${o.restaurant||""}`.toLowerCase().includes(q))).map(o=>`<div class="card"><div class="row"><strong>${o.code}</strong><span class="pill ${o.payment_verified?'ok':'warn'}">${o.payment_verified?'Payé':'À vérifier'}</span></div><div class="muted">${o.restaurant} • ${o.total_mru} MRU • ${o.customer_name||""} • ${o.quarter||""} • ${o.payment_method}${o.payment_ref?"/"+o.payment_ref:""}${o.rating?` • ★ ${o.rating}/5`:""}</div><div class="muted" style="font-size:.82rem;">${fmtItems(o.items)}${o.status_reason?` • Motif : ${o.status_reason}`:""}</div><div class="row"><button type="button" class="sm ${o.payment_verified?'':'ok'}" onclick="togglePaymentVerified('${o.id}',${!o.payment_verified})">${o.payment_verified?'Annuler payé':'Valider paiement'}</button><button type="button" class="sm" onclick="copyOrderSummary('${o.id}')">Copier</button><select style="flex:1;" onchange="assignCourier('${o.id}',this.value)"><option value="">Livreur : non assigné</option>${COURIERS.map(c=>`<option value="${c}" ${(o.courier_email||"").toLowerCase()===c?'selected':''}>${c}</option>`).join("")}</select><select style="flex:1;" onchange="setOrderStatus('${o.id}',this.value)">${["pending","preparing","delivering","delivered","unreachable","cancelled"].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join("")}</select></div></div>`).join("");
       $("newResto").innerHTML=RESTOS.map(r=>`<option value="${r}">${r}</option>`).join("");
       $("adminMenuList").innerHTML=state.menu.map(m=>`<div class="card"><div class="row"><span>${m.restaurant} — ${m.name} (${m.price_mru} MRU)</span><div class="row"><button type="button" class="sm" onclick="editPrice('${m.id}',${m.price_mru})">Prix</button><button type="button" class="sm" onclick="toggleSold('${m.id}',${!m.sold_out})">${m.sold_out?"Activer":"Rupture"}</button><button type="button" class="sm danger" onclick="deleteMenuItem('${m.id}','${String(m.name).replace(/'/g,"\\'")}')">Suppr</button></div></div></div>`).join("");
     }
@@ -695,7 +756,7 @@
       if(!payload.name||!payload.price_mru)return toast("Nom et prix requis");
       await sb.from("menu_items").insert(payload);$("newImgFile").value="";toast("Ajouté");await loadMenu();renderAdmin();
     });
-    $("csvBtn").addEventListener("click",()=>{const rows=[["code","restaurant","customer_name","quarter","courier_email","total_mru","status","status_reason","rating","rating_comment"]];state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.total_mru,o.status,o.status_reason||"",o.rating||"",o.rating_comment||""]));const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dunebite.csv";a.click();});
+    $("csvBtn").addEventListener("click",()=>{const rows=[["code","restaurant","customer_name","quarter","courier_email","payment_method","payment_ref","payment_verified","total_mru","status","status_reason","rating","rating_comment"]];state.orders.forEach(o=>rows.push([o.code,o.restaurant,o.customer_name||"",o.quarter||"",o.courier_email||"",o.payment_method||"",o.payment_ref||"",o.payment_verified?"yes":"no",o.total_mru,o.status,o.status_reason||"",o.rating||"",o.rating_comment||""]));const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="dunebite.csv";a.click();});
     if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
     routeBySession();
   </script>
