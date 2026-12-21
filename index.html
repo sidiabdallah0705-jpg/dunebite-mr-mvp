@@ -294,27 +294,30 @@
       </div>
     </section>
 
-    <!-- VUE 4 : OPS -->
+    <!-- VUE 4 : OPS (Supabase Auth) -->
     <section id="view-ops" class="view">
-      <div class="card" id="opsLock">
-        <strong>Accès Ops protégé</strong>
-        <p class="muted" style="margin:6px 0 10px;">Entrez le code PIN administrateur pour gérer les commandes.</p>
-        <div class="row">
-          <input id="opsPinInput" type="password" inputmode="numeric" placeholder="Code PIN" style="margin-top:0;" />
-          <button type="button" class="btn small" id="opsUnlockBtn">Entrer</button>
-        </div>
-        <p class="muted" id="opsPinError" style="color:#dc2626; margin:8px 0 0; display:none;">Code PIN incorrect.</p>
+      <div class="card" id="opsLoginCard">
+        <strong>Connexion Admin Ops</strong>
+        <p class="muted" style="margin:6px 0 4px;">Connectez-vous avec votre compte Supabase pour gérer les commandes.</p>
+        <label>Email
+          <input id="opsEmail" type="email" autocomplete="username" placeholder="admin@dunebite.mr" />
+        </label>
+        <label>Mot de passe
+          <input id="opsPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+        </label>
+        <button type="button" class="btn accent" id="opsLoginBtn" style="margin-top:12px;">Se connecter</button>
+        <p class="muted" id="opsAuthError" style="color:#dc2626; margin:8px 0 0; display:none;"></p>
       </div>
 
       <div id="opsContent" style="display:none;">
         <div class="card row">
           <div>
             <strong>Commandes Ops (Supabase)</strong>
-            <div class="muted">Dernières commandes reçues</div>
+            <div class="muted" id="opsUserEmail">Admin connecté</div>
           </div>
           <div class="row" style="gap:6px;">
             <button type="button" class="btn small alt" id="refreshOpsBtn">Actualiser</button>
-            <button type="button" class="btn small alt" id="lockOpsBtn">Verrouiller</button>
+            <button type="button" class="btn small alt" id="opsLogoutBtn">Déconnexion</button>
           </div>
         </div>
         <div id="opsList"></div>
@@ -344,7 +347,6 @@
   <script>
     const OPS_PHONE = '330641132443';
     const DELIVERY_FEE = 100;
-    const OPS_PIN = '2027';
     const TRACK_POLL_MS = 10000;
 
     const SUPABASE_URL = 'https://ytpizkytstalxswkzyzf.supabase.co';
@@ -374,32 +376,55 @@
     let trackTimer = null;
     const cart = {};
 
-    function isOpsUnlocked() {
-      return sessionStorage.getItem('dunebite_ops_unlocked') === '1';
-    }
-
-    function updateOpsGate() {
-      const unlocked = isOpsUnlocked();
-      document.getElementById('opsLock').style.display = unlocked ? 'none' : 'block';
-      document.getElementById('opsContent').style.display = unlocked ? 'block' : 'none';
-      if (unlocked) loadOpsOrders();
-    }
-
-    document.getElementById('opsUnlockBtn').addEventListener('click', () => {
-      const val = document.getElementById('opsPinInput').value.trim();
-      const err = document.getElementById('opsPinError');
-      if (val === OPS_PIN) {
-        sessionStorage.setItem('dunebite_ops_unlocked', '1');
-        err.style.display = 'none';
-        document.getElementById('opsPinInput').value = '';
-        updateOpsGate();
-      } else {
-        err.style.display = 'block';
+    async function updateOpsGate() {
+      const loginCard = document.getElementById('opsLoginCard');
+      const content = document.getElementById('opsContent');
+      const emailEl = document.getElementById('opsUserEmail');
+      if (!sb) {
+        loginCard.style.display = 'block';
+        content.style.display = 'none';
+        return;
       }
+      const { data } = await sb.auth.getSession();
+      const session = data?.session || null;
+      if (session) {
+        loginCard.style.display = 'none';
+        content.style.display = 'block';
+        emailEl.textContent = session.user?.email || 'Admin connecté';
+        loadOpsOrders();
+      } else {
+        loginCard.style.display = 'block';
+        content.style.display = 'none';
+      }
+    }
+
+    document.getElementById('opsLoginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('opsEmail').value.trim();
+      const password = document.getElementById('opsPassword').value;
+      const err = document.getElementById('opsAuthError');
+      err.style.display = 'none';
+      if (!sb) {
+        err.textContent = 'Supabase non configuré.';
+        err.style.display = 'block';
+        return;
+      }
+      if (!email || !password) {
+        err.textContent = 'Email et mot de passe requis.';
+        err.style.display = 'block';
+        return;
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        err.textContent = 'Connexion refusée : ' + error.message;
+        err.style.display = 'block';
+        return;
+      }
+      document.getElementById('opsPassword').value = '';
+      updateOpsGate();
     });
 
-    document.getElementById('lockOpsBtn').addEventListener('click', () => {
-      sessionStorage.removeItem('dunebite_ops_unlocked');
+    document.getElementById('opsLogoutBtn').addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
       updateOpsGate();
     });
 
