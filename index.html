@@ -239,7 +239,63 @@
 
       <section id="screen-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
         <div id="admin-dash" class="card"><div class="row"><select id="dashPeriod" style="width:auto;"><option value="all">Tout</option><option value="today">Aujourd’hui</option><option value="7d">7j</option></select><button id="csvBtn" type="button" class="primary sm">Export CSV</button></div><div class="kpis" id="dashKpis"></div></div>
-        <div id="admin-orders" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="admin-dash-extra" style="display:flex;flex-direction:column;gap:12px;">
+  <div class="card">
+    <strong>Livreurs actifs</strong>
+    <div class="row">
+      <input id="newCourierEmail" type="email" placeholder="email.livreur@exemple.com" style="flex:1;" />
+      <input id="newCourierName" placeholder="Nom" style="width:120px;" />
+      <button id="addCourierBtn" type="button" class="primary sm">Ajouter</button>
+    </div>
+    <div id="adminCourierList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+  <div class="card">
+    <strong>Codes promo globaux</strong>
+    <div class="row">
+      <input id="newPromoCode" placeholder="CODE" style="flex:1;text-transform:uppercase;" />
+      <select id="newPromoType" style="width:auto;"><option value="fixed">MRU</option><option value="percent">%</option></select>
+      <input id="newPromoVal" type="number" placeholder="Valeur" style="width:92px;" />
+      <button id="addPromoBtn" type="button" class="primary sm">Créer</button>
+    </div>
+    <div id="adminPromoList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+<div id="admin-dash-extra" style="display:flex;flex-direction:column;gap:12px;">
+  <div class="card">
+    <strong>Livreurs actifs</strong>
+    <div class="row">
+      <input id="newCourierEmail" type="email" placeholder="email.livreur@exemple.com" style="flex:1;" />
+      <input id="newCourierName" placeholder="Nom" style="width:120px;" />
+      <button id="addCourierBtn" type="button" class="primary sm">Ajouter</button>
+    </div>
+    <div id="adminCourierList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+  <div class="card">
+    <strong>Codes promo globaux</strong>
+    <div class="row">
+      <input id="newPromoCode" placeholder="CODE" style="flex:1;text-transform:uppercase;" />
+      <select id="newPromoType" style="width:auto;"><option value="fixed">MRU</option><option value="percent">%</option></select>
+      <input id="newPromoVal" type="number" placeholder="Valeur" style="width:92px;" />
+      <button id="addPromoBtn" type="button" class="primary sm">Créer</button>
+    </div>
+    <div id="adminPromoList" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+<div id="admin-orders" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+  <div class="row">
+    <input id="adminOrderSearch" placeholder="Rechercher code, client, quartier..." style="flex:1;" />
+    <button id="adminOrdersRefresh" type="button" class="sm">Actualiser</button>
+  </div>
+  <div class="row">
+    <select id="adminRestoFilter" style="flex:1;"><option value="all">Tous restaurants</option></select>
+    <select id="adminStatusFilter" style="flex:1;">
+      <option value="all">Tous statuts</option><option value="pending">pending</option><option value="preparing">preparing</option>
+      <option value="delivering">delivering</option><option value="delivered">delivered</option><option value="unreachable">unreachable</option><option value="cancelled">cancelled</option>
+    </select>
+  </div>
+  <div id="adminOrdersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
         <div id="admin-menu" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
     </main>
